@@ -7,9 +7,9 @@ about:
     - icon: github
       text: Github
       href: https://github.com/fabrice-rossi
-    - icon: twitter
-      text: Twitter
-      href: https://twitter.com/fabrice_rossi
+    - icon: bluesky
+      text: Bluesky
+      href: https://bsky.app/profile/fabricerossi.bsky.social
 ---
 
 [Fabrice Rossi's](http://apiacoa.org/index.en.html) [GitHub](https://github.com/fabrice-rossi) oriented web site.
