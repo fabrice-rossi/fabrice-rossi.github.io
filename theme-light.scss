@@ -1,0 +1,24 @@
+// Theme of the site, shared with apiacoa.org (Hugo, "classic" colour scheme of
+// site/assets/css/palettes.css): plain Bootstrap 5 with the system font stack, a dark slate
+// navigation bar and a blue accent. Dark mode: theme-dark.scss.
+
+/*-- scss:defaults --*/
+$font-family-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans",
+  "Liberation Sans", Arial, sans-serif !default;
+$body-bg: #ffffff;
+$body-color: #212529;
+$headings-color: #1b2a3a;
+$headings-font-weight: 600;
+$text-muted: #5c6670;
+$primary: #1a68c4;
+$link-color: #1a68c4;
+$link-hover-color: #114b91;
+$navbar-bg: #243447;
+$navbar-fg: #e9eef4;
+$navbar-hl: #ffffff;
+$footer-bg: #ffffff;
+$code-color: #ad2d68;
+$border-color: #dee2e6;
+
+/*-- scss:rules --*/
+@import "theme-rules";

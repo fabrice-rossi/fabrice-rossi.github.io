@@ -1,0 +1,21 @@
+// Dark mode of the shared theme (see theme-light.scss).
+
+/*-- scss:defaults --*/
+$font-family-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans",
+  "Liberation Sans", Arial, sans-serif !default;
+$body-bg: #16191d;
+$body-color: #dee2e6;
+$headings-color: #f1f3f5;
+$text-muted: #9aa4ae;
+$primary: #6ea8fe;
+$link-color: #6ea8fe;
+$link-hover-color: #9ec5fe;
+$navbar-bg: #0f141a;
+$navbar-fg: #dee2e6;
+$navbar-hl: #ffffff;
+$footer-bg: #16191d;
+$code-color: #f08cba;
+$border-color: #343a40;
+
+/*-- scss:rules --*/
+@import "theme-rules";

@@ -14,15 +14,17 @@ website:
         text: Developer Diary
       - about.qmd
     right:
+      - text: apiacoa.org
+        href: https://apiacoa.org/en/
       - icon: rss
         href: blog/index.xml
   draft-mode: gone
 
 format:
   html:
-    theme: cosmo
+    # shared with apiacoa.org: theme-light.scss, theme-dark.scss, _theme-rules.scss
+    theme:
+      light: theme-light.scss
+      dark: theme-dark.scss
     css: styles.css
     toc: true
-
-
-
