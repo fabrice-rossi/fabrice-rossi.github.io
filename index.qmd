@@ -1,8 +1,64 @@
 ---
 title: "Fabrice Rossi"
+subtitle: "Professor of Data Science, CEREMADE, Université Paris Dauphine-PSL"
+toc: false
+about:
+  id: profile
+  template: trestles
+  image: avatar.jpg
+  image-alt: "Portrait of Fabrice Rossi as a scuba diver (illustration)"
+  image-shape: round
+  image-width: 12em
+  links:
+    - icon: house-door-fill
+      text: apiacoa.org
+      href: https://apiacoa.org/en/
+    - icon: github
+      text: GitHub
+      href: https://github.com/fabrice-rossi
+    - icon: mortarboard-fill
+      text: Google Scholar
+      href: https://scholar.google.com/citations?user=SrbBAwcAAAAJ
+    - icon: person-vcard-fill
+      text: ORCID
+      href: https://orcid.org/0000-0003-4638-1286
+    - icon: bluesky
+      text: Bluesky
+      href: https://bsky.app/profile/fabricerossi.bsky.social
+listing:
+  id: recent-posts
+  contents: blog/posts
+  sort: "date desc"
+  type: default
+  max-items: 3
+  fields: [date, title, description]
 ---
 
-My main website is [http://apiacoa.org](http://apiacoa.org/index.en.html). 
+::: {#profile}
 
-You'll find here everything about my [GitHub](https://github.com/fabrice-rossi) 
-activity in particular my [developer diary](blog/index.qmd)
+## About me
+
+I am a Professor of Data Science at [Université Paris Dauphine-PSL](https://dauphine.psl.eu/)
+and a member of [CEREMADE](https://www.ceremade.dauphine.fr/). I work on exploratory data
+analysis and machine learning for complex data (graphs, time series, texts, spatial data), and
+on what applied mathematics can bring to the humanities and social sciences, from archaeology
+to the history of Islamic law. My main website, [apiacoa.org](https://apiacoa.org/en/), has my
+research, publications, teaching and CV.
+
+This site is about my open source work, mostly R packages:
+
+- [mixvlmc](https://cran.r-project.org/package=mixvlmc): variable length Markov chains with
+  covariates;
+- [blvim](https://cran.r-project.org/package=blvim): Alan Wilson's Boltzmann–Lotka–Volterra
+  interaction model, a spatial interaction model popular in archaeology;
+- [SOMbrero](https://cran.r-project.org/package=SOMbrero) (contributor): self-organising maps
+  for numerical, contingency and dissimilarity data.
+
+The [developer diary](blog/index.qmd) follows their releases and development.
+
+## Latest posts
+
+::: {#recent-posts}
+:::
+
+:::
