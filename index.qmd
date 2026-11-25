@@ -24,7 +24,7 @@ about:
       href: https://orcid.org/0000-0003-4638-1286
     - icon: bluesky
       text: Bluesky
-      href: https://bsky.app/profile/fabricerossi.bsky.social
+      href: https://bsky.app/profile/fabricerossi.eurosky.social
 listing:
   id: recent-posts
   contents: blog/posts
