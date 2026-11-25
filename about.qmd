@@ -5,12 +5,24 @@ about:
   image: diving.png
   image-shape: rounded
   links:
+    - icon: house-door-fill
+      text: apiacoa.org
+      href: https://apiacoa.org/en/
     - icon: github
-      text: Github
+      text: GitHub
       href: https://github.com/fabrice-rossi
+    - icon: mortarboard-fill
+      text: Google Scholar
+      href: https://scholar.google.com/citations?user=SrbBAwcAAAAJ
+    - icon: person-vcard-fill
+      text: ORCID
+      href: https://orcid.org/0000-0003-4638-1286
     - icon: bluesky
       text: Bluesky
       href: https://bsky.app/profile/fabricerossi.eurosky.social
+    - icon: sifa
+      text: Sifa
+      href: https://sifa.id/p/fabricerossi.eurosky.social
 ---
 
 [Fabrice Rossi's](http://apiacoa.org/index.en.html) [GitHub](https://github.com/fabrice-rossi) oriented web site.
