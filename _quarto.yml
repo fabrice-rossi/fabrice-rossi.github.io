@@ -3,6 +3,8 @@ project:
   render:
     - "*.qmd"
     - "!CLAUDE.md"
+    - "!demo/"   # LaTeX demo of the draft post blog/posts/mixvlmc-draw-forest.qmd:
+                 # remove this line when that post's `draft: true` is removed
 execute:
   freeze: auto
 
