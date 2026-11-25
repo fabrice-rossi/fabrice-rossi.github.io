@@ -4,7 +4,21 @@
     "href": "index.html",
     "title": "Fabrice Rossi",
     "section": "",
-    "text": "My main website is http://apiacoa.org.\nYou’ll find here everything about my GitHub activity in particular my developer diary"
+    "text": "apiacoa.org\n  \n  \n    \n     GitHub\n  \n  \n    \n     Google Scholar\n  \n  \n    \n     ORCID\n  \n  \n    \n     Bluesky\n  \n  \n    \n     Sifa\n  \n\n  \n  \n\n\nI am a Professor of Data Science at Université Paris Dauphine-PSL and a member of CEREMADE. I work on exploratory data analysis and machine learning for complex data (graphs, time series, texts, spatial data), and on what applied mathematics can bring to the humanities and social sciences, from archaeology to the history of Islamic law. My main website, apiacoa.org, has my research, publications, teaching and CV.\nThis site is about my open source work, mostly R packages:\n\nmixvlmc: variable length Markov chains with covariates;\nblvim: Alan Wilson’s Boltzmann–Lotka–Volterra interaction model, a spatial interaction model popular in archaeology;\nSOMbrero (contributor): self-organising maps for numerical, contingency and dissimilarity data.\n\nThe developer diary follows their releases and development.\n\n\n\n\n\n\n\n\n\nblvim 0.1.1 is available on the CRAN!\n\n\n\n\n\nJan 16, 2026\n\n\n\n\n\n\n\n\nExploring Boltzmann–Lotka–Volterra Interaction Model\n\n\n\n\n\nApr 20, 2025\n\n\n\n\n\n\n\n\nMixvlmc 0.2.0 is available on the CRAN!\n\n\n\n\n\nOct 29, 2023\n\n\n\n\n\nNo matching items"
+  },
+  {
+    "objectID": "index.html#about-me",
+    "href": "index.html#about-me",
+    "title": "Fabrice Rossi",
+    "section": "",
+    "text": "I am a Professor of Data Science at Université Paris Dauphine-PSL and a member of CEREMADE. I work on exploratory data analysis and machine learning for complex data (graphs, time series, texts, spatial data), and on what applied mathematics can bring to the humanities and social sciences, from archaeology to the history of Islamic law. My main website, apiacoa.org, has my research, publications, teaching and CV.\nThis site is about my open source work, mostly R packages:\n\nmixvlmc: variable length Markov chains with covariates;\nblvim: Alan Wilson’s Boltzmann–Lotka–Volterra interaction model, a spatial interaction model popular in archaeology;\nSOMbrero (contributor): self-organising maps for numerical, contingency and dissimilarity data.\n\nThe developer diary follows their releases and development."
+  },
+  {
+    "objectID": "index.html#latest-posts",
+    "href": "index.html#latest-posts",
+    "title": "Fabrice Rossi",
+    "section": "",
+    "text": "blvim 0.1.1 is available on the CRAN!\n\n\n\n\n\nJan 16, 2026\n\n\n\n\n\n\n\n\nExploring Boltzmann–Lotka–Volterra Interaction Model\n\n\n\n\n\nApr 20, 2025\n\n\n\n\n\n\n\n\nMixvlmc 0.2.0 is available on the CRAN!\n\n\n\n\n\nOct 29, 2023\n\n\n\n\n\nNo matching items"
   },
   {
     "objectID": "blog/posts/mixvlmc-0-2.html",
@@ -35,27 +49,6 @@
     "text": "Likelihood calculation\nA minor issue with Markov model is the definition of the likelihood function. Given a finite time series \\((x_i)_{1\\leq i\\leq n}\\), we cannot compute the conditional probability of say \\(x_1\\) as we did not observe \\(x_0\\) (for a simple Markov chain of order 1). In general, we use a form of truncated likelihood in the sense that we exclude the first few observations from the calculation.\nIn the case of VLMC, this can be problematic as the number of excluded observations may well be of order \\(\\log n\\) for instance. Theoretical results show that this does not impair recoverability of the true model with e.g. the BIC, but this concerns only asymptotic behaviour. In addition, the practical use of VLMC for simulation or prediction emphasized the need for understanding how to handle the initial values that are not directly modelled.\nThe new version of mixvlmc addresses those aspects in a more principled manner and its documentation includes a lengthy discussion on likelihood functions and related matters in a vignette. This document owes a lot to discussions with my (former) colleagues Aurélien Garivier and Julien Stoehr. Many thanks to them!"
   },
   {
-    "objectID": "blog/posts/blvim-0-1.html",
-    "href": "blog/posts/blvim-0-1.html",
-    "title": "First release of blvim",
-    "section": "",
-    "text": "I am proud to announce the first release of blvim, version 0.1.1. The package provide a fast implementation of Alan Wilson’s Boltzmann–Lotka–Volterra (BLV) interaction model (which are quite popular in archaeology). The code is hosted on github and the package is also available on R-universe.\nThe package has been extensively tested (with a 100% code coverage). It comes with a short introduction readme, a thorough documentation and two vignettes:\n\na theoretical background which summarises the main concepts used in the model (which a selected bibliography)\na extensive demonstration of the exploration features of the package that illustrate the recommended methodology for BLV results analysis\n\nI have also included in the package a interesting data set, the 121 French cities with more than 50,000 inhabitants (in 2022). I have used the OSRM engine to compute road based distances between those cites using OpenStreetMap data."
-  },
-  {
-    "objectID": "about.html",
-    "href": "about.html",
-    "title": "About",
-    "section": "",
-    "text": "Fabrice Rossi’s GitHub oriented web site."
-  },
-  {
-    "objectID": "blog/posts/mixvlmc-0-1.html",
-    "href": "blog/posts/mixvlmc-0-1.html",
-    "title": "First release of mixvlmc",
-    "section": "",
-    "text": "I am proud to announce the first release of mixvlmc, version 0.1.1. This R package provides a collection of tools to estimate and study:\n\nVariable Length Markov Chains (based on Bühlmann, P. and Wyner, A. J. (1999), Variable length Markov chains. Ann. Statist. 27 (2) 480-513)\nVariable Length Markov Chains with covariates (based on Zanin Zambom, A., Kim, S. and Lopes Garcia, N. (2022), Variable length Markov chain with exogenous covariates. J. Time Ser. Anal., 43 (2) 312-328)\n\nThe package comes with an extensive test suite and a complete documentation, including four vignettes on different complex aspects of these models. It includes contributions by Hugo Le Picard and Guénolé Joubioux.\nCompared to VLMC and PST, mixvlmc has two major advantages:\n\nit includes the support of covariables;\nit supports fast BIC/AIC based automatic model selection with a post-pruning strategy.\n\nmixvlmc is significantly faster than PST but lacks its capability of fitting a single VLMC to a collection of sequences. It also lacks some of the tools provided by PST such as its very complete set of visual representations.\nmixvlmc is not as fast as VLMC but supports arbitrary large state spaces."
-  },
-  {
     "objectID": "blog/posts/blvim-alpha.html",
     "href": "blog/posts/blvim-alpha.html",
     "title": "New package in alpha: blvim",
@@ -82,5 +75,26 @@
     "title": "Developer Diary",
     "section": "",
     "text": "First release of blvim\n\n\n\nnews\n\ncode\n\nR\n\nblvim\n\nBoltzmann–Lotka–Volterra Interaction Model\n\nCRAN\n\n\n\nblvim 0.1.1 is available on the CRAN!\n\n\n\n\n\nJan 16, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nNew package in alpha: blvim\n\n\n\nnews\n\ncode\n\nR\n\nblvim\n\nBoltzmann–Lotka–Volterra Interaction Model\n\n\n\nExploring Boltzmann–Lotka–Volterra Interaction Model\n\n\n\n\n\nApr 20, 2025\n\n\n\n\n\n\n\n\n\n\n\n\nSecond release of mixvlmc\n\n\n\nnews\n\ncode\n\nR\n\nCRAN\n\nmixvlmc\n\nmarkov model\n\n\n\nMixvlmc 0.2.0 is available on the CRAN!\n\n\n\n\n\nOct 29, 2023\n\n\n\n\n\n\n\n\n\n\n\n\nFirst release of mixvlmc\n\n\n\nnews\n\ncode\n\nR\n\nCRAN\n\nmixvlmc\n\nmarkov model\n\n\n\nMixvlmc 0.1.1 is available on the CRAN!\n\n\n\n\n\nJul 9, 2023\n\n\n\n\n\nNo matching items"
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "Fabrice Rossi’s GitHub oriented web site."
+  },
+  {
+    "objectID": "blog/posts/blvim-0-1.html",
+    "href": "blog/posts/blvim-0-1.html",
+    "title": "First release of blvim",
+    "section": "",
+    "text": "I am proud to announce the first release of blvim, version 0.1.1. The package provide a fast implementation of Alan Wilson’s Boltzmann–Lotka–Volterra (BLV) interaction model (which are quite popular in archaeology). The code is hosted on github and the package is also available on R-universe.\nThe package has been extensively tested (with a 100% code coverage). It comes with a short introduction readme, a thorough documentation and two vignettes:\n\na theoretical background which summarises the main concepts used in the model (which a selected bibliography)\na extensive demonstration of the exploration features of the package that illustrate the recommended methodology for BLV results analysis\n\nI have also included in the package a interesting data set, the 121 French cities with more than 50,000 inhabitants (in 2022). I have used the OSRM engine to compute road based distances between those cites using OpenStreetMap data."
+  },
+  {
+    "objectID": "blog/posts/mixvlmc-0-1.html",
+    "href": "blog/posts/mixvlmc-0-1.html",
+    "title": "First release of mixvlmc",
+    "section": "",
+    "text": "I am proud to announce the first release of mixvlmc, version 0.1.1. This R package provides a collection of tools to estimate and study:\n\nVariable Length Markov Chains (based on Bühlmann, P. and Wyner, A. J. (1999), Variable length Markov chains. Ann. Statist. 27 (2) 480-513)\nVariable Length Markov Chains with covariates (based on Zanin Zambom, A., Kim, S. and Lopes Garcia, N. (2022), Variable length Markov chain with exogenous covariates. J. Time Ser. Anal., 43 (2) 312-328)\n\nThe package comes with an extensive test suite and a complete documentation, including four vignettes on different complex aspects of these models. It includes contributions by Hugo Le Picard and Guénolé Joubioux.\nCompared to VLMC and PST, mixvlmc has two major advantages:\n\nit includes the support of covariables;\nit supports fast BIC/AIC based automatic model selection with a post-pruning strategy.\n\nmixvlmc is significantly faster than PST but lacks its capability of fitting a single VLMC to a collection of sequences. It also lacks some of the tools provided by PST such as its very complete set of visual representations.\nmixvlmc is not as fast as VLMC but supports arbitrary large state spaces."
   }
 ]

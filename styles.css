@@ -2,3 +2,69 @@
 .compact {
   line-height: 1.1;
 }
+
+/* Home page (about template trestles), as on apiacoa.org: the profile in a narrow left column,
+   left-aligned, with a round picture, the position in muted text and the links as a list of
+   icon + label (a compact centred header on narrow screens). Quarto's own rules start with
+   `div.`, hence the same prefix here. Colours: Bootstrap's variables, set by the terracotta
+   theme in both modes. */
+div.quarto-about-trestles { padding-top: 1.5em !important; }
+div.quarto-about-trestles .about-entity .about-image {
+  border: 3px solid var(--bs-body-bg); box-shadow: 0 0 0 1px var(--bs-border-color);
+}
+div.quarto-about-trestles .about-entity .title { font-size: 1.5rem; margin-bottom: 0.2rem; }
+div.quarto-about-trestles .about-entity .subtitle {
+  font-size: 0.95rem; color: var(--bs-secondary-color); line-height: 1.35;
+}
+div.quarto-about-trestles .about-entity .quarto-title-block { margin-bottom: 0.75rem; }
+div.quarto-about-trestles .about-entity .about-links { gap: 0.5rem 1.1rem; padding-bottom: 1rem; }
+div.quarto-about-trestles .about-entity .about-link {
+  border: 0; padding: 0; border-radius: 0; font-size: 0.9rem; color: var(--bs-secondary-color);
+  text-decoration: none; text-align: left;
+}
+div.quarto-about-trestles .about-entity .about-link i.bi {
+  color: var(--bs-primary); margin-right: 0.4rem;
+}
+div.quarto-about-trestles .about-entity .about-link:hover {
+  color: var(--bs-link-color); text-decoration: underline;
+}
+div.quarto-about-trestles .about-contents { border-left: 0; padding-left: 0; }
+div.quarto-about-trestles .about-contents h2:first-child { margin-top: 0; }
+@media (min-width: 992px) {
+  div.quarto-about-trestles { column-gap: 3.5rem; }
+  div.quarto-about-trestles .about-entity {
+    flex: 0 0 14rem; align-items: flex-start; text-align: left; padding-right: 0;
+    position: sticky; top: 5rem; align-self: flex-start;
+  }
+  div.quarto-about-trestles .about-entity .about-links {
+    flex-direction: column; justify-content: flex-start; align-items: flex-start;
+  }
+}
+@media (max-width: 991.98px) {
+  div.quarto-about-trestles .about-entity .about-image {
+    height: 8em !important; width: 8em !important; margin-bottom: 0.75rem;
+  }
+  div.quarto-about-trestles .about-entity .about-links {
+    flex-direction: row; flex-wrap: wrap; justify-content: center;
+  }
+}
+
+/* About page (about template marquee): the diving picture with rounded corners and the same
+   line effect as the home page avatar, i.e. a ring of background colour inside a thin outline
+   (Bootstrap's variables, both modes). The radius needs !important, as Bootstrap's .rounded
+   utility sets its own with !important. */
+div.quarto-about-marquee .about-image.rounded {
+  border-radius: 24px !important; border: 3px solid var(--bs-body-bg);
+  box-shadow: 0 0 0 1px var(--bs-border-color);
+}
+
+/* Sifa (sifa.id, professional network on the AT Protocol) link icon, used as `icon: sifa`
+   in the about links: its logo (sifa.id/icon.svg: an @ between two diamonds and a chevron),
+   flattened to one colour and cropped, drawn as a mask in the current text colour so that it
+   behaves like the Bootstrap icons (colour, size, both modes). */
+.bi-sifa::before {
+  content: ""; width: 1em; height: 1em; background-color: currentColor;
+  --sifa-logo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='38 38 180 180'%3E%3Cpath transform='matrix(.333333,0,0,.333333,37.583333,37.083333)' d='M128,71.5C159.183,71.5 184.5,96.817 184.5,128C184.5,159.183 159.183,184.5 128,184.5C96.817,184.5 71.5,159.183 71.5,128C71.5,96.817 96.817,71.5 128,71.5ZM128,104.5C115.03,104.5 104.5,115.03 104.5,128C104.5,140.97 115.03,151.5 128,151.5C140.97,151.5 151.5,140.97 151.5,128C151.5,115.03 140.97,104.5 128,104.5Z'/%3E%3Cpath transform='matrix(.333333,0,0,.333333,37.583333,37.083333)' d='M174.866,194.259C182.45,189.218 192.7,191.282 197.741,198.866C202.782,206.45 200.718,216.7 193.134,221.741C175.432,233.507 150.846,240.5 128,240.5C66.284,240.5 15.5,189.716 15.5,128C15.5,66.284 66.284,15.5 128,15.5C189.716,15.5 240.5,66.284 240.5,128C240.5,160.538 225.46,184.5 196,184.5C166.54,184.5 151.5,160.538 151.5,128L151.5,88C151.5,78.893 158.893,71.5 168,71.5C177.107,71.5 184.5,78.893 184.5,88L184.5,128C184.5,134.408 185.237,140.363 187.279,145.164C188.851,148.858 191.536,151.5 196,151.5C200.464,151.5 203.149,148.858 204.721,145.164C206.763,140.363 207.5,134.408 207.5,128C207.5,84.388 171.612,48.5 128,48.5C84.388,48.5 48.5,84.388 48.5,128C48.5,171.612 84.388,207.5 128,207.5C144.415,207.5 162.148,202.713 174.866,194.259Z'/%3E%3Cpath fill='none' stroke='black' stroke-width='17' stroke-linecap='round' stroke-linejoin='round' d='M176,47.75 L208,79.75 L176,111.75 L144,79.75 Z'/%3E%3Cpath fill='none' stroke='black' stroke-width='17' stroke-linecap='round' stroke-linejoin='round' d='M80,144 L112,176 L80,208 L48,176 Z'/%3E%3Cpath fill='none' stroke='black' stroke-width='16' stroke-linecap='round' stroke-linejoin='round' d='M152,192 L176,160 L200,192'/%3E%3C/svg%3E");
+  -webkit-mask: var(--sifa-logo) center / contain no-repeat;
+  mask: var(--sifa-logo) center / contain no-repeat;
+}

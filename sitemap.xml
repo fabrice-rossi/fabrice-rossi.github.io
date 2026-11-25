@@ -2,23 +2,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://fabrice-rossi.github.io/index.html</loc>
-    <lastmod>2025-04-22T07:36:59.000Z</lastmod>
+    <lastmod>2026-11-25T08:38:14.741Z</lastmod>
   </url>
   <url>
     <loc>https://fabrice-rossi.github.io/blog/posts/mixvlmc-0-2.html</loc>
     <lastmod>2023-10-29T07:17:23.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://fabrice-rossi.github.io/blog/posts/blvim-0-1.html</loc>
-    <lastmod>2026-01-16T18:48:38.701Z</lastmod>
-  </url>
-  <url>
-    <loc>https://fabrice-rossi.github.io/about.html</loc>
-    <lastmod>2026-02-07T17:26:23.730Z</lastmod>
-  </url>
-  <url>
-    <loc>https://fabrice-rossi.github.io/blog/posts/mixvlmc-0-1.html</loc>
-    <lastmod>2023-07-31T14:05:08.000Z</lastmod>
   </url>
   <url>
     <loc>https://fabrice-rossi.github.io/blog/posts/blvim-alpha.html</loc>
@@ -27,5 +15,17 @@
   <url>
     <loc>https://fabrice-rossi.github.io/blog/index.html</loc>
     <lastmod>2023-07-11T07:14:47.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://fabrice-rossi.github.io/about.html</loc>
+    <lastmod>2026-11-25T08:38:14.748Z</lastmod>
+  </url>
+  <url>
+    <loc>https://fabrice-rossi.github.io/blog/posts/blvim-0-1.html</loc>
+    <lastmod>2026-01-16T18:48:38.701Z</lastmod>
+  </url>
+  <url>
+    <loc>https://fabrice-rossi.github.io/blog/posts/mixvlmc-0-1.html</loc>
+    <lastmod>2023-07-31T14:05:08.000Z</lastmod>
   </url>
 </urlset>

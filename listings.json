@@ -1,5 +1,14 @@
 [
   {
+    "listing": "/index.html",
+    "items": [
+      "/blog/posts/blvim-0-1.html",
+      "/blog/posts/blvim-alpha.html",
+      "/blog/posts/mixvlmc-0-2.html",
+      "/blog/posts/mixvlmc-0-1.html"
+    ]
+  },
+  {
     "listing": "/blog/index.html",
     "items": [
       "/blog/posts/blvim-0-1.html",

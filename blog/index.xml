@@ -9,12 +9,13 @@
 <link>https://fabrice-rossi.github.io/blog/</link>
 <atom:link href="https://fabrice-rossi.github.io/blog/index.xml" rel="self" type="application/rss+xml"/>
 <description></description>
-<generator>quarto-1.8.25</generator>
+<generator>quarto-1.10.19</generator>
 <lastBuildDate>Thu, 15 Jan 2026 23:00:00 GMT</lastBuildDate>
 <item>
   <title>First release of blvim</title>
   <link>https://fabrice-rossi.github.io/blog/posts/blvim-0-1.html</link>
   <description><![CDATA[ 
+
 
 
 
@@ -43,6 +44,7 @@
   <title>New package in alpha: blvim</title>
   <link>https://fabrice-rossi.github.io/blog/posts/blvim-alpha.html</link>
   <description><![CDATA[ 
+
 
 
 
@@ -106,6 +108,7 @@
 
 
 
+
 <p>I am proud to announce the second release of <a href="https://cran.r-project.org/package=mixvlmc">mixvlmc</a>, version 0.2.0. This R package provides a collection of tools to estimate and study Variable Length Markov Chains (VLMC) with or without external covariates.</p>
 <p>Since the initial release, about 4 months ago, the package has made significant progress in terms of usability and computational efficiency. This new release has also been the opportunity to revisit some fundamental aspects of the VLMC.</p>
 <section id="new-features" class="level2">
@@ -145,6 +148,7 @@
   <title>First release of mixvlmc</title>
   <link>https://fabrice-rossi.github.io/blog/posts/mixvlmc-0-1.html</link>
   <description><![CDATA[ 
+
 
 
 
