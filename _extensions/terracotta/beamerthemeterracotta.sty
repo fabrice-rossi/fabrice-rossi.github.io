@@ -1,5 +1,6 @@
 % Terracotta beamer theme: moloch (the maintained fork of metropolis) with the terracotta
-% colours, Fira Sans/Fira Math, a terracotta frame title bar and an accent title rule.
+% colours, Fira Sans and New Computer Modern Sans Math, a terracotta frame title bar and an accent
+% title rule.
 %
 %   \usetheme[<options>]{terracotta}
 %
@@ -13,18 +14,21 @@
 %   nofonts         keep the fonts of the document (no Fira; with pdflatex, Fira is loaded
 %                   through the FiraSans/newtxsf packages unless nofonts is given)
 %   nomath          Fira Sans for the text, but leave the mathematics font alone
+%   noframenumber   no frame number in the footline (shown by default, unlike moloch)
 %   any moloch option is passed to moloch: sectionpage=none|simple|progressbar,
 %   subsectionpage=..., progressbar=none|head|frametitle|foot
 %
 % Works with lualatex and xelatex (fontspec, unicode-math); pdflatex gets the Type 1 Fira.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{beamerthemeterracotta}[2026/11/24 v0.1.0 terracotta beamer theme]
+\ProvidesPackage{beamerthemeterracotta}[2026/11/25 v0.2.0 terracotta beamer theme]
 \RequirePackage{pgfopts}
 \RequirePackage{etoolbox}
+\RequirePackage{iftex}
 
 \def\tc@beamer@mode{light}
 \newif\iftc@beamer@fonts \tc@beamer@fontstrue
 \newif\iftc@beamer@math \tc@beamer@mathtrue
+\newif\iftc@beamer@framenumber \tc@beamer@framenumbertrue
 \def\tc@beamer@ocg{}
 \def\tc@beamer@moloch{}
 \def\tc@novalue{\pgfkeysnovalue}
@@ -35,6 +39,7 @@
   noocg/.code={\def\tc@beamer@ocg{,noocg}},
   nofonts/.code={\tc@beamer@fontsfalse},
   nomath/.code={\tc@beamer@mathfalse},
+  noframenumber/.code={\tc@beamer@framenumberfalse},
   .unknown/.code={%
     \def\tc@value{#1}%
     \ifx\tc@value\tc@novalue
@@ -87,8 +92,33 @@
 \setbeamertemplate{itemize subsubitem}{\textcolor{tc-muted}{\tiny\textbullet}}
 \setbeamertemplate{enumerate item}{\textcolor{tc-accent}{\insertenumlabel.}}
 
-% \alert in bold as well as in colour, so that it survives black and white printing
-\setbeamerfont{alerted text}{series=\bfseries}
+% frame numbers in the footline (moloch leaves the slot empty)
+\iftc@beamer@framenumber
+  \setbeamertemplate{page number in head/foot}[framenumber]
+\fi
+
+% the other sections in a \tableofcontents[currentsection]: beamer's 15 % opacity is
+% unreadable on the light background
+\setbeamertemplate{section in toc shaded}[default][40]
+\setbeamertemplate{subsection in toc shaded}[default][40]
+
+% \alert in bold as well as in colour, so that it survives black and white printing. The
+% mathematics fonts have no bold version and \bfseries does not reach mathematics (it is even
+% an error there with unicode-math): alerted mathematics, whether \alert{$...$} or
+% $\alert{...}$, is emboldened by stroking the outlines of the glyphs (pdfrender; pdflatex and
+% lualatex only), as thick as Fira Sans SemiBold. Unlike \pmb, it neither duplicates the glyphs
+% nor changes their widths, so nothing moves between overlays.
+\ifboolexpr{bool {pdftex} or bool {luatex}}{%
+  \RequirePackage{pdfrender}%
+  \def\tc@mathbold{\pdfrender{TextRenderingMode=FillStroke, LineWidth=0.025em}}%
+}{%
+  \def\tc@mathbold{}%
+}
+\def\tc@alertseries{%
+  \ifmmode\tc@mathbold
+  \else\bfseries\everymath\expandafter{\the\everymath\tc@mathbold}%
+  \fi}
+\setbeamerfont{alerted text}{series=\tc@alertseries}
 
 % helpers
 \newcommand{\tcnote}[1]{{\usebeamercolor[fg]{muted text}\small #1}}

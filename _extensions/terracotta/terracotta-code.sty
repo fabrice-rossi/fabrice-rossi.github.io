@@ -1,0 +1,66 @@
+% Code in the terracotta colours, for LaTeX documents that show code: knitr (R, .Rnw) and
+% minted (Python and others), so that R and Python code look the same.
+%
+%   \usepackage{terracotta-code}      after terracotta (or the beamer theme) and minted
+%
+% - knitr: its highlighting macros (\hlkwa...) and colours (code background, printed results,
+%   messages) are redefined at \begin{document}, after the header that knitr inserts;
+% - minted: the Pygments style of the Python package (python/terracotta, installed in the
+%   Python that runs pygmentize; `make install-python`): \setminted{style=terracotta}, or
+%   style=terracotta-dark in the dark mode, and bgcolor=tc-surface, the background of knitr's
+%   chunks (in beamer, drawn as a colour box: framed, which minted uses, leaves blank space in
+%   frames). Set when the package is loaded, so that \setminted in the preamble after it wins
+%   (\setminted{bgcolor=} removes the background); at \begin{document} if minted comes later.
+%   Option nominted: leave minted alone.
+%
+% The colours follow the mode of terracotta-colors (print: the light syntax colours, grey
+% code background, black text). Token classes and colour roles: see the style guide (Code).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{terracotta-code}[2026/11/25 v0.1.0 terracotta code highlighting]
+\RequirePackage{terracotta-colors}
+\newif\iftc@code@minted@on \tc@code@minted@ontrue
+\DeclareOption{nominted}{\tc@code@minted@onfalse}
+\ProcessOptions\relax
+
+% printed results of the code (knitr's fgcolor), also for hand-made outputs
+\colorlet{tc-code-output}{tc-muted}
+
+\newcommand{\tc@code@minted}{%
+  \tcifdark{\def\tc@code@style{terracotta-dark}}{\def\tc@code@style{terracotta}}%
+  \edef\tc@code@next{\noexpand\setminted{style=\tc@code@style}%
+    \noexpand\setmintedinline{style=\tc@code@style}}%
+  \tc@code@next
+  \setminted{bgcolor=tc-surface}%
+  \@ifclassloaded{beamer}{\@ifundefined{minted@colorbg}{}{%
+    \renewenvironment{minted@colorbg}[1]{%
+      \def\tc@code@bg{##1}\par\smallskip\noindent
+      \begin{lrbox}{\minted@bgbox}\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}}%
+     {\end{minipage}\end{lrbox}\colorbox{\tc@code@bg}{\usebox{\minted@bgbox}}\par\smallskip}}}{}%
+  \let\tc@code@minted\relax}
+\iftc@code@minted@on
+  \@ifpackageloaded{minted}{\tc@code@minted}{\AtBeginDocument{\@ifpackageloaded{minted}{\tc@code@minted}{}}}
+\fi
+
+\AtBeginDocument{%
+  % knitr (highr): numbers, strings, comments, operators, default, keywords (if, function...),
+  % assignment arrows, argument names, function calls
+  \@ifundefined{hlnum}{}{%
+    \renewcommand{\hlnum}[1]{\textcolor{tc-syntax-constant}{#1}}%
+    \renewcommand{\hlsng}[1]{\textcolor{tc-syntax-string}{#1}}%
+    \renewcommand{\hlcom}[1]{\textcolor{tc-syntax-comment}{\textit{#1}}}%
+    \renewcommand{\hlopt}[1]{\textcolor{tc-syntax-operator}{#1}}%
+    \providecommand{\hldef}[1]{#1}%
+    \renewcommand{\hldef}[1]{\textcolor{tc-fg}{#1}}%
+    \renewcommand{\hlkwa}[1]{\textcolor{tc-syntax-keyword}{\textbf{#1}}}%
+    \renewcommand{\hlkwb}[1]{\textcolor{tc-syntax-operator}{#1}}%
+    \renewcommand{\hlkwc}[1]{\textcolor{tc-syntax-attribute}{#1}}%
+    \renewcommand{\hlkwd}[1]{\textcolor{tc-syntax-function}{#1}}%
+    \let\hlipl\hlkwb
+    \colorlet{fgcolor}{tc-code-output}%
+    \colorlet{shadecolor}{tc-surface}%
+    \colorlet{messagecolor}{tc-fg}%
+    \colorlet{warningcolor}{tc-syntax-attribute}%
+    \colorlet{errorcolor}{tc-syntax-error}%
+  }%
+}
+\endinput

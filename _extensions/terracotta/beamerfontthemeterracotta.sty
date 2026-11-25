@@ -1,8 +1,15 @@
-% Font theme of the terracotta beamer theme: Fira Sans (Book, SemiBold for bold) with Fira Math
-% and Fira Mono under lualatex or xelatex; the Type 1 Fira Sans with newtxsf mathematics under
-% pdflatex. Option nomath: leave the mathematics font alone.
+% Font theme of the terracotta beamer theme: Fira Sans (Book, SemiBold for bold) with New Computer
+% Modern Sans Math and Fira Mono under lualatex or xelatex; the Type 1 Fira Sans with newtxsf
+% mathematics under pdflatex. Option nomath: leave the mathematics font alone.
+%
+% Mathematics: New Computer Modern Sans Math (NewCMSansMath-Regular.otf, in newcomputermodern
+% since 2024: TeX Live 2024, or from CTAN into TEXMFHOME). Its strokes have the weight of Fira
+% Sans Book and it has calligraphic letters, unlike Fira Math (with which \mathcal{D} and D look
+% the same), the fallback when it is missing. Neither has a bold version: \boldsymbol gives the
+% bold italic letters of the font (\symbfit), and \alert emboldens mathematics by stroking the
+% glyphs (see beamerthemeterracotta.sty).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{beamerfontthemeterracotta}[2026/11/24 v0.1.0 terracotta beamer fonts]
+\ProvidesPackage{beamerfontthemeterracotta}[2026/11/25 v0.2.0 terracotta beamer fonts]
 \newif\iftc@fonttheme@math \tc@fonttheme@mathtrue
 \DeclareOptionBeamer{nomath}{\tc@fonttheme@mathfalse}
 \ProcessOptionsBeamer
@@ -18,19 +25,35 @@
     BoldFont=*-SemiBold, BoldItalicFont=*-SemiBoldItalic, Numbers=Lining]%
   \setmonofont{Fira Mono}[Scale=MatchLowercase]%
   \iftc@fonttheme@math
+    % amsmath must be loaded before unicode-math
+    \RequirePackage{amsmath}%
     \RequirePackage{unicode-math}%
-    \setmathfont{Fira Math}%
+    \IfFontExistsTF{NewCMSansMath-Regular.otf}{%
+      \setmathfont{NewCMSansMath-Regular.otf}%
+    }{%
+      \PackageWarningNoLine{beamerfontthemeterracotta}{NewCMSansMath-Regular.otf not
+        found (newcomputermodern\MessageBreak 2024 or later): falling back to Fira Math}%
+      \setmathfont{Fira Math}%
+      % Fira Math has no calligraphic letters and no vertical or diagonal dots
+      \setmathfont{TeX Gyre DejaVu Math}[range={cal,bfcal,"22EE,"22F0,"22F1}]%
+    }%
+    % \boldsymbol needs a bold version of the mathematics font, which neither font has
+    \AtBeginDocument{\renewcommand{\boldsymbol}[1]{\symbfit{#1}}}%
   \fi
 }{%
   \RequirePackage[book, semibold, sfdefault, lining]{FiraSans}%
   \RequirePackage[scale=0.85]{FiraMono}%
   \iftc@fonttheme@math\RequirePackage[cmintegrals]{newtxsf}\fi
 }
+% Links in the coloured title bars (frame and block titles) take the colour of the title: the
+% link colour is unreadable on the terracotta and slate bars. Beamer runs the series code of a
+% font where the title is typeset, so it carries the setting.
+\def\tc@titlelinks{\def\@urlcolor{.}\def\@linkcolor{.}\def\@citecolor{.}\def\@filecolor{.}}
 \setbeamerfont{title}{size=\LARGE, series=\bfseries}
 \setbeamerfont{subtitle}{size=\large, series=\mdseries}
-\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamerfont{frametitle}{size=\large, series=\bfseries\tc@titlelinks}
 \setbeamerfont{section title}{size=\Large, series=\bfseries}
-\setbeamerfont{block title}{size=\normalsize, series=\bfseries}
+\setbeamerfont{block title}{size=\normalsize, series=\bfseries\tc@titlelinks}
 \setbeamerfont{footline}{size=\scriptsize}
 \setbeamerfont{page number in head/foot}{size=\scriptsize}
 \setbeamerfont{caption}{size=\footnotesize}

@@ -21,7 +21,7 @@
     "DataType": {
       "text-color": "#5cc8b8",
       "background-color": null,
-      "bold": false,
+      "bold": true,
       "italic": false,
       "underline": false
     },
@@ -61,7 +61,7 @@
       "underline": false
     },
     "SpecialChar": {
-      "text-color": "#a8cf86",
+      "text-color": "#f7efe8",
       "background-color": null,
       "bold": false,
       "italic": false,
@@ -91,7 +91,7 @@
     "Import": {
       "text-color": "#ec8c69",
       "background-color": null,
-      "bold": false,
+      "bold": true,
       "italic": false,
       "underline": false
     },
@@ -124,7 +124,7 @@
       "underline": false
     },
     "Other": {
-      "text-color": "#a9a8ec",
+      "text-color": "#f7efe8",
       "background-color": null,
       "bold": false,
       "italic": false,
@@ -169,7 +169,7 @@
       "text-color": "#ec8c69",
       "background-color": null,
       "bold": false,
-      "italic": false,
+      "italic": true,
       "underline": false
     },
     "Attribute": {

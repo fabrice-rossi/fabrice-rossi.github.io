@@ -36,7 +36,7 @@ contributes:
     # dark mode: format terracotta-dark-revealjs (extension terracotta-dark)
     revealjs:
       theme: [terracotta-revealjs-light.scss]
-      highlight-style: terracotta-print.theme
+      highlight-style: terracotta-light.theme
       width: 1280
       height: 720
       margin: 0.08

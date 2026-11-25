@@ -308,3 +308,11 @@
 \DeclareOption{light}{}
 \ProcessOptions\relax
 \tcmode{light}
+% Code highlighted by pandoc (Quarto's PDF and beamer formats): its theme is fixed per
+% format, so the background and the plain text take the colours of the mode in force at
+% \begin{document} (print handouts, screen PDFs); the token colours are the same in the
+% light and print themes.
+\AtBeginDocument{%
+  \@ifundefined{NormalTok}{}{%
+    \colorlet{shadecolor}{tc-surface}%
+    \renewcommand{\NormalTok}[1]{\textcolor{tc-fg}{#1}}}}
