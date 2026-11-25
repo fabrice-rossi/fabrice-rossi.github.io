@@ -25,6 +25,9 @@ about:
     - icon: bluesky
       text: Bluesky
       href: https://bsky.app/profile/fabricerossi.eurosky.social
+    - icon: sifa
+      text: Sifa
+      href: https://sifa.id/p/fabricerossi.eurosky.social
 listing:
   id: recent-posts
   contents: blog/posts
