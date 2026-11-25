@@ -1,0 +1,50 @@
+// Rules shared by terracotta-light.scss and terracotta-dark.scss: the typography of apiacoa.org
+// (new-cv/site/assets/css/site.css) and of fabrice-rossi.github.io (_theme-rules.scss).
+
+h1, h2, h3, h4 { letter-spacing: -0.01em; }
+h2 {
+  font-size: 1.5rem; margin-top: 2rem; padding-bottom: 0.25rem;
+  border-bottom: 1px solid $border-color;
+}
+a { text-underline-offset: 0.15em; text-decoration-thickness: 1px; }
+.navbar-brand .navbar-title { font-weight: 600; letter-spacing: 0.01em; }
+.navbar .nav-link.active { font-weight: 600; }
+.title { font-weight: 600; }
+.quarto-title-meta-heading { color: $tc-muted; }
+
+// muted secondary text
+.figure-caption, figcaption, .caption, .quarto-title-meta-contents, .listing-date { color: $tc-muted; }
+.figure-caption, figcaption { font-size: 0.9em; }
+
+// quotes and code
+blockquote { border-left: 3px solid $tc-accent; padding-left: 1rem; color: $tc-muted; }
+div.sourceCode, pre { border: 1px solid $tc-border; border-radius: 0.25rem; }
+:not(pre) > code { padding: 0.05em 0.25em; }
+
+// tables: heading row in the heading colour above a stronger rule
+table thead th { color: $tc-heading; border-bottom: 2px solid $tc-heading !important; }
+
+// badges, categories and the table of contents
+.quarto-category { border-color: $tc-border; color: $tc-muted; }
+#TOC .nav-link.active, #quarto-margin-sidebar .nav-link.active { color: $tc-link; }
+
+// a text-coloured helper class for the accent and the muted colour
+.tc-accent { color: $tc-accent; }
+.tc-muted { color: $tc-muted; }
+
+// colour swatches (style guide)
+.tc-swatch {
+  display: inline-block; width: 1.1em; height: 1.1em; border-radius: 0.2em;
+  vertical-align: -0.15em; border: 1px solid rgba($tc-fg, 0.15);
+}
+
+// Diagrams: Graphviz ({dot} cells, inlined as SVG): the default black strokes and text take the
+// colours of the mode; colours set explicitly in the diagram are left alone
+@import "terracotta-diagrams";
+
+// listings (blogs): Quarto draws their rules and category badges in Bootstrap's grey
+div.quarto-post { border-bottom-color: $tc-border; }
+div.quarto-post .listing-categories .listing-category,
+.quarto-listing-category .category, .quarto-category {
+  color: $tc-muted; border-color: $tc-border;
+}

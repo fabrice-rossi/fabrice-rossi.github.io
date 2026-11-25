@@ -1,0 +1,76 @@
+// Rules shared by terracotta-revealjs-light.scss and terracotta-revealjs-dark.scss: the look of
+// the beamer theme (moloch with terracotta) on reveal.js slides.
+
+// slide titles: heading colour above a short accent rule and a hairline (beamer's title separator)
+.reveal .slides section > h2 {
+  padding-bottom: 0.3em;
+  margin-bottom: 0.6em;
+  background-image: linear-gradient($tc-accent, $tc-accent), linear-gradient($tc-border, $tc-border);
+  background-size: 2.5em 3px, 100% 1px;
+  background-position: left bottom, left bottom;
+  background-repeat: no-repeat;
+}
+
+// title slide: left-aligned, title and subtitle above the same rule, author and date muted
+.reveal .slides section#title-slide {
+  .title {
+    color: $tc-heading;
+    font-size: 1.9em;
+    line-height: 1.15;
+  }
+  .subtitle {
+    color: $tc-muted;
+    font-weight: 400;
+    font-size: 1.15em;
+    padding-bottom: 0.6em;
+    margin-bottom: 0.9em;
+    background-image: linear-gradient($tc-accent, $tc-accent), linear-gradient($tc-border, $tc-border);
+    background-size: 25% 3px, 100% 1px;
+    background-position: left bottom, left bottom;
+    background-repeat: no-repeat;
+  }
+  .quarto-title-author-name { color: $tc-fg; font-size: 0.8em; }
+  .quarto-title-affiliation, .date, .institute { color: $tc-muted; font-size: 0.7em; }
+}
+
+// section slides (level 1 headings): heading colour, accent rule
+.reveal .slides section:not(#title-slide) > h1 {
+  color: $tc-heading;
+  padding-bottom: 0.3em;
+  background-image: linear-gradient($tc-accent, $tc-accent);
+  background-size: 2.5em 3px;
+  background-position: left bottom;
+  background-repeat: no-repeat;
+}
+
+// text: \alert and the example colour of beamer as classes ([text]{.alert}, [text]{.cool})
+.reveal .alert { color: $tc-accent; font-weight: 600; }
+.reveal .cool { color: $tc-cool; }
+.reveal .muted { color: $tc-muted; }
+.reveal strong { color: $tc-heading; }
+
+// lists: accent bullets (reveal.js's marker colour), en dash at the second level
+.reveal ul ul > li::marker { content: "– "; color: $tc-muted; }
+.reveal ol > li::marker { color: $tc-accent; font-weight: 600; }
+
+// tables: heading row in the heading colour above a stronger rule
+.reveal table th { color: $tc-heading; border-bottom: 2px solid $tc-heading; }
+.reveal table td { border-bottom: 1px solid $tc-border; }
+
+// blockquotes
+.reveal blockquote {
+  border-left: 3px solid $tc-accent; background: transparent; box-shadow: none;
+  color: $tc-muted; font-style: normal; width: auto; padding-left: 0.8em;
+}
+
+// chrome: progress bar, slide number, footer, controls
+.reveal .progress { color: $tc-accent; height: 4px; }
+.reveal .slide-number, .reveal .slide-number a { color: $tc-muted; background: transparent; }
+.reveal .footer { color: $tc-muted; }
+.reveal .controls { color: $tc-accent; }
+
+// captions
+.reveal .figure-caption, .reveal figcaption { color: $tc-muted; }
+
+// Graphviz and Mermaid diagrams
+@import "terracotta-diagrams";

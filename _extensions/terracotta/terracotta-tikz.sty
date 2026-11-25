@@ -1,0 +1,40 @@
+% TikZ styles of the terracotta style, for diagrams in documents and slides. The colours follow
+% the mode of terracotta-colors (\tcmode, or the mode of terracotta.sty or of the beamer theme).
+%
+%   \usepackage{terracotta-tikz}
+%   \begin{tikzpicture}[tc diagram]
+%     \node[tc box] (a) {Data};
+%     \node[tc accent box, right=of a] (b) {Model};
+%     \draw[tc arrow] (a) -- (b);
+%   \end{tikzpicture}
+%
+% Styles:
+%   tc diagram       a picture: text in the text colour, node distance 1em/2em
+%   tc box           a node on the surface colour, heading-coloured border
+%   tc accent box    a node on the accent (terracotta), text on the accent
+%   tc cool box      a node framed in the secondary (cool) colour
+%   tc muted box     a dashed node in the muted colour (optional, hypothetical parts)
+%   tc arrow, tc accent arrow, tc dashed arrow   edges
+%   tc label         small muted text (edge labels, annotations)
+%   tc cat=<n>       fill and draw in categorical slot n (1..8), light fill
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{terracotta-tikz}[2026/11/24 v0.1.0 terracotta TikZ styles]
+\RequirePackage{terracotta-colors}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+
+\tikzset{
+  tc diagram/.style={text=tc-fg, node distance=1em and 2em, >={Stealth[length=2mm]},
+    font=\small},
+  tc box/.style={draw=tc-heading, fill=tc-surface, text=tc-fg, rounded corners=1.5pt,
+    line width=0.6pt, inner sep=0.45em, minimum height=2em, align=center},
+  tc accent box/.style={tc box, draw=tc-accent, fill=tc-accent, text=tc-on-accent},
+  tc cool box/.style={tc box, draw=tc-cool, fill=tc-cool!8!tc-bg},
+  tc muted box/.style={tc box, draw=tc-muted, fill=none, dashed, text=tc-muted},
+  tc arrow/.style={draw=tc-muted, line width=0.7pt, -{Stealth[length=2mm]}},
+  tc accent arrow/.style={tc arrow, draw=tc-accent},
+  tc dashed arrow/.style={tc arrow, dashed},
+  tc label/.style={text=tc-muted, font=\footnotesize},
+  tc cat/.style={draw=tc-cat#1, fill=tc-cat#1!18!tc-bg, text=tc-fg},
+}
+\endinput

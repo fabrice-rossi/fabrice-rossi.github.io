@@ -1,0 +1,117 @@
+% Terracotta style for LaTeX documents (articles, reports, notes; also loaded by the Quarto
+% PDF format of the extension): the print side of the style, as the CV.
+%
+%   \usepackage[<options>]{terracotta}
+%
+% Options:
+%   print      (default) documents to be printed: white page, pure black text (black ink only),
+%              neutral grey for muted text and code blocks; umber headings, terracotta accents
+%   screen     the light screen colours: near-black warm text, warm grey surfaces (light is a
+%              synonym)
+%   dark       dark page (screen-only PDFs); implies pagecolor
+%   pagecolor  paint the page with the background colour; in the screen mode the background is
+%              put in a layer that is not printed (see terracotta-ocg.sty)
+%   nofonts    leave the fonts alone (Quarto sets them through mainfont/mathfont/monofont)
+%   pagella    TeX Gyre Pagella instead of TeX Gyre Termes
+%   nobullets  keep the standard itemize labels
+%
+% Fonts: TeX Gyre Termes and TeX Gyre Termes Math (unicode-math) under lualatex or xelatex,
+% newtxtext/newtxmath under pdflatex; Fira Mono for code; Fira Sans when \sffamily is asked for.
+% Colours: text, headings (serif, bold, umber as in the CV), links, captions, itemize bullets.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{terracotta}[2026/11/24 v0.1.0 terracotta document style]
+\RequirePackage{iftex}
+\RequirePackage{etoolbox}
+
+\def\tc@doc@mode{print}
+\newif\iftc@doc@page
+\newif\iftc@doc@fonts \tc@doc@fontstrue
+\newif\iftc@doc@bullets \tc@doc@bulletstrue
+\def\tc@doc@family{Termes}
+\DeclareOption{dark}{\def\tc@doc@mode{dark}\tc@doc@pagetrue}
+\DeclareOption{light}{\def\tc@doc@mode{light}}
+\DeclareOption{screen}{\def\tc@doc@mode{light}}
+\DeclareOption{print}{\def\tc@doc@mode{print}}
+\DeclareOption{pagecolor}{\tc@doc@pagetrue}
+\DeclareOption{nofonts}{\tc@doc@fontsfalse}
+\DeclareOption{pagella}{\def\tc@doc@family{Pagella}}
+\DeclareOption{nobullets}{\tc@doc@bulletsfalse}
+\ProcessOptions\relax
+
+\RequirePackage{terracotta-colors}
+\tcmode{\tc@doc@mode}
+
+% --- fonts ---------------------------------------------------------------------------------
+\iftc@doc@fonts
+  \ifboolexpr{bool {xetex} or bool {luatex}}{%
+    \RequirePackage{unicode-math}%
+    \setmainfont{TeX Gyre \tc@doc@family}%
+    \setmathfont{TeX Gyre \tc@doc@family\space Math}%
+    \setsansfont{Fira Sans}[UprightFont=*-Book, ItalicFont=*-BookItalic,
+      BoldFont=*-SemiBold, BoldItalicFont=*-SemiBoldItalic, Scale=MatchLowercase]%
+    \setmonofont{Fira Mono}[Scale=MatchLowercase]%
+  }{%
+    \ifdefstring{\tc@doc@family}{Pagella}%
+      {\RequirePackage{newpxtext}\RequirePackage{newpxmath}}%
+      {\RequirePackage{newtxtext}\RequirePackage{newtxmath}}%
+    \RequirePackage[scale=0.85]{FiraMono}%
+  }
+\fi
+
+% --- text colour -------------------------------------------------------------------------------
+\iftc@doc@page
+  \ifdefstring{\tc@doc@mode}{light}{%
+    \RequirePackage{terracotta-ocg}%
+    \AddToHook{shipout/background}{%
+      \put(0,-\paperheight){\tcscreenbackground{\paperwidth}{\paperheight}{tc-bg}}}%
+  }{%
+    \RequirePackage{pagecolor}%
+    \AtBeginDocument{\pagecolor{tc-bg}}%
+  }
+\fi
+\AtBeginDocument{%
+  \def\normalcolor{\color{tc-fg}}%
+  \normalcolor
+}
+
+% --- headings: serif, bold, in the heading colour ---------------------------------------------
+\@ifclassloaded{beamer}{}{%
+  \ifdefined\KOMAClassName
+    \setkomafont{disposition}{\normalfont\bfseries\color{tc-heading}}%
+    \setkomafont{descriptionlabel}{\normalfont\bfseries\color{tc-heading}}%
+    \setkomafont{pagehead}{\normalfont\itshape\color{tc-muted}}%
+    \setkomafont{pagenumber}{\normalfont\color{tc-muted}}%
+    \ifdefined\setkomafont\setkomafont{title}{\normalfont\bfseries\color{tc-heading}}\fi
+  \else
+    \RequirePackage{sectsty}%
+    \allsectionsfont{\normalfont\bfseries\color{tc-heading}}%
+  \fi
+}
+
+% --- lists, links, captions ------------------------------------------------------------------
+\iftc@doc@bullets
+  \renewcommand{\labelitemi}{\textcolor{tc-accent}{\textbullet}}
+  \renewcommand{\labelitemii}{\textcolor{tc-muted}{\normalfont\bfseries\textendash}}
+\fi
+\AtBeginDocument{%
+  \@ifpackageloaded{hyperref}{%
+    \hypersetup{colorlinks=true, linkcolor=tc-link, urlcolor=tc-link, citecolor=tc-cool,
+      filecolor=tc-link, menucolor=tc-link, runcolor=tc-link}}{}%
+  \@ifpackageloaded{caption}{\captionsetup{labelfont={bf,color=tc-heading}}}{}%
+  \@ifpackageloaded{booktabs}{\@ifpackageloaded{colortbl}{\arrayrulecolor{tc-heading}}{}}{}%
+}
+
+% --- Quarto callouts (defined by Quarto after the header, hence at \begin{document}) --------
+\AtBeginDocument{%
+  \@ifundefined{\string\color@quarto-callout-note-color}{}{%
+    \@for\tc@kind:=note,tip,warning,important,caution\do{%
+      \colorlet{quarto-callout-\tc@kind-color}{tc-callout-\tc@kind}%
+      \colorlet{quarto-callout-\tc@kind-color-frame}{tc-callout-\tc@kind}}%
+    \colorlet{quarto-callout-color}{tc-muted}%
+    \colorlet{quarto-callout-color-frame}{tc-border}}%
+}
+
+% --- helpers -----------------------------------------------------------------------------------
+\providecommand{\tcaccent}[1]{\textcolor{tc-accent}{#1}}
+\providecommand{\tcmuted}[1]{\textcolor{tc-muted}{#1}}
+\endinput

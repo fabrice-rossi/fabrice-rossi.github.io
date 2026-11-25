@@ -1,0 +1,38 @@
+% Font theme of the terracotta beamer theme: Fira Sans (Book, SemiBold for bold) with Fira Math
+% and Fira Mono under lualatex or xelatex; the Type 1 Fira Sans with newtxsf mathematics under
+% pdflatex. Option nomath: leave the mathematics font alone.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerfontthemeterracotta}[2026/11/24 v0.1.0 terracotta beamer fonts]
+\newif\iftc@fonttheme@math \tc@fonttheme@mathtrue
+\DeclareOptionBeamer{nomath}{\tc@fonttheme@mathfalse}
+\ProcessOptionsBeamer
+\RequirePackage{iftex}
+
+\mode<presentation>
+\iftc@fonttheme@math\usefonttheme{professionalfonts}\fi
+\ifboolexpr{bool {xetex} or bool {luatex}}{%
+  \RequirePackage{fontspec}%
+  \setsansfont{Fira Sans}[UprightFont=*-Book, ItalicFont=*-BookItalic,
+    BoldFont=*-SemiBold, BoldItalicFont=*-SemiBoldItalic, Numbers=Lining]%
+  \setmainfont{Fira Sans}[UprightFont=*-Book, ItalicFont=*-BookItalic,
+    BoldFont=*-SemiBold, BoldItalicFont=*-SemiBoldItalic, Numbers=Lining]%
+  \setmonofont{Fira Mono}[Scale=MatchLowercase]%
+  \iftc@fonttheme@math
+    \RequirePackage{unicode-math}%
+    \setmathfont{Fira Math}%
+  \fi
+}{%
+  \RequirePackage[book, semibold, sfdefault, lining]{FiraSans}%
+  \RequirePackage[scale=0.85]{FiraMono}%
+  \iftc@fonttheme@math\RequirePackage[cmintegrals]{newtxsf}\fi
+}
+\setbeamerfont{title}{size=\LARGE, series=\bfseries}
+\setbeamerfont{subtitle}{size=\large, series=\mdseries}
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamerfont{section title}{size=\Large, series=\bfseries}
+\setbeamerfont{block title}{size=\normalsize, series=\bfseries}
+\setbeamerfont{footline}{size=\scriptsize}
+\setbeamerfont{page number in head/foot}{size=\scriptsize}
+\setbeamerfont{caption}{size=\footnotesize}
+\mode<all>
+\endinput

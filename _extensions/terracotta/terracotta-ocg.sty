@@ -1,0 +1,18 @@
+% A page background that is shown on screen and not printed: the background is drawn in a PDF
+% optional content group (layer) whose print state is off (ocgx2, printocg=never).
+%
+%   \tcscreenbackground{<width>}{<height>}{<colour>}   draws the rule in that layer
+%
+% Viewers that apply the print state of layers (Adobe Acrobat and Reader) print a white page;
+% others (Poppler-based viewers such as Evince and Okular, Ghostscript, hence lp/CUPS) print the
+% background. Only for light backgrounds: the text must stay readable on white paper.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{terracotta-ocg}[2026/11/24 v0.1.0 terracotta non-printing background]
+\RequirePackage{xcolor}
+\RequirePackage{ocgx2}
+\newcommand{\tcscreenbackground}[3]{%
+  \begin{ocg}[printocg=never, exportocg=never, listintoolbar=never]{Screen background}{tcscreenbg}{on}%
+    \textcolor{#3}{\rule{#1}{#2}}%
+  \end{ocg}%
+}
+\endinput

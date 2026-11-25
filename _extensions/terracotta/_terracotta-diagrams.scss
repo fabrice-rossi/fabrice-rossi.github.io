@@ -1,0 +1,27 @@
+// Graphviz diagrams inlined as SVG by Quarto ({dot} cells): Graphviz writes its defaults as
+// presentation attributes (stroke="black", text without fill), which CSS overrides; explicit
+// colours in the diagram are other values and are kept. Shared by the HTML and reveal.js themes.
+.cell-output-display svg, figure svg {
+  g.node {
+    polygon[stroke="black"], ellipse[stroke="black"], path[stroke="black"] { stroke: $tc-heading; }
+    polygon[fill="none"][stroke="black"], ellipse[fill="none"][stroke="black"] { fill: $tc-surface; }
+  }
+  g.edge {
+    path[stroke="black"] { stroke: $tc-muted; }
+    polygon[stroke="black"] { stroke: $tc-muted; fill: $tc-muted; }
+  }
+  g.cluster polygon[stroke="black"] { stroke: $tc-border; }
+  text:not([fill]), text[fill="black"] { fill: $tc-fg; }
+  g.edge text:not([fill]) { fill: $tc-muted; }
+  g.graph > polygon[fill="white"] { fill: transparent; }
+}
+
+// Mermaid: Quarto's CSS variables (set in the themes) colour the nodes and edges; the edge
+// labels get their background from Mermaid's own theme as inline styles, hence this rule
+svg.mermaid-js {
+  .edgeLabel, .edgeLabel p, .edgeLabel span, .labelBkg {
+    background-color: $tc-bg !important;
+    color: $tc-muted !important;
+  }
+  .edgeLabel rect { fill: $tc-bg !important; }
+}

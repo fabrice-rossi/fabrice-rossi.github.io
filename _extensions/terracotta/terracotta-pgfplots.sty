@@ -1,0 +1,97 @@
+% pgfplots style of the terracotta style: the look of theme_terracotta() (ggplot2) for plots
+% drawn in LaTeX. The colours follow the mode of terracotta-colors (\tcmode, or the mode of
+% terracotta.sty or of the beamer theme).
+%
+%   \usepackage{terracotta-pgfplots}            the style applies to every axis
+%   \usepackage[nodefault]{terracotta-pgfplots} only with \begin{axis}[terracotta]
+%
+% Styles and lists:
+%   terracotta                  axis style: left axis lines, recessive y grid, muted ticks,
+%                               heading-coloured title, legend without frame, the cycle list
+%                               and colormap below
+%   terracotta grid=both|x|y|none
+%   cycle lists: terracotta (lines with marks, one mark per slot: colour is never the only
+%                cue), terracotta lines (no marks), terracotta bars (filled, for ybar/xbar; set ymin=0: bars start at zero)
+%   colormaps: keys terracotta sequential (the default) and terracotta diverging, which pick
+%              the variant of the mode; colormap names terracotta sequential light/dark and
+%              terracotta diverging light/dark
+%   8 series at most: the categorical palette is never cycled (fold the others into "Other").
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{terracotta-pgfplots}[2026/11/24 v0.1.0 terracotta pgfplots style]
+\newif\iftc@pgf@default \tc@pgf@defaulttrue
+\DeclareOption{nodefault}{\tc@pgf@defaultfalse}
+\ProcessOptions\relax
+\RequirePackage{terracotta-colors}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% --- cycle lists -------------------------------------------------------------------------------
+\pgfplotscreateplotcyclelist{terracotta}{%
+  {tc-cat1, mark=*},
+  {tc-cat2, mark=square*},
+  {tc-cat3, mark=triangle*},
+  {tc-cat4, mark=diamond*},
+  {tc-cat5, mark=pentagon*},
+  {tc-cat6, mark=o},
+  {tc-cat7, mark=square},
+  {tc-cat8, mark=triangle}%
+}
+\pgfplotscreateplotcyclelist{terracotta lines}{%
+  {tc-cat1}, {tc-cat2}, {tc-cat3}, {tc-cat4}, {tc-cat5}, {tc-cat6}, {tc-cat7}, {tc-cat8}%
+}
+\pgfplotscreateplotcyclelist{terracotta bars}{%
+  {fill=tc-cat1, draw=tc-bg, area legend}, {fill=tc-cat2, draw=tc-bg, area legend}, {fill=tc-cat3, draw=tc-bg, area legend},
+  {fill=tc-cat4, draw=tc-bg, area legend}, {fill=tc-cat5, draw=tc-bg, area legend}, {fill=tc-cat6, draw=tc-bg, area legend},
+  {fill=tc-cat7, draw=tc-bg, area legend}, {fill=tc-cat8, draw=tc-bg, area legend}%
+}
+
+% --- colormaps ---------------------------------------------------------------------------------
+\def\tc@pgf@colormap#1#2{% name, colour prefix
+  \pgfplotsset{colormap={#1}{%
+    color=(#2seq1) color=(#2seq2) color=(#2seq3) color=(#2seq4) color=(#2seq5)
+    color=(#2seq6) color=(#2seq7) color=(#2seq8) color=(#2seq9)}}}
+\def\tc@pgf@divmap#1#2{%
+  \pgfplotsset{colormap={#1}{%
+    color=(#2div1) color=(#2div2) color=(#2div3) color=(#2div4) color=(#2div5)
+    color=(#2div6) color=(#2div7) color=(#2div8) color=(#2div9)}}}
+\tc@pgf@colormap{terracotta sequential light}{tc-light-}
+\tc@pgf@colormap{terracotta sequential dark}{tc-dark-}
+\tc@pgf@divmap{terracotta diverging light}{tc-light-}
+\tc@pgf@divmap{terracotta diverging dark}{tc-dark-}
+% the mode-following keys: colormap of the current mode when the axis is set up
+\pgfplotsset{
+  terracotta sequential/.code={\tcifdark{\pgfplotsset{colormap name=terracotta sequential dark}}%
+    {\pgfplotsset{colormap name=terracotta sequential light}}},
+  terracotta diverging/.code={\tcifdark{\pgfplotsset{colormap name=terracotta diverging dark}}%
+    {\pgfplotsset{colormap name=terracotta diverging light}}},
+}
+
+% --- axis style ----------------------------------------------------------------------------------
+\pgfplotsset{
+  terracotta grid/.is choice,
+  terracotta grid/both/.style={xmajorgrids=true, ymajorgrids=true},
+  terracotta grid/x/.style={xmajorgrids=true, ymajorgrids=false},
+  terracotta grid/y/.style={xmajorgrids=false, ymajorgrids=true},
+  terracotta grid/none/.style={xmajorgrids=false, ymajorgrids=false},
+  terracotta/.style={
+    axis lines*=left,
+    axis line style={draw=tc-muted, line width=0.4pt},
+    every tick/.style={draw=none},
+    major grid style={draw=tc-grid, line width=0.4pt},
+    terracotta grid=y,
+    tick label style={text=tc-muted, font=\footnotesize},
+    label style={text=tc-fg, font=\small},
+    title style={text=tc-heading, font=\bfseries, align=left},
+    legend style={draw=none, fill=none, text=tc-muted, font=\footnotesize,
+      legend cell align=left},
+    legend pos=outer north east,
+    every axis plot/.append style={line width=1pt, mark size=1.6pt},
+    cycle list name=terracotta,
+    terracotta sequential,
+    colorbar style={axis line style={draw=none}, tick label style={text=tc-muted}},
+  },
+}
+\iftc@pgf@default
+  \pgfplotsset{every axis/.append style={terracotta}}
+\fi
+\endinput

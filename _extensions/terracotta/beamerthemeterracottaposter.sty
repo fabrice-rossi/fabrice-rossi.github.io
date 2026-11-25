@@ -1,0 +1,139 @@
+% Terracotta poster theme for beamerposter: the colours and Fira fonts of the beamer theme on a
+% poster layout (a title band, blocks titled above the accent rule, a footer line).
+%
+%   \documentclass{beamer}
+%   \usepackage[orientation=portrait, size=a0, scale=1.4]{beamerposter}
+%   \usetheme[<options>]{terracottaposter}
+%   \tcposterfooter{fabrice.rossi@...}{apiacoa.org}     % left and right of the footer line
+%   ... \begin{columns}[t] \tcpostersep \begin{column}{\tcpostercolwidth{3}} ... \end{column}
+%   \tcpostersep ... \end{columns}
+%
+% Options:
+%   (default)  white paper: the light colours on a white page, the title on a terracotta band
+%   print      no filled band: title in the heading colour above an accent rule, black text
+%              (office printers, black and white copies)
+%   screen     the off-white page of the light mode, in a layer that is not printed
+%   nofonts    keep the fonts of the document
+%
+% Blocks: block (title in the heading colour above the accent rule), alertblock (terracotta
+% title bar, body on the surface colour), exampleblock (in the cool colour).
+% Needs lualatex or xelatex for the Fira fonts (pdflatex: Type 1 Fira).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemeterracottaposter}[2026/11/24 v0.1.0 terracotta poster theme]
+\RequirePackage{pgfopts}
+\RequirePackage{tikz}
+
+\def\tc@poster@mode{light}
+\def\tc@poster@ocg{,noocg}
+\newif\iftc@poster@fonts \tc@poster@fontstrue
+\pgfkeys{/terracottaposter/.cd,
+  print/.code={\def\tc@poster@mode{print}},
+  screen/.code={\def\tc@poster@ocg{}},
+  light/.code={\def\tc@poster@mode{light}},
+  nofonts/.code={\tc@poster@fontsfalse},
+}
+\ProcessPgfOptions{/terracottaposter}
+
+\mode<presentation>
+\edef\tc@temp{\noexpand\usecolortheme[\tc@poster@mode\tc@poster@ocg]{terracotta}}
+\tc@temp
+\ifx\tc@poster@ocg\@empty\else
+  \setbeamercolor{background canvas}{bg=}   % white paper
+\fi
+\iftc@poster@fonts\usefonttheme{terracotta}\fi
+\setbeamertemplate{navigation symbols}{}
+
+% --- sizes and layout helpers ------------------------------------------------------------------
+\newlength{\tcpostersepwidth}
+\setlength{\tcpostersepwidth}{0.025\paperwidth}
+\newcommand{\tcpostercolwidth}[1]{\dimexpr(\paperwidth-\tcpostersepwidth*\numexpr#1+1\relax)/#1\relax}
+\newcommand{\tcpostersep}{\begin{column}{\tcpostersepwidth}\end{column}}
+\def\tc@poster@footleft{}\def\tc@poster@footright{}
+\newcommand{\tcposterfooter}[2]{\def\tc@poster@footleft{#1}\def\tc@poster@footright{#2}}
+
+\setbeamerfont{title}{size=\VeryHuge, series=\bfseries}
+\setbeamerfont{subtitle}{size=\LARGE, series=\mdseries}
+\setbeamerfont{author}{size=\Large}
+\setbeamerfont{institute}{size=\large}
+\setbeamerfont{block title}{size=\Large, series=\bfseries}
+\setbeamerfont{block body}{size=\normalsize}
+\setbeamerfont{footline}{size=\normalsize}
+
+% --- title band ----------------------------------------------------------------------------------
+\setbeamertemplate{headline}{\vbox{%
+  \begin{beamercolorbox}[wd=\paperwidth, sep=0pt]{frametitle}%
+    \vskip 0.035\paperwidth
+    \hbox to \paperwidth{\hskip\tcpostersepwidth
+      \begin{minipage}[c]{0.7\paperwidth}
+        \raggedright
+        {\usebeamerfont{title}\inserttitle\par}
+        \ifx\insertsubtitle\@empty\else
+          \vskip 0.3em{\usebeamerfont{subtitle}\insertsubtitle\par}\fi
+        \vskip 1.5em
+        {\usebeamerfont{author}\insertauthor\par}
+        \vskip 0.3em
+        {\usebeamerfont{institute}\insertinstitute\par}
+      \end{minipage}%
+      \hfill
+      \begin{minipage}[c]{0.22\paperwidth}
+        \raggedleft\inserttitlegraphic
+      \end{minipage}%
+      \hskip\tcpostersepwidth}%
+    \vskip 0.035\paperwidth
+  \end{beamercolorbox}%
+  \tcifprint{%
+    \nointerlineskip
+    \hbox to \paperwidth{\hskip\tcpostersepwidth
+      \textcolor{tc-accent}{\rule{0.2\paperwidth}{0.4ex}}%
+      \textcolor{tc-border}{\rule{\dimexpr0.8\paperwidth-2\tcpostersepwidth}{0.1ex}}\hss}}{}%
+  \vskip 0.025\paperwidth
+}}
+
+% --- footer line ---------------------------------------------------------------------------------
+\setbeamertemplate{footline}{\vbox{%
+  \hbox to \paperwidth{\hskip\tcpostersepwidth
+    \textcolor{tc-border}{\rule{\dimexpr\paperwidth-2\tcpostersepwidth}{0.1ex}}\hss}%
+  \vskip 0.6em
+  \hbox to \paperwidth{\hskip\tcpostersepwidth
+    \usebeamerfont{footline}\usebeamercolor[fg]{muted text}%
+    \tc@poster@footleft\hfill\tc@poster@footright\hskip\tcpostersepwidth}%
+  \vskip 0.02\paperwidth
+}}
+
+% --- blocks --------------------------------------------------------------------------------------
+\newcommand{\tc@poster@rule}[1]{%
+  \nointerlineskip\vskip 0.3em
+  \hbox{\textcolor{#1}{\rule{0.18\linewidth}{0.35ex}}%
+    \textcolor{tc-border}{\rule{0.82\linewidth}{0.1ex}}}%
+  \vskip 0.8em}
+\setbeamertemplate{block begin}{%
+  \par\vskip 1.2em
+  {\usebeamerfont*{block title}\usebeamercolor[fg]{block title}\insertblocktitle\par}%
+  \tc@poster@rule{tc-accent}%
+  \usebeamerfont{block body}\usebeamercolor[fg]{normal text}}
+\setbeamertemplate{block end}{\par\vskip 1em}
+\setbeamertemplate{block example begin}{%
+  \par\vskip 1.2em
+  {\usebeamerfont*{block title}\color{tc-cool}\insertblocktitle\par}%
+  \tc@poster@rule{tc-cool}%
+  \usebeamerfont{block body}\usebeamercolor[fg]{normal text}}
+\setbeamertemplate{block example end}{\par\vskip 1em}
+\setbeamertemplate{block alerted begin}{%
+  \par\vskip 1.2em
+  \begin{beamercolorbox}[wd=\linewidth, sep=0.5em, leftskip=0.4em]{block title alerted}%
+    \usebeamerfont*{block title}\insertblocktitle
+  \end{beamercolorbox}%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\linewidth, sep=0.6em, leftskip=0.4em, rightskip=0.4em]{block body alerted}%
+    \usebeamerfont{block body}}
+\setbeamertemplate{block alerted end}{\end{beamercolorbox}\par\vskip 1em}
+\setbeamercolor{block title}{fg=tc-heading}
+
+% --- lists ---------------------------------------------------------------------------------------
+\setbeamertemplate{itemize item}{\textcolor{tc-accent}{\raisebox{0.1ex}{\small\textbullet}}}
+\setbeamertemplate{itemize subitem}{\textcolor{tc-muted}{--}}
+\setbeamertemplate{enumerate item}{\textcolor{tc-accent}{\insertenumlabel.}}
+\setbeamerfont{alerted text}{series=\bfseries}
+\setbeamertemplate{caption}[numbered]
+\mode<all>
+\endinput

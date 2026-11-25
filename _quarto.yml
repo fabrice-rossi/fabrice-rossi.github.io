@@ -21,10 +21,8 @@ website:
   draft-mode: gone
 
 format:
-  html:
-    # shared with apiacoa.org: theme-light.scss, theme-dark.scss, _theme-rules.scss
-    theme:
-      light: theme-light.scss
-      dark: theme-dark.scss
+  # the terracotta style (quarto add ~/projects/work/graphical-style/terracotta/quarto), shared
+  # with apiacoa.org: colours, light and dark modes, typography; styles.css: this site's rules
+  terracotta-html:
     css: styles.css
     toc: true

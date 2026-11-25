@@ -1,0 +1,96 @@
+% Terracotta beamer theme: moloch (the maintained fork of metropolis) with the terracotta
+% colours, Fira Sans/Fira Math, a terracotta frame title bar and an accent title rule.
+%
+%   \usetheme[<options>]{terracotta}
+%
+% Options:
+%   dark            dark background (projectors in dark rooms, screen sharing in dark mode)
+%   light           (default)
+%   print           slides to be printed: white page, black text, frame titles on white above
+%                   a rule instead of the terracotta bar; automatic in beamer's handout mode
+%   noocg           paint the light background normally (by default it is in a PDF layer that
+%                   is not printed, see terracotta-ocg.sty)
+%   nofonts         keep the fonts of the document (no Fira; with pdflatex, Fira is loaded
+%                   through the FiraSans/newtxsf packages unless nofonts is given)
+%   nomath          Fira Sans for the text, but leave the mathematics font alone
+%   any moloch option is passed to moloch: sectionpage=none|simple|progressbar,
+%   subsectionpage=..., progressbar=none|head|frametitle|foot
+%
+% Works with lualatex and xelatex (fontspec, unicode-math); pdflatex gets the Type 1 Fira.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemeterracotta}[2026/11/24 v0.1.0 terracotta beamer theme]
+\RequirePackage{pgfopts}
+\RequirePackage{etoolbox}
+
+\def\tc@beamer@mode{light}
+\newif\iftc@beamer@fonts \tc@beamer@fontstrue
+\newif\iftc@beamer@math \tc@beamer@mathtrue
+\def\tc@beamer@ocg{}
+\def\tc@beamer@moloch{}
+\def\tc@novalue{\pgfkeysnovalue}
+\pgfkeys{/terracotta/.cd,
+  dark/.code={\def\tc@beamer@mode{dark}},
+  light/.code={\def\tc@beamer@mode{light}},
+  print/.code={\def\tc@beamer@mode{print}},
+  noocg/.code={\def\tc@beamer@ocg{,noocg}},
+  nofonts/.code={\tc@beamer@fontsfalse},
+  nomath/.code={\tc@beamer@mathfalse},
+  .unknown/.code={%
+    \def\tc@value{#1}%
+    \ifx\tc@value\tc@novalue
+      \xappto\tc@beamer@moloch{\pgfkeyscurrentname,}%
+    \else
+      \xappto\tc@beamer@moloch{\pgfkeyscurrentname=\unexpanded{#1},}%
+    \fi},
+}
+\ProcessPgfOptions{/terracotta}
+
+\mode<handout>{\def\tc@beamer@mode{print}}
+\mode<presentation>
+\edef\tc@temp{\noexpand\usetheme[\tc@beamer@moloch]{moloch}}
+\tc@temp
+\edef\tc@temp{\noexpand\usecolortheme[\tc@beamer@mode\tc@beamer@ocg]{terracotta}}
+\tc@temp
+\iftc@beamer@fonts
+  \iftc@beamer@math
+    \usefonttheme{terracotta}
+  \else
+    \usefonttheme[nomath]{terracotta}
+  \fi
+\fi
+
+% title separator: a short accent rule, thicker than moloch's hairline
+\setbeamertemplate{title separator}{%
+  \tikzexternaldisable%
+  \begin{tikzpicture}
+    \fill[tc-accent] (0,0) rectangle (0.25\textwidth, 1.6pt);
+    \fill[tc-border] (0.25\textwidth,0) rectangle (\textwidth, 0.4pt);
+  \end{tikzpicture}%
+  \tikzexternalenable%
+  \par%
+}
+
+% print: the frame title on white gets a rule below it, in place of the coloured bar
+\tcifprint{%
+  \addtobeamertemplate{frametitle}{}{%
+    \nointerlineskip
+    \hbox to \paperwidth{\hskip\moloch@frametitle@padding
+      \textcolor{tc-border}{\rule{\dimexpr\paperwidth-2\moloch@frametitle@padding\relax}{0.6pt}}\hss}}%
+}{}
+
+% blocks: a surface-coloured box with a heading-coloured title, no rounded corners
+\setbeamertemplate{blocks}[rounded=false, shadow=false]
+
+% itemize: accent bullets, en dashes at the second level
+\setbeamertemplate{itemize item}{\textcolor{tc-accent}{\raisebox{0.1ex}{\small\textbullet}}}
+\setbeamertemplate{itemize subitem}{\textcolor{tc-muted}{--}}
+\setbeamertemplate{itemize subsubitem}{\textcolor{tc-muted}{\tiny\textbullet}}
+\setbeamertemplate{enumerate item}{\textcolor{tc-accent}{\insertenumlabel.}}
+
+% \alert in bold as well as in colour, so that it survives black and white printing
+\setbeamerfont{alerted text}{series=\bfseries}
+
+% helpers
+\newcommand{\tcnote}[1]{{\usebeamercolor[fg]{muted text}\small #1}}
+\mode<all>
+\endinput

@@ -1,0 +1,83 @@
+% Colour theme of the terracotta beamer theme; options light (default), dark and print (handouts:
+% white page, black text, no filled title bar), and noocg. Usable on its own on top of moloch:
+% \usetheme{moloch}\usecolortheme[dark]{terracotta}.
+%
+% In light mode the page background is drawn in a PDF layer that is not printed
+% (terracotta-ocg.sty): Acrobat and Reader print the slides on white paper. noocg paints it
+% normally.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamercolorthemeterracotta}[2026/11/24 v0.1.0 terracotta beamer colours]
+\def\tc@colortheme@mode{light}
+\DeclareOptionBeamer{dark}{\def\tc@colortheme@mode{dark}}
+\DeclareOptionBeamer{light}{\def\tc@colortheme@mode{light}}
+\DeclareOptionBeamer{print}{\def\tc@colortheme@mode{print}}
+\newif\iftc@colortheme@ocg \tc@colortheme@ocgtrue
+\DeclareOptionBeamer{noocg}{\tc@colortheme@ocgfalse}
+\ProcessOptionsBeamer
+\RequirePackage{terracotta-colors}
+\tcmode{\tc@colortheme@mode}
+
+\mode<presentation>
+\setbeamercolor{normal text}{fg=tc-fg, bg=tc-bg}
+\usebeamercolor*{normal text}
+\setbeamercolor{background canvas}{bg=tc-bg}
+\def\tc@light{light}
+\ifx\tc@colortheme@mode\tc@light
+  \iftc@colortheme@ocg
+    \RequirePackage{terracotta-ocg}
+    \setbeamercolor{background canvas}{bg=}
+    % frames that set their own background (standout) are painted normally
+    \setbeamertemplate{background canvas}{%
+      \ifbeamercolorempty[bg]{background canvas}%
+        {\tcscreenbackground{\paperwidth}{\paperheight}{tc-bg}}%
+        {\usebeamercolor[bg]{background canvas}\color{bg}\vrule width\paperwidth height\paperheight}}
+  \fi
+\fi
+\tcifprint{\setbeamercolor{background canvas}{bg=}}{}
+\setbeamercolor{alerted text}{fg=tc-accent}
+\setbeamercolor{example text}{fg=tc-cool}
+\setbeamercolor{muted text}{fg=tc-muted}
+\setbeamercolor{structure}{fg=tc-heading}
+\setbeamercolor{titlelike}{fg=tc-heading}
+\setbeamercolor{title}{fg=tc-heading}
+\setbeamercolor{subtitle}{fg=tc-muted}
+\setbeamercolor{author}{fg=tc-fg}
+\setbeamercolor{date}{fg=tc-muted}
+\setbeamercolor{institute}{fg=tc-muted}
+\setbeamercolor{section title}{fg=tc-heading}
+\setbeamercolor{subsection title}{fg=tc-muted}
+
+% frame titles and standout frames: the navigation bar of the web sites
+\setbeamercolor{palette primary}{fg=tc-nav-fg, bg=tc-nav-bg}
+\setbeamercolor{frametitle}{fg=tc-nav-fg, bg=tc-nav-bg}
+\setbeamercolor{frametitle right}{fg=tc-nav-fg, bg=tc-nav-bg}
+
+\setbeamercolor{progress bar}{fg=tc-accent, bg=tc-border}
+\setbeamercolor{title separator}{fg=tc-accent, bg=tc-border}
+\setbeamercolor{progress bar in head/foot}{fg=tc-accent, bg=tc-border}
+\setbeamercolor{progress bar in section page}{fg=tc-accent, bg=tc-border}
+
+\setbeamercolor{block title}{fg=tc-heading, bg=tc-surface}
+\setbeamercolor{block body}{fg=tc-fg, bg=tc-surface!45!tc-bg}
+\setbeamercolor{block title alerted}{fg=tc-on-accent, bg=tc-accent}
+\setbeamercolor{block body alerted}{fg=tc-fg, bg=tc-surface!45!tc-bg}
+\setbeamercolor{block title example}{fg=tc-bg, bg=tc-cool}
+\setbeamercolor{block body example}{fg=tc-fg, bg=tc-surface!45!tc-bg}
+
+\setbeamercolor{itemize item}{fg=tc-accent}
+\setbeamercolor{enumerate item}{fg=tc-accent}
+\setbeamercolor{description item}{fg=tc-heading}
+\setbeamercolor{caption name}{fg=tc-heading}
+\setbeamercolor{footnote}{fg=tc-muted}
+\setbeamercolor{footnote mark}{fg=tc-accent}
+\setbeamercolor{page number in head/foot}{fg=tc-muted}
+\setbeamercolor{footline}{fg=tc-muted}
+\setbeamercolor{bibliography entry author}{fg=tc-fg}
+\setbeamercolor{bibliography entry title}{fg=tc-heading}
+\setbeamercolor{bibliography entry location}{fg=tc-muted}
+\setbeamercolor{bibliography entry note}{fg=tc-muted}
+\setbeamercolor{button}{fg=tc-on-accent, bg=tc-accent}
+
+\hypersetup{colorlinks=true, linkcolor=, urlcolor=tc-link, citecolor=tc-cool}
+\mode<all>
+\endinput

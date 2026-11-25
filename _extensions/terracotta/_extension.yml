@@ -1,0 +1,57 @@
+title: Terracotta
+author: Fabrice Rossi
+version: 0.1.0
+quarto-required: ">=1.6.0"
+contributes:
+  formats:
+    # HTML (web pages, sites, blogs): Bootstrap with the terracotta tokens, light and dark
+    html:
+      theme:
+        light: [terracotta-light.scss]
+        dark: [terracotta-dark.scss]
+      highlight-style:
+        light: terracotta-light.theme
+        dark: terracotta-dark.theme
+      fig-format: svg
+      respect-user-color-scheme: true
+    # PDF documents, to be printed: as the CV (TeX Gyre Termes, umber headings), print colours
+    # (white page, black text, grey code blocks); [screen] in the \usepackage for screen PDFs
+    pdf:
+      pdf-engine: lualatex
+      mermaid:
+        theme: neutral   # print-friendly greys; HTML formats use the palette instead
+      documentclass: scrartcl
+      papersize: a4
+      mainfont: TeX Gyre Termes
+      mathfont: TeX Gyre Termes Math
+      sansfont: Fira Sans
+      sansfontoptions: [UprightFont=*-Book, ItalicFont=*-BookItalic, BoldFont=*-SemiBold, BoldItalicFont=*-SemiBoldItalic]
+      monofont: Fira Mono
+      monofontoptions: [Scale=MatchLowercase]
+      highlight-style: terracotta-print.theme
+      include-in-header:
+        text: \usepackage[nofonts]{terracotta}
+      format-resources: [terracotta.sty, terracotta-colors.sty, terracotta-ocg.sty, terracotta-tikz.sty, terracotta-pgfplots.sty]
+    # Slides in HTML: reveal.js with the look of the beamer theme (Fira fonts embedded);
+    # dark mode: format terracotta-dark-revealjs (extension terracotta-dark)
+    revealjs:
+      theme: [terracotta-revealjs-light.scss]
+      highlight-style: terracotta-print.theme
+      width: 1280
+      height: 720
+      margin: 0.08
+      slide-number: c/t
+      transition: none
+      progress: true
+      fig-width: 8
+      fig-height: 4.5
+    # Slides: the terracotta beamer theme (moloch); themeoptions: [print], [progressbar=frametitle]…
+    # (classoption: handout gives the print colours by itself)
+    beamer:
+      pdf-engine: lualatex
+      mermaid:
+        theme: neutral   # print-friendly greys; HTML formats use the palette instead
+      theme: terracotta
+      aspectratio: 169
+      highlight-style: terracotta-light.theme
+      format-resources: [beamerthemeterracotta.sty, beamercolorthemeterracotta.sty, beamerfontthemeterracotta.sty, terracotta-colors.sty, terracotta-ocg.sty, terracotta-tikz.sty, terracotta-pgfplots.sty]
