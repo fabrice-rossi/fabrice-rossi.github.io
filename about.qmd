@@ -3,6 +3,7 @@ title: "About"
 about:
   template: marquee
   image: diving.png
+  image-shape: rounded
   links:
     - icon: github
       text: Github

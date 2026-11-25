@@ -48,3 +48,12 @@ div.quarto-about-trestles .about-contents h2:first-child { margin-top: 0; }
     flex-direction: row; flex-wrap: wrap; justify-content: center;
   }
 }
+
+/* About page (about template marquee): the diving picture with rounded corners and the same
+   line effect as the home page avatar, i.e. a ring of background colour inside a thin outline
+   (Bootstrap's variables, both modes). The radius needs !important, as Bootstrap's .rounded
+   utility sets its own with !important. */
+div.quarto-about-marquee .about-image.rounded {
+  border-radius: 24px !important; border: 3px solid var(--bs-body-bg);
+  box-shadow: 0 0 0 1px var(--bs-border-color);
+}
