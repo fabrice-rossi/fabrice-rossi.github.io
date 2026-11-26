@@ -10,7 +10,172 @@
 <atom:link href="https://fabrice-rossi.github.io/blog/index-news.xml" rel="self" type="application/rss+xml"/>
 <description></description>
 <generator>quarto-1.10.19</generator>
-<lastBuildDate>Thu, 15 Jan 2026 23:00:00 GMT</lastBuildDate>
+<lastBuildDate>Tue, 24 Nov 2026 23:00:00 GMT</lastBuildDate>
+<item>
+  <title>Exporting (CO)VLMC to LaTeX</title>
+  <link>https://fabrice-rossi.github.io/blog/posts/mixvlmc-draw-forest.html</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p>The next release of <a href="https://cran.r-project.org/package=mixvlmc">mixvlmc</a>, version 0.3.0, is almost ready. In addition to numerous bug fixes and a new class for discrete time series, it brings a major improvement to the <a href="https://fabrice-rossi.github.io/mixvlmc/reference/draw.html">draw()</a> functions, which I present in this post.</p>
+<p>Until it reaches the CRAN, the new version can be installed from GitHub using the standard devtools function</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># install.packages("devtools")</span></span>
+<span id="cb1-2">devtools<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">install_github</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"fabrice-rossi/mixvlmc"</span>)</span></code></pre></div></div>
+</div>
+<p>and then loaded with</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(mixvlmc)</span></code></pre></div></div>
+</div>
+<p>The <a href="https://fabrice-rossi.github.io/mixvlmc/news/index.html">NEWS</a> lists all the changes of this version, including the ones that break compatibility with previous versions.</p>
+<section id="draw-functions" class="level2">
+<h2 class="anchored" data-anchor-id="draw-functions">Draw functions</h2>
+<p>The <a href="https://fabrice-rossi.github.io/mixvlmc/reference/draw.html">draw()</a> functions are designed to give a global overview of a (CO)VLMC and are particularly adapted to small models. The versions included in mixvlmc 0.1.x and 0.2.x were heavily inspired by a similar function in <a href="https://cran.r-project.org/package=VLMC">VLMC</a>.</p>
+<p>Starting with mixvlmc 0.3.0, the functions are <em>export</em> functions designed both for interactive use and for preparing publication ready content. Taking inspiration from <a href="https://bookdown.org/yihui/rmarkdown-cookbook/kable.html">knitr::kable()</a>, <a href="https://fabrice-rossi.github.io/mixvlmc/reference/draw.html">draw()</a> now uses a <code>format</code> parameter that adapts the representation of the model to the target document format. mixvlmc 0.3.0 supports the <code>"text"</code> and <code>"latex"</code> formats.</p>
+<section id="draw-to-text" class="level3">
+<h3 class="anchored" data-anchor-id="draw-to-text">Draw to text</h3>
+<p>In addition to using better default values, <code>draw()</code> now leverages the <a href="https://cran.r-project.org/package=cli">cli</a> package to provide by default a UTF-8 based representation (when the output supports UTF-8), as shown below:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">set.seed</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">42</span>)</span>
+<span id="cb3-2">x <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sample</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">50</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">replace =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>)</span>
+<span id="cb3-3">x_vlmc <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">vlmc</span>(x, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.1</span>)</span></code></pre></div></div>
+</div>
+<div class="compact">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">draw</span>(x_vlmc)</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>▪ (0.34, 0.42, 0.24)
+├─ 1 (0.1429, 0.619, 0.2381)
+└─ 2 (0.4545, 0.1818, 0.3636)
+   └─ 1 (0, 0.25, 0.75)</code></pre>
+</div>
+</div>
+</div>
+<p>The old “ascii art” representation is still available with the help of the <a href="https://fabrice-rossi.github.io/mixvlmc/reference/draw_control.html">draw_control()</a> function:</p>
+<div class="compact">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">draw</span>(x_vlmc, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">control =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">draw_control</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">charset =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"ascii"</span>))</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>* (0.34, 0.42, 0.24)
++-- 1 (0.1429, 0.619, 0.2381)
+'-- 2 (0.4545, 0.1818, 0.3636)
+    '-- 1 (0, 0.25, 0.75)</code></pre>
+</div>
+</div>
+</div>
+<p>The default can also be changed globally with the <code>mixvlmc.charset</code> option (see the <a href="https://fabrice-rossi.github.io/mixvlmc/reference/mixvlmc-package.html">package documentation</a>).</p>
+</section>
+<section id="draw-to-latex" class="level3">
+<h3 class="anchored" data-anchor-id="draw-to-latex">Draw to LaTeX</h3>
+<p>While using UTF-8 characters improves the representation and is acceptable for interactive use and HTML documents, it is still unusable for publication ready documents, especially for scientific papers made with LaTeX. The <code>"latex"</code> format offers a solution based on the fantastic <a href="https://ctan.org/pkg/forest">forest</a> LaTeX package.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">draw</span>(x_vlmc, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">format =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"latex"</span>)</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>\begin{forest}
+[\multicolumn{3}{c}{\textbf{$\epsilon$}}\\\hline
+{\small 0.34}&amp;{\small 0.42}&amp;{\small 0.24}, align=ccc
+[\multicolumn{3}{c}{\textbf{1}}\\\hline
+{\small 0.1429}&amp;{\small 0.619}&amp;{\small 0.2381}, align=ccc]
+[\multicolumn{3}{c}{\textbf{2}}\\\hline
+{\small 0.4545}&amp;{\small 0.1818}&amp;{\small 0.3636}, align=ccc
+[\multicolumn{3}{c}{\textbf{1}}\\\hline
+{\small 0}&amp;{\small 0.25}&amp;{\small 0.75}, align=ccc]]]
+\end{forest}</code></pre>
+</div>
+</div>
+<p>The output is a complete <code>forest</code> environment that can be included in any LaTeX document whose preamble loads the <code>forest</code> package. The names of the states are sanitised, so that special LaTeX characters do not break the document. The same function applies to VLMC with covariates, for which <code>draw()</code> can also display the coefficients of the logistic models.</p>
+</section>
+</section>
+<section id="integration-with-knitr" class="level2">
+<h2 class="anchored" data-anchor-id="integration-with-knitr">Integration with knitr</h2>
+<p>In mixvlmc 0.3.0, <code>draw()</code> does not print the model directly: it returns a representation of the model, which is printed automatically when it is not assigned to a variable. In the R console, <code>draw(x_vlmc)</code> displays the tree as before. The representation can also be stored and converted to a character vector, for instance to save the LaTeX code in a file:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">writeLines</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">format</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">draw</span>(x_vlmc, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">format =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"latex"</span>)), <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"x_vlmc.tex"</span>)</span></code></pre></div></div>
+</div>
+<p>The main benefit of this approach is the integration with <a href="https://yihui.org/knitr/">knitr</a>. In an HTML document, such as this post, the LaTeX representation is displayed as code, as shown above. But in an R Markdown or Quarto document that produces LaTeX (e.g.&nbsp;a PDF document), the same chunk renders the tree: the LaTeX code is included as is in the document and the <code>forest</code> package is loaded automatically. There is no need for a <code>results: asis</code> chunk option nor for a header in the document. If the preamble of the document already loads <code>forest</code>, possibly with options (such as <code>\usepackage[external]{forest}</code>), the package is not loaded a second time. This <a href="../../demo/draw_latex_demo.pdf">PDF document</a> is produced by a Quarto document that contains only the code of this post.</p>
+<p>One consequence of this change is that <code>draw()</code> does not display anything when its result is not printed, for instance inside a function or a loop: use <code>print(draw(model))</code> in this case.</p>
+
+
+</section>
+
+ ]]></description>
+  <category>news</category>
+  <category>code</category>
+  <category>R</category>
+  <category>mixvlmc</category>
+  <category>markov model</category>
+  <guid>https://fabrice-rossi.github.io/blog/posts/mixvlmc-draw-forest.html</guid>
+  <pubDate>Tue, 24 Nov 2026 23:00:00 GMT</pubDate>
+</item>
 <item>
   <title>First release of blvim</title>
   <link>https://fabrice-rossi.github.io/blog/posts/blvim-0-1.html</link>
