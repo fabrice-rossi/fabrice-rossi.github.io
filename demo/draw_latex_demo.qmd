@@ -1,0 +1,18 @@
+---
+title: "Draw LaTeX demonstration"
+format: pdf
+---
+
+```{r}
+library(mixvlmc)
+```
+
+```{r}
+set.seed(42)
+x <- sample(0:2, 50, replace = TRUE)
+x_vlmc <- vlmc(x, 0.1)
+```
+
+```{r}
+draw(x_vlmc, format = "latex")
+```

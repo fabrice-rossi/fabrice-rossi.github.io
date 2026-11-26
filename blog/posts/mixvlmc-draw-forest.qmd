@@ -1,0 +1,120 @@
+---
+title: "Exporting (CO)VLMC to LaTeX"
+description: "A sneak peek at mixvlmc 0.3.0: improvements to the draw functions"
+date: "11/25/2026"
+categories:
+  - news
+  - code
+  - R
+  - mixvlmc
+  - markov model
+---
+
+The next release of [mixvlmc](https://cran.r-project.org/package=mixvlmc),
+version 0.3.0, is almost ready. In addition to numerous bug fixes and a new
+class for discrete time series, it brings a major improvement to the
+[draw()](https://fabrice-rossi.github.io/mixvlmc/reference/draw.html)
+functions, which I present in this post.
+
+Until it reaches the CRAN, the new version can be installed from GitHub using
+the standard devtools function
+```{r, eval = FALSE}
+# install.packages("devtools")
+devtools::install_github("fabrice-rossi/mixvlmc")
+```
+and then loaded with
+```{r}
+library(mixvlmc)
+```
+
+The [NEWS](https://fabrice-rossi.github.io/mixvlmc/news/index.html) lists all
+the changes of this version, including the ones that break compatibility with
+previous versions.
+
+## Draw functions
+The [draw()](https://fabrice-rossi.github.io/mixvlmc/reference/draw.html)
+functions are designed to give a global overview of a (CO)VLMC and are
+particularly adapted to small models. The versions included in mixvlmc 0.1.x
+and 0.2.x were heavily inspired by a similar function in
+[VLMC](https://cran.r-project.org/package=VLMC).
+
+Starting with mixvlmc 0.3.0, the functions are *export* functions designed both
+for interactive use and for preparing publication ready content. Taking
+inspiration from
+[knitr::kable()](https://bookdown.org/yihui/rmarkdown-cookbook/kable.html),
+[draw()](https://fabrice-rossi.github.io/mixvlmc/reference/draw.html) now uses
+a `format` parameter that adapts the representation of the model to the target
+document format. mixvlmc 0.3.0 supports the `"text"` and `"latex"` formats.
+
+### Draw to text
+In addition to using better default values, `draw()` now leverages the
+[cli](https://cran.r-project.org/package=cli) package to provide by default a
+UTF-8 based representation (when the output supports UTF-8), as shown below:
+```{r}
+set.seed(42)
+x <- sample(0:2, 50, replace = TRUE)
+x_vlmc <- vlmc(x, 0.1)
+```
+
+::: {.compact}
+```{r}
+draw(x_vlmc)
+```
+:::
+
+The old "ascii art" representation is still available with the help of the
+[draw_control()](https://fabrice-rossi.github.io/mixvlmc/reference/draw_control.html)
+function:
+
+::: {.compact}
+```{r}
+draw(x_vlmc, control = draw_control(charset = "ascii"))
+```
+:::
+
+The default can also be changed globally with the `mixvlmc.charset` option
+(see the
+[package documentation](https://fabrice-rossi.github.io/mixvlmc/reference/mixvlmc-package.html)).
+
+### Draw to LaTeX
+While using UTF-8 characters improves the representation and is acceptable for
+interactive use and HTML documents, it is still unusable for publication ready
+documents, especially for scientific papers made with LaTeX. The `"latex"`
+format offers a solution based on the fantastic
+[forest](https://ctan.org/pkg/forest) LaTeX package.
+
+```{r}
+draw(x_vlmc, format = "latex")
+```
+
+The output is a complete `forest` environment that can be included in any
+LaTeX document whose preamble loads the `forest` package. The names of the
+states are sanitised, so that special LaTeX characters do not break the
+document. The same function applies to VLMC with covariates, for which
+`draw()` can also display the coefficients of the logistic models.
+
+## Integration with knitr
+In mixvlmc 0.3.0, `draw()` does not print the model directly: it returns a
+representation of the model, which is printed automatically when it is not
+assigned to a variable. In the R console, `draw(x_vlmc)` displays the tree as
+before. The representation can also be stored and converted to a character
+vector, for instance to save the LaTeX code in a file:
+```{r, eval = FALSE}
+writeLines(format(draw(x_vlmc, format = "latex")), "x_vlmc.tex")
+```
+
+The main benefit of this approach is the integration with
+[knitr](https://yihui.org/knitr/). In an HTML document, such as this post, the
+LaTeX representation is displayed as code, as shown above. But in an
+R Markdown or Quarto document that produces LaTeX (e.g. a PDF document), the
+same chunk renders the tree: the LaTeX code is included as is in the document
+and the `forest` package is loaded automatically. There is no need for a
+`results: asis` chunk option nor for a header in the document. If the preamble
+of the document already loads `forest`, possibly with options (such as
+`\usepackage[external]{forest}`), the package is not loaded a second time. This
+[PDF document](../../demo/draw_latex_demo.pdf) is produced by a Quarto document
+that contains only the code of this post.
+
+One consequence of this change is that `draw()` does not display anything when
+its result is not printed, for instance inside a function or a loop: use
+`print(draw(model))` in this case.
