@@ -2,6 +2,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/blog/posts/mixvlmc-0-3.html",
       "/blog/posts/mixvlmc-draw-forest.html",
       "/blog/posts/blvim-0-1.html",
       "/blog/posts/blvim-alpha.html",
@@ -12,6 +13,7 @@
   {
     "listing": "/blog/index.html",
     "items": [
+      "/blog/posts/mixvlmc-0-3.html",
       "/blog/posts/mixvlmc-draw-forest.html",
       "/blog/posts/blvim-0-1.html",
       "/blog/posts/blvim-alpha.html",

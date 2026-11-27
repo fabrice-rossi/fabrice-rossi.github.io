@@ -4,7 +4,7 @@
     "href": "index.html",
     "title": "Fabrice Rossi",
     "section": "",
-    "text": "apiacoa.org\n  \n  \n    \n     GitHub\n  \n  \n    \n     Google Scholar\n  \n  \n    \n     ORCID\n  \n  \n    \n     Bluesky\n  \n  \n    \n     Sifa\n  \n\n  \n  \n\n\nI am a Professor of Data Science at Université Paris Dauphine-PSL and a member of CEREMADE. I work on exploratory data analysis and machine learning for complex data (graphs, time series, texts, spatial data), and on what applied mathematics can bring to the humanities and social sciences, from archaeology to the history of Islamic law. My main website, apiacoa.org, has my research, publications, teaching and CV.\nThis site is about my open source work, mostly R packages:\n\nmixvlmc: variable length Markov chains with covariates;\nblvim: Alan Wilson’s Boltzmann–Lotka–Volterra interaction model, a spatial interaction model popular in archaeology;\nSOMbrero (contributor): self-organising maps for numerical, contingency and dissimilarity data.\n\nThe developer diary follows their releases and development.\n\n\n\n\n\n\n\n\n\nA sneak peek at mixvlmc 0.3.0: improvements to the draw functions\n\n\n\n\n\nNov 25, 2026\n\n\n\n\n\n\n\n\nblvim 0.1.1 is available on the CRAN!\n\n\n\n\n\nJan 16, 2026\n\n\n\n\n\n\n\n\nExploring Boltzmann–Lotka–Volterra Interaction Model\n\n\n\n\n\nApr 20, 2025\n\n\n\n\n\nNo matching items"
+    "text": "apiacoa.org\n  \n  \n    \n     GitHub\n  \n  \n    \n     Google Scholar\n  \n  \n    \n     ORCID\n  \n  \n    \n     Bluesky\n  \n  \n    \n     Sifa\n  \n\n  \n  \n\n\nI am a Professor of Data Science at Université Paris Dauphine-PSL and a member of CEREMADE. I work on exploratory data analysis and machine learning for complex data (graphs, time series, texts, spatial data), and on what applied mathematics can bring to the humanities and social sciences, from archaeology to the history of Islamic law. My main website, apiacoa.org, has my research, publications, teaching and CV.\nThis site is about my open source work, mostly R packages:\n\nmixvlmc: variable length Markov chains with covariates;\nblvim: Alan Wilson’s Boltzmann–Lotka–Volterra interaction model, a spatial interaction model popular in archaeology;\nSOMbrero (contributor): self-organising maps for numerical, contingency and dissimilarity data.\n\nThe developer diary follows their releases and development.\n\n\n\n\n\n\n\n\n\nmixvlmc 0.3.1 is available on the CRAN!\n\n\n\n\n\nNov 27, 2026\n\n\n\n\n\n\n\n\nA sneak peek at mixvlmc 0.3.0: improvements to the draw functions\n\n\n\n\n\nNov 25, 2026\n\n\n\n\n\n\n\n\nblvim 0.1.1 is available on the CRAN!\n\n\n\n\n\nJan 16, 2026\n\n\n\n\n\nNo matching items"
   },
   {
     "objectID": "index.html#about-me",
@@ -18,7 +18,98 @@
     "href": "index.html#latest-posts",
     "title": "Fabrice Rossi",
     "section": "",
-    "text": "A sneak peek at mixvlmc 0.3.0: improvements to the draw functions\n\n\n\n\n\nNov 25, 2026\n\n\n\n\n\n\n\n\nblvim 0.1.1 is available on the CRAN!\n\n\n\n\n\nJan 16, 2026\n\n\n\n\n\n\n\n\nExploring Boltzmann–Lotka–Volterra Interaction Model\n\n\n\n\n\nApr 20, 2025\n\n\n\n\n\nNo matching items"
+    "text": "mixvlmc 0.3.1 is available on the CRAN!\n\n\n\n\n\nNov 27, 2026\n\n\n\n\n\n\n\n\nA sneak peek at mixvlmc 0.3.0: improvements to the draw functions\n\n\n\n\n\nNov 25, 2026\n\n\n\n\n\n\n\n\nblvim 0.1.1 is available on the CRAN!\n\n\n\n\n\nJan 16, 2026\n\n\n\n\n\nNo matching items"
+  },
+  {
+    "objectID": "blog/posts/mixvlmc-0-3.html",
+    "href": "blog/posts/mixvlmc-0-3.html",
+    "title": "Third release of mixvlmc",
+    "section": "",
+    "text": "I am happy to announce the third release of mixvlmc, version 0.3.1. This R package provides a collection of tools to estimate and study Variable Length Markov Chains (VLMC) with or without external covariates. It can be installed from the CRAN as usual\ninstall.packages(\"mixvlmc\")\nand then loaded with\nlibrary(mixvlmc)\nI have already presented the most visible change of this version, the new draw() functions and their LaTeX export, in a previous post, written for version 0.3.0. That version did not make it to the CRAN (its checks were slightly too long on Windows), and version 0.3.1 is identical apart from the slowest tests being skipped on the CRAN. This post covers the other changes. As usual, the NEWS lists all of them. Several changes break compatibility with previous versions, so please read at least the breaking changes section of the NEWS before updating your code."
+  },
+  {
+    "objectID": "blog/posts/mixvlmc-0-3.html#discrete-time-series",
+    "href": "blog/posts/mixvlmc-0-3.html#discrete-time-series",
+    "title": "Third release of mixvlmc",
+    "section": "Discrete time series",
+    "text": "Discrete time series\nmixvlmc 0.3.1 introduces a class for discrete time series, built by the dts() function. A dts stores a time series together with its state space, the set of values the series can take. For instance, we can turn the classical yearly sunspot numbers into a binary time series as follows:\n\nsun &lt;- dts(ifelse(sunspot.year &gt;= median(sunspot.year), \"high\", \"low\"))\nsun\n\nDiscrete time series of length 289 with state space high, low\n low low low low low ...\n\n\nThe state space can also be specified explicitly, which sets the order of the states used by all the functions of the package (for instance in the results of contexts() or predict()), and allows states that do not appear in the series:\n\ndts(c(\"b\", \"a\", \"b\"), vals = c(\"c\", \"b\", \"a\"))\n\nDiscrete time series of length 3 with state space c, b, a\n b a b\n\n\nAll the functions of the package that use time series accept dts objects as well as simple vectors, from estimation functions such as vlmc() to functions that use new data such as loglikelihood():\n\nsun_vlmc &lt;- vlmc(sun)\nsun_vlmc\n\nVLMC context tree on high, low [C++]\n cutoff: 1.921 (quantile: 0.05)\n Number of contexts: 19 \n Maximum context length: 14 \n\n\nThe main motivation for this new class is to prepare the support of multiple time series, planned for a future version. The new vignette Discrete time series and contexts of models describes the class and also shows how to explore in detail the contexts of a fitted model."
+  },
+  {
+    "objectID": "blog/posts/mixvlmc-0-3.html#the-c-backend-by-default",
+    "href": "blog/posts/mixvlmc-0-3.html#the-c-backend-by-default",
+    "title": "Third release of mixvlmc",
+    "section": "The C++ backend by default",
+    "text": "The C++ backend by default\nVersion 0.2.0 introduced a C++ implementation of context trees, based on suffix trees, as an experimental feature. It is now the default backend of ctx_tree(), vlmc() and tune_vlmc() (note the [C++] in the output above) and is not considered experimental any more. It gives the same models as the R implementation, which remains available with backend = \"R\" (or with the mixvlmc.backend option), but it is faster and uses less memory. VLMC with covariates still use the R implementation."
+  },
+  {
+    "objectID": "blog/posts/mixvlmc-0-3.html#vlmc-with-covariates",
+    "href": "blog/posts/mixvlmc-0-3.html#vlmc-with-covariates",
+    "title": "Third release of mixvlmc",
+    "section": "VLMC with covariates",
+    "text": "VLMC with covariates\nThis version fixes several bugs in VLMC with covariates, some of which change the models obtained by covlmc():\n\nthe likelihood ratio tests used to prune the context tree take into account the number of levels of factor covariates (a factor with \\(L\\) levels has \\(L-1\\) parameters per time step, not 1). This changes the models obtained with factors with at least 3 levels;\nthe number of parameters of a model, used by the AIC and the BIC (and thus by tune_covlmc()), does not depend any more on the computing engine used to fit the logistic models;\nunused levels of factor covariates are ignored.\n\nThe new article Computing engines and control of VLMC with covariates describes the computing engines (based on stats::glm(), VGAM and nnet), their differences and the parameters that control the estimation. In addition, covlmc() and tune_covlmc() are faster and their models use much less memory, in particular once saved to a file."
+  },
+  {
+    "objectID": "blog/posts/mixvlmc-0-3.html#stricter-checks",
+    "href": "blog/posts/mixvlmc-0-3.html#stricter-checks",
+    "title": "Third release of mixvlmc",
+    "section": "Stricter checks",
+    "text": "Stricter checks\nPrevious versions were sometimes too forgiving. Methods that do not use their ... argument now report an error when they are given additional arguments, which catches misspelled arguments that were silently ignored:\n\nsimulate(sun_vlmc, 100, burn_in = 10)\n\nError in `simulate()`:\n! `...` must be empty.\n✖ Problematic argument:\n• burn_in = 10\n\n\n(the correct argument is burnin). The inputs of the estimation functions are also validated more thoroughly: missing values, empty time series and time series with a single state are rejected with an informative error instead of crashing R or producing degenerate models."
+  },
+  {
+    "objectID": "blog/posts/mixvlmc-0-3.html#documentation-and-tests",
+    "href": "blog/posts/mixvlmc-0-3.html#documentation-and-tests",
+    "title": "Third release of mixvlmc",
+    "section": "Documentation and tests",
+    "text": "Documentation and tests\nThe vignettes have been proofread and reorganised in the documentation site, with a Getting started section and sections dedicated to the use of models and to advanced topics. In addition to the two documents mentioned above, a new article covers in detail the draw() functions.\nFinally, a large part of the work on this version went into bug hunting. The test suite has grown significantly, in particular to check systematically that the R and C++ implementations agree, and the NEWS lists almost forty bug fixes, from crashes of the C++ backend to wrong positions of contexts."
+  },
+  {
+    "objectID": "blog/posts/mixvlmc-0-1.html",
+    "href": "blog/posts/mixvlmc-0-1.html",
+    "title": "First release of mixvlmc",
+    "section": "",
+    "text": "I am proud to announce the first release of mixvlmc, version 0.1.1. This R package provides a collection of tools to estimate and study:\n\nVariable Length Markov Chains (based on Bühlmann, P. and Wyner, A. J. (1999), Variable length Markov chains. Ann. Statist. 27 (2) 480-513)\nVariable Length Markov Chains with covariates (based on Zanin Zambom, A., Kim, S. and Lopes Garcia, N. (2022), Variable length Markov chain with exogenous covariates. J. Time Ser. Anal., 43 (2) 312-328)\n\nThe package comes with an extensive test suite and a complete documentation, including four vignettes on different complex aspects of these models. It includes contributions by Hugo Le Picard and Guénolé Joubioux.\nCompared to VLMC and PST, mixvlmc has two major advantages:\n\nit includes the support of covariables;\nit supports fast BIC/AIC based automatic model selection with a post-pruning strategy.\n\nmixvlmc is significantly faster than PST but lacks its capability of fitting a single VLMC to a collection of sequences. It also lacks some of the tools provided by PST such as its very complete set of visual representations.\nmixvlmc is not as fast as VLMC but supports arbitrary large state spaces."
+  },
+  {
+    "objectID": "blog/posts/blvim-0-1.html",
+    "href": "blog/posts/blvim-0-1.html",
+    "title": "First release of blvim",
+    "section": "",
+    "text": "I am proud to announce the first release of blvim, version 0.1.1. The package provide a fast implementation of Alan Wilson’s Boltzmann–Lotka–Volterra (BLV) interaction model (which are quite popular in archaeology). The code is hosted on github and the package is also available on R-universe.\nThe package has been extensively tested (with a 100% code coverage). It comes with a short introduction readme, a thorough documentation and two vignettes:\n\na theoretical background which summarises the main concepts used in the model (which a selected bibliography)\na extensive demonstration of the exploration features of the package that illustrate the recommended methodology for BLV results analysis\n\nI have also included in the package a interesting data set, the 121 French cities with more than 50,000 inhabitants (in 2022). I have used the OSRM engine to compute road based distances between those cites using OpenStreetMap data."
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "Fabrice Rossi’s GitHub oriented web site."
+  },
+  {
+    "objectID": "blog/index.html",
+    "href": "blog/index.html",
+    "title": "Developer Diary",
+    "section": "",
+    "text": "Third release of mixvlmc\n\n\n\nnews\n\ncode\n\nR\n\nCRAN\n\nmixvlmc\n\nmarkov model\n\n\n\nmixvlmc 0.3.1 is available on the CRAN!\n\n\n\n\n\nNov 27, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nExporting (CO)VLMC to LaTeX\n\n\n\nnews\n\ncode\n\nR\n\nmixvlmc\n\nmarkov model\n\n\n\nA sneak peek at mixvlmc 0.3.0: improvements to the draw functions\n\n\n\n\n\nNov 25, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nFirst release of blvim\n\n\n\nnews\n\ncode\n\nR\n\nblvim\n\nBoltzmann–Lotka–Volterra Interaction Model\n\nCRAN\n\n\n\nblvim 0.1.1 is available on the CRAN!\n\n\n\n\n\nJan 16, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nNew package in alpha: blvim\n\n\n\nnews\n\ncode\n\nR\n\nblvim\n\nBoltzmann–Lotka–Volterra Interaction Model\n\n\n\nExploring Boltzmann–Lotka–Volterra Interaction Model\n\n\n\n\n\nApr 20, 2025\n\n\n\n\n\n\n\n\n\n\n\n\nSecond release of mixvlmc\n\n\n\nnews\n\ncode\n\nR\n\nCRAN\n\nmixvlmc\n\nmarkov model\n\n\n\nMixvlmc 0.2.0 is available on the CRAN!\n\n\n\n\n\nOct 29, 2023\n\n\n\n\n\n\n\n\n\n\n\n\nFirst release of mixvlmc\n\n\n\nnews\n\ncode\n\nR\n\nCRAN\n\nmixvlmc\n\nmarkov model\n\n\n\nMixvlmc 0.1.1 is available on the CRAN!\n\n\n\n\n\nJul 9, 2023\n\n\n\n\n\nNo matching items"
+  },
+  {
+    "objectID": "blog/posts/blvim-alpha.html",
+    "href": "blog/posts/blvim-alpha.html",
+    "title": "New package in alpha: blvim",
+    "section": "",
+    "text": "I am working on a new package, blvim, currently only available on github. The goal of the package is to provide a fast implementation of Alan Wilson’s Boltzmann–Lotka–Volterra (BLV) interaction model as described in this paper."
+  },
+  {
+    "objectID": "blog/posts/blvim-alpha.html#boltzmannlotkavolterra-interaction-model",
+    "href": "blog/posts/blvim-alpha.html#boltzmannlotkavolterra-interaction-model",
+    "title": "New package in alpha: blvim",
+    "section": "Boltzmann–Lotka–Volterra Interaction Model",
+    "text": "Boltzmann–Lotka–Volterra Interaction Model\nThe model is based on Wilson’s maximum entropy spatial interaction models. Those models were designed in the late 60s to analyse trips or exchanges between origin locations and destination locations. In the BLV approach, one looks for an equilibrium state in which the attractiveness of the destination locations is proportional to the flow they receive.\n\nWilson’s maximal entropy production constrained model\nThis model computes flows between origin locations and destination locations using a maximum entropy principle. It uses the following data and parameters:\n\na cost matrix \\(c\\) of size \\(n\\times p\\): \\(c_{ij}\\) is the cost of having a “unitary” flow from origin location \\(i\\) to destination \\(j\\) (a classical choice it the distance between those locations)\na vector \\(X\\) of size \\(n\\) that specifies the production constraints at the \\(n\\) origin locations\na vector \\(Z\\) of size \\(p\\) that specifies the attractivenesses of destination locations\na return to scale parameter \\(\\alpha\\) that enhance (or reduce if smaller that 1) the attractivenesses of destination locations when they are larger than 1\nthe inverse \\(\\beta\\) of a cost scale parameter, i.e., costs are multiplied by \\(\\beta\\) in the model\n\nIn Wilson’s model, the flow from origin location \\(i\\) to destination location \\(j\\), \\(Y_{ij}\\) is given by \\[\nY_{ij}=\\frac{X_iZ_j^{\\alpha}\\exp(-\\beta\nc_{ij})}{\\sum_{k=1}^pZ_k^{\\alpha}\\exp(-\\beta c_{ik})}.\n\\] The model is production constrained because \\[\n\\forall i,\\quad X_i=\\sum_{j=1}^{p}Y_{ij},\n\\] that is the origin location \\(i\\) sends a total flow of exactly \\(X_i\\).\n\n\nBLV model\nThe core assumption of the BLV model is that the destination flows should be proportional to the attractivenesses. Given a flow matrix \\(Y\\), the destination flows are collected in a vector \\(D\\) of size p, with \\[\n\\forall j,\\quad D_j=\\sum_{i=1}^{n}Y_{ij}.\n\\] At equilibrium, we want \\[\n\\forall j,\\quad D_j=\\kappa Z_j,\n\\] for a given proportionality constant \\(\\kappa\\). To solve this fixed point equation in \\(Z\\), we iterate basic updates \\[\n\\forall j, Z_j^{t+1} = Z_j^{t} + \\epsilon (D^{t}_j-\\kappa Z^{t}_j),\n\\] using a small value for \\(\\epsilon\\) to avoid instabilities.\n\n\nBLV in archaeology\nThis approach has been quite successful in archaeology as seen in this selection of papers:\n\nSpatial Interaction and Structural Models in Historical Analysis\nModels of settlement hierarchy based on partial evidence\nApplication of an entropy maximizing and dynamics model for understanding settlement structure\nEvolving settlement patterns, spatial interaction and the socio-political organisation of late Prepalatial south-central Crete\nWas Thebes Necessary? Contingency in Spatial Modeling\n\nThe main strength of the model is that it relies only on distances or travel costs between locations, making it very relevant for ancient mobility when material evidence is scarce. When we have only costs (the \\(c\\) matrix), we generally initialise the BLV model with unitary attractivenesses (and productions). This can be refined using for instance the estimated area of locations.\nIn my research work, using BLV models is the natural next step after evaluating carefully travel costs with the method presented in my recent paper with Clara Filet: On the roads and rivers of Late Iron Age Gaul: Adjusting least-cost path analysis to multiple means of transport and imprecise data."
+  },
+  {
+    "objectID": "blog/posts/blvim-alpha.html#state-of-the-package",
+    "href": "blog/posts/blvim-alpha.html#state-of-the-package",
+    "title": "New package in alpha: blvim",
+    "section": "State of the package",
+    "text": "State of the package\nThe alpha version of the blvim should be reasonably bug free (it is based on a collection of earlier scripts that were validated through heavy usage during Clara Filet’s PhD thesis). Everything is documented but the package needs at least an introductory vignette.\nI will present results obtained with the package at the forthcoming CAA conference in Athens."
   },
   {
     "objectID": "blog/posts/mixvlmc-0-2.html",
@@ -47,55 +138,6 @@
     "title": "Second release of mixvlmc",
     "section": "Likelihood calculation",
     "text": "Likelihood calculation\nA minor issue with Markov model is the definition of the likelihood function. Given a finite time series \\((x_i)_{1\\leq i\\leq n}\\), we cannot compute the conditional probability of say \\(x_1\\) as we did not observe \\(x_0\\) (for a simple Markov chain of order 1). In general, we use a form of truncated likelihood in the sense that we exclude the first few observations from the calculation.\nIn the case of VLMC, this can be problematic as the number of excluded observations may well be of order \\(\\log n\\) for instance. Theoretical results show that this does not impair recoverability of the true model with e.g. the BIC, but this concerns only asymptotic behaviour. In addition, the practical use of VLMC for simulation or prediction emphasized the need for understanding how to handle the initial values that are not directly modelled.\nThe new version of mixvlmc addresses those aspects in a more principled manner and its documentation includes a lengthy discussion on likelihood functions and related matters in a vignette. This document owes a lot to discussions with my (former) colleagues Aurélien Garivier and Julien Stoehr. Many thanks to them!"
-  },
-  {
-    "objectID": "blog/posts/blvim-alpha.html",
-    "href": "blog/posts/blvim-alpha.html",
-    "title": "New package in alpha: blvim",
-    "section": "",
-    "text": "I am working on a new package, blvim, currently only available on github. The goal of the package is to provide a fast implementation of Alan Wilson’s Boltzmann–Lotka–Volterra (BLV) interaction model as described in this paper."
-  },
-  {
-    "objectID": "blog/posts/blvim-alpha.html#boltzmannlotkavolterra-interaction-model",
-    "href": "blog/posts/blvim-alpha.html#boltzmannlotkavolterra-interaction-model",
-    "title": "New package in alpha: blvim",
-    "section": "Boltzmann–Lotka–Volterra Interaction Model",
-    "text": "Boltzmann–Lotka–Volterra Interaction Model\nThe model is based on Wilson’s maximum entropy spatial interaction models. Those models were designed in the late 60s to analyse trips or exchanges between origin locations and destination locations. In the BLV approach, one looks for an equilibrium state in which the attractiveness of the destination locations is proportional to the flow they receive.\n\nWilson’s maximal entropy production constrained model\nThis model computes flows between origin locations and destination locations using a maximum entropy principle. It uses the following data and parameters:\n\na cost matrix \\(c\\) of size \\(n\\times p\\): \\(c_{ij}\\) is the cost of having a “unitary” flow from origin location \\(i\\) to destination \\(j\\) (a classical choice it the distance between those locations)\na vector \\(X\\) of size \\(n\\) that specifies the production constraints at the \\(n\\) origin locations\na vector \\(Z\\) of size \\(p\\) that specifies the attractivenesses of destination locations\na return to scale parameter \\(\\alpha\\) that enhance (or reduce if smaller that 1) the attractivenesses of destination locations when they are larger than 1\nthe inverse \\(\\beta\\) of a cost scale parameter, i.e., costs are multiplied by \\(\\beta\\) in the model\n\nIn Wilson’s model, the flow from origin location \\(i\\) to destination location \\(j\\), \\(Y_{ij}\\) is given by \\[\nY_{ij}=\\frac{X_iZ_j^{\\alpha}\\exp(-\\beta\nc_{ij})}{\\sum_{k=1}^pZ_k^{\\alpha}\\exp(-\\beta c_{ik})}.\n\\] The model is production constrained because \\[\n\\forall i,\\quad X_i=\\sum_{j=1}^{p}Y_{ij},\n\\] that is the origin location \\(i\\) sends a total flow of exactly \\(X_i\\).\n\n\nBLV model\nThe core assumption of the BLV model is that the destination flows should be proportional to the attractivenesses. Given a flow matrix \\(Y\\), the destination flows are collected in a vector \\(D\\) of size p, with \\[\n\\forall j,\\quad D_j=\\sum_{i=1}^{n}Y_{ij}.\n\\] At equilibrium, we want \\[\n\\forall j,\\quad D_j=\\kappa Z_j,\n\\] for a given proportionality constant \\(\\kappa\\). To solve this fixed point equation in \\(Z\\), we iterate basic updates \\[\n\\forall j, Z_j^{t+1} = Z_j^{t} + \\epsilon (D^{t}_j-\\kappa Z^{t}_j),\n\\] using a small value for \\(\\epsilon\\) to avoid instabilities.\n\n\nBLV in archaeology\nThis approach has been quite successful in archaeology as seen in this selection of papers:\n\nSpatial Interaction and Structural Models in Historical Analysis\nModels of settlement hierarchy based on partial evidence\nApplication of an entropy maximizing and dynamics model for understanding settlement structure\nEvolving settlement patterns, spatial interaction and the socio-political organisation of late Prepalatial south-central Crete\nWas Thebes Necessary? Contingency in Spatial Modeling\n\nThe main strength of the model is that it relies only on distances or travel costs between locations, making it very relevant for ancient mobility when material evidence is scarce. When we have only costs (the \\(c\\) matrix), we generally initialise the BLV model with unitary attractivenesses (and productions). This can be refined using for instance the estimated area of locations.\nIn my research work, using BLV models is the natural next step after evaluating carefully travel costs with the method presented in my recent paper with Clara Filet: On the roads and rivers of Late Iron Age Gaul: Adjusting least-cost path analysis to multiple means of transport and imprecise data."
-  },
-  {
-    "objectID": "blog/posts/blvim-alpha.html#state-of-the-package",
-    "href": "blog/posts/blvim-alpha.html#state-of-the-package",
-    "title": "New package in alpha: blvim",
-    "section": "State of the package",
-    "text": "State of the package\nThe alpha version of the blvim should be reasonably bug free (it is based on a collection of earlier scripts that were validated through heavy usage during Clara Filet’s PhD thesis). Everything is documented but the package needs at least an introductory vignette.\nI will present results obtained with the package at the forthcoming CAA conference in Athens."
-  },
-  {
-    "objectID": "blog/index.html",
-    "href": "blog/index.html",
-    "title": "Developer Diary",
-    "section": "",
-    "text": "Exporting (CO)VLMC to LaTeX\n\n\n\nnews\n\ncode\n\nR\n\nmixvlmc\n\nmarkov model\n\n\n\nA sneak peek at mixvlmc 0.3.0: improvements to the draw functions\n\n\n\n\n\nNov 25, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nFirst release of blvim\n\n\n\nnews\n\ncode\n\nR\n\nblvim\n\nBoltzmann–Lotka–Volterra Interaction Model\n\nCRAN\n\n\n\nblvim 0.1.1 is available on the CRAN!\n\n\n\n\n\nJan 16, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nNew package in alpha: blvim\n\n\n\nnews\n\ncode\n\nR\n\nblvim\n\nBoltzmann–Lotka–Volterra Interaction Model\n\n\n\nExploring Boltzmann–Lotka–Volterra Interaction Model\n\n\n\n\n\nApr 20, 2025\n\n\n\n\n\n\n\n\n\n\n\n\nSecond release of mixvlmc\n\n\n\nnews\n\ncode\n\nR\n\nCRAN\n\nmixvlmc\n\nmarkov model\n\n\n\nMixvlmc 0.2.0 is available on the CRAN!\n\n\n\n\n\nOct 29, 2023\n\n\n\n\n\n\n\n\n\n\n\n\nFirst release of mixvlmc\n\n\n\nnews\n\ncode\n\nR\n\nCRAN\n\nmixvlmc\n\nmarkov model\n\n\n\nMixvlmc 0.1.1 is available on the CRAN!\n\n\n\n\n\nJul 9, 2023\n\n\n\n\n\nNo matching items"
-  },
-  {
-    "objectID": "about.html",
-    "href": "about.html",
-    "title": "About",
-    "section": "",
-    "text": "Fabrice Rossi’s GitHub oriented web site."
-  },
-  {
-    "objectID": "blog/posts/blvim-0-1.html",
-    "href": "blog/posts/blvim-0-1.html",
-    "title": "First release of blvim",
-    "section": "",
-    "text": "I am proud to announce the first release of blvim, version 0.1.1. The package provide a fast implementation of Alan Wilson’s Boltzmann–Lotka–Volterra (BLV) interaction model (which are quite popular in archaeology). The code is hosted on github and the package is also available on R-universe.\nThe package has been extensively tested (with a 100% code coverage). It comes with a short introduction readme, a thorough documentation and two vignettes:\n\na theoretical background which summarises the main concepts used in the model (which a selected bibliography)\na extensive demonstration of the exploration features of the package that illustrate the recommended methodology for BLV results analysis\n\nI have also included in the package a interesting data set, the 121 French cities with more than 50,000 inhabitants (in 2022). I have used the OSRM engine to compute road based distances between those cites using OpenStreetMap data."
-  },
-  {
-    "objectID": "blog/posts/mixvlmc-0-1.html",
-    "href": "blog/posts/mixvlmc-0-1.html",
-    "title": "First release of mixvlmc",
-    "section": "",
-    "text": "I am proud to announce the first release of mixvlmc, version 0.1.1. This R package provides a collection of tools to estimate and study:\n\nVariable Length Markov Chains (based on Bühlmann, P. and Wyner, A. J. (1999), Variable length Markov chains. Ann. Statist. 27 (2) 480-513)\nVariable Length Markov Chains with covariates (based on Zanin Zambom, A., Kim, S. and Lopes Garcia, N. (2022), Variable length Markov chain with exogenous covariates. J. Time Ser. Anal., 43 (2) 312-328)\n\nThe package comes with an extensive test suite and a complete documentation, including four vignettes on different complex aspects of these models. It includes contributions by Hugo Le Picard and Guénolé Joubioux.\nCompared to VLMC and PST, mixvlmc has two major advantages:\n\nit includes the support of covariables;\nit supports fast BIC/AIC based automatic model selection with a post-pruning strategy.\n\nmixvlmc is significantly faster than PST but lacks its capability of fitting a single VLMC to a collection of sequences. It also lacks some of the tools provided by PST such as its very complete set of visual representations.\nmixvlmc is not as fast as VLMC but supports arbitrary large state spaces."
   },
   {
     "objectID": "blog/posts/mixvlmc-draw-forest.html",

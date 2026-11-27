@@ -10,7 +10,155 @@
 <atom:link href="https://fabrice-rossi.github.io/blog/index.xml" rel="self" type="application/rss+xml"/>
 <description></description>
 <generator>quarto-1.10.19</generator>
-<lastBuildDate>Tue, 24 Nov 2026 23:00:00 GMT</lastBuildDate>
+<lastBuildDate>Thu, 26 Nov 2026 23:00:00 GMT</lastBuildDate>
+<item>
+  <title>Third release of mixvlmc</title>
+  <link>https://fabrice-rossi.github.io/blog/posts/mixvlmc-0-3.html</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p>I am happy to announce the third release of <a href="https://cran.r-project.org/package=mixvlmc">mixvlmc</a>, version 0.3.1. This R package provides a collection of tools to estimate and study Variable Length Markov Chains (VLMC) with or without external covariates. It can be installed from the CRAN as usual</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">install.packages</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"mixvlmc"</span>)</span></code></pre></div></div>
+</div>
+<p>and then loaded with</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(mixvlmc)</span></code></pre></div></div>
+</div>
+<p>I have already presented the most visible change of this version, the new <a href="https://fabrice-rossi.github.io/mixvlmc/reference/draw.html">draw()</a> functions and their LaTeX export, in a <a href="../../blog/posts/mixvlmc-draw-forest.html">previous post</a>, written for version 0.3.0. That version did not make it to the CRAN (its checks were slightly too long on Windows), and version 0.3.1 is identical apart from the slowest tests being skipped on the CRAN. This post covers the other changes. As usual, the <a href="https://fabrice-rossi.github.io/mixvlmc/news/index.html">NEWS</a> lists all of them. Several changes break compatibility with previous versions, so please read at least the breaking changes section of the NEWS before updating your code.</p>
+<section id="discrete-time-series" class="level2">
+<h2 class="anchored" data-anchor-id="discrete-time-series">Discrete time series</h2>
+<p>mixvlmc 0.3.1 introduces a class for discrete time series, built by the <a href="https://fabrice-rossi.github.io/mixvlmc/reference/dts.html">dts()</a> function. A <code>dts</code> stores a time series together with its <em>state space</em>, the set of values the series can take. For instance, we can turn the classical yearly sunspot numbers into a binary time series as follows:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1">sun <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">dts</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ifelse</span>(sunspot.year <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">median</span>(sunspot.year), <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"high"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"low"</span>))</span>
+<span id="cb3-2">sun</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Discrete time series of length 289 with state space high, low
+ low low low low low ...</code></pre>
+</div>
+</div>
+<p>The state space can also be specified explicitly, which sets the order of the states used by all the functions of the package (for instance in the results of <code>contexts()</code> or <code>predict()</code>), and allows states that do not appear in the series:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">dts</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"b"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"a"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"b"</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">vals =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"c"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"b"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"a"</span>))</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Discrete time series of length 3 with state space c, b, a
+ b a b</code></pre>
+</div>
+</div>
+<p>All the functions of the package that use time series accept <code>dts</code> objects as well as simple vectors, from estimation functions such as <code>vlmc()</code> to functions that use new data such as <code>loglikelihood()</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1">sun_vlmc <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">vlmc</span>(sun)</span>
+<span id="cb7-2">sun_vlmc</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>VLMC context tree on high, low [C++]
+ cutoff: 1.921 (quantile: 0.05)
+ Number of contexts: 19 
+ Maximum context length: 14 </code></pre>
+</div>
+</div>
+<p>The main motivation for this new class is to prepare the support of multiple time series, planned for a future version. The new vignette <a href="https://fabrice-rossi.github.io/mixvlmc/articles/dts-and-contexts.html">Discrete time series and contexts of models</a> describes the class and also shows how to explore in detail the contexts of a fitted model.</p>
+</section>
+<section id="the-c-backend-by-default" class="level2">
+<h2 class="anchored" data-anchor-id="the-c-backend-by-default">The C++ backend by default</h2>
+<p>Version 0.2.0 introduced a C++ implementation of context trees, based on suffix trees, as an experimental feature. It is now the default backend of <code>ctx_tree()</code>, <code>vlmc()</code> and <code>tune_vlmc()</code> (note the <code>[C++]</code> in the output above) and is not considered experimental any more. It gives the same models as the R implementation, which remains available with <code>backend = "R"</code> (or with the <code>mixvlmc.backend</code> option), but it is faster and uses less memory. VLMC with covariates still use the R implementation.</p>
+</section>
+<section id="vlmc-with-covariates" class="level2">
+<h2 class="anchored" data-anchor-id="vlmc-with-covariates">VLMC with covariates</h2>
+<p>This version fixes several bugs in VLMC with covariates, some of which change the models obtained by <code>covlmc()</code>:</p>
+<ul>
+<li>the likelihood ratio tests used to prune the context tree take into account the number of levels of factor covariates (a factor with <img src="https://latex.codecogs.com/png.latex?L"> levels has <img src="https://latex.codecogs.com/png.latex?L-1"> parameters per time step, not 1). This changes the models obtained with factors with at least 3 levels;</li>
+<li>the number of parameters of a model, used by the AIC and the BIC (and thus by <code>tune_covlmc()</code>), does not depend any more on the computing engine used to fit the logistic models;</li>
+<li>unused levels of factor covariates are ignored.</li>
+</ul>
+<p>The new article <a href="https://fabrice-rossi.github.io/mixvlmc/articles/covlmc-engines.html">Computing engines and control of VLMC with covariates</a> describes the computing engines (based on <a href="https://rdrr.io/r/stats/glm.html">stats::glm()</a>, <a href="https://cran.r-project.org/package=VGAM">VGAM</a> and <a href="https://cran.r-project.org/package=nnet">nnet</a>), their differences and the parameters that control the estimation. In addition, <code>covlmc()</code> and <code>tune_covlmc()</code> are faster and their models use much less memory, in particular once saved to a file.</p>
+</section>
+<section id="stricter-checks" class="level2">
+<h2 class="anchored" data-anchor-id="stricter-checks">Stricter checks</h2>
+<p>Previous versions were sometimes too forgiving. Methods that do not use their <code>...</code> argument now report an error when they are given additional arguments, which catches misspelled arguments that were silently ignored:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">simulate</span>(sun_vlmc, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">100</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">burn_in =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10</span>)</span></code></pre></div></div>
+<div class="cell-output cell-output-error">
+<pre><code>Error in `simulate()`:
+! `...` must be empty.
+✖ Problematic argument:
+• burn_in = 10</code></pre>
+</div>
+</div>
+<p>(the correct argument is <code>burnin</code>). The inputs of the estimation functions are also validated more thoroughly: missing values, empty time series and time series with a single state are rejected with an informative error instead of crashing R or producing degenerate models.</p>
+</section>
+<section id="documentation-and-tests" class="level2">
+<h2 class="anchored" data-anchor-id="documentation-and-tests">Documentation and tests</h2>
+<p>The vignettes have been proofread and reorganised in the <a href="https://fabrice-rossi.github.io/mixvlmc/">documentation site</a>, with a <em>Getting started</em> section and sections dedicated to the use of models and to advanced topics. In addition to the two documents mentioned above, a new <a href="https://fabrice-rossi.github.io/mixvlmc/articles/drawing.html">article</a> covers in detail the <code>draw()</code> functions.</p>
+<p>Finally, a large part of the work on this version went into bug hunting. The test suite has grown significantly, in particular to check systematically that the R and C++ implementations agree, and the <a href="https://fabrice-rossi.github.io/mixvlmc/news/index.html">NEWS</a> lists almost forty bug fixes, from crashes of the C++ backend to wrong positions of contexts.</p>
+
+
+</section>
+
+ ]]></description>
+  <category>news</category>
+  <category>code</category>
+  <category>R</category>
+  <category>CRAN</category>
+  <category>mixvlmc</category>
+  <category>markov model</category>
+  <guid>https://fabrice-rossi.github.io/blog/posts/mixvlmc-0-3.html</guid>
+  <pubDate>Thu, 26 Nov 2026 23:00:00 GMT</pubDate>
+</item>
 <item>
   <title>Exporting (CO)VLMC to LaTeX</title>
   <link>https://fabrice-rossi.github.io/blog/posts/mixvlmc-draw-forest.html</link>
