@@ -9,6 +9,7 @@ execute:
 website:
   title: "Fabrice Rossi"
   site-url: https://fabrice-rossi.github.io/
+  open-graph: true
   navbar:
     left:
       - href: index.qmd
