@@ -2,6 +2,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/blog/posts/one-month-claude-code.html",
       "/blog/posts/mixvlmc-0-3.html",
       "/blog/posts/mixvlmc-draw-forest.html",
       "/blog/posts/blvim-0-1.html",
@@ -13,6 +14,7 @@
   {
     "listing": "/blog/index.html",
     "items": [
+      "/blog/posts/one-month-claude-code.html",
       "/blog/posts/mixvlmc-0-3.html",
       "/blog/posts/mixvlmc-draw-forest.html",
       "/blog/posts/blvim-0-1.html",

@@ -10,7 +10,68 @@
 <atom:link href="https://fabrice-rossi.github.io/blog/index-news.xml" rel="self" type="application/rss+xml"/>
 <description></description>
 <generator>quarto-1.10.19</generator>
-<lastBuildDate>Thu, 26 Nov 2026 23:00:00 GMT</lastBuildDate>
+<lastBuildDate>Tue, 01 Dec 2026 23:00:00 GMT</lastBuildDate>
+<item>
+  <title>One month with Claude Code</title>
+  <link>https://fabrice-rossi.github.io/blog/posts/one-month-claude-code.html</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p>On October 23rd, I started using <a href="https://claude.com/claude-code">Claude Code</a>, Anthropic’s coding agent, on my own projects. One month later, it has been involved in almost everything I do with a keyboard: about 1,700 commits in 14 repositories, ranging from R packages to course material, web sites and a personal game project. This post is a very high level tour of that month, with links to what is online.</p>
+<section id="r-packages" class="level2">
+<h2 class="anchored" data-anchor-id="r-packages">R packages</h2>
+<p>The main beneficiary on the R side was <a href="https://fabrice-rossi.github.io/blvim/">blvim</a>, my package for Alan Wilson’s Boltzmann–Lotka–Volterra interaction model. The development version now includes a new solver, a projected gradient ascent on the potential of the model, implemented in C++, with a record of the iterations (<a href="https://fabrice-rossi.github.io/blvim/reference/sim_history.html">sim_history()</a>) and the associated summary and plotting methods. All the documentation was proofread on the way. See the <a href="https://fabrice-rossi.github.io/blvim/news/index.html">development NEWS</a> and the <a href="https://fabrice-rossi.github.io/blvim/articles/theory.html">theory vignette</a> for details. More is coming in the next release: a stability and sensitivity analysis of the equilibria, with a new vignette.</p>
+</section>
+<section id="teaching" class="level2">
+<h2 class="anchored" data-anchor-id="teaching">Teaching</h2>
+<p>This is where the month had the largest impact, even if almost nothing is visible online yet.</p>
+<ul>
+<li><strong>Machine learning course.</strong> My slides and lab sheets go back to 2016. All the English slide decks have been revised: corrected English, modernised R and Python code (tidyverse idioms, rsample instead of caret, current pandas and scikit-learn), figures redrawn, numbers computed rather than typed. Several chapters were substantially extended (causality, resampling, clustering, unbalanced data, outliers), sometimes with simulation studies run on our lab’s computing cluster. The new versions will replace the old PDFs on <a href="https://apiacoa.org/">apiacoa.org</a> once the work is merged.</li>
+<li><strong>Individualised exams.</strong> Two paper exams (data management in R, machine learning) are now generated so that every student gets their own data, their own question variants and their own question and option order. The solutions are correct by construction, as each answer comes from evaluating code, and the generator checks that no question gives away the answer to another one.</li>
+<li><strong>Individual machine learning projects.</strong> Each student group received its own synthetic data set, built from realistic French socio-economic data with a hidden target of known structure. Reference models fitted on each subject serve as anchors for an automatic grading of the predictions and of the performance estimates given by the students.</li>
+</ul>
+<p>Both pipelines are packaged as reusable Claude Code <em>skills</em>, so that they can be applied next year or to other courses with little effort.</p>
+</section>
+<section id="research" class="level2">
+<h2 class="anchored" data-anchor-id="research">Research</h2>
+<p>On the research side, Claude Code helped me with less visible tasks: preparing the answers to the reviewers of a journal paper, reviewing a co-author’s draft before submission, and running simulations on our Slurm cluster. For the latter, I wrote a skill that first decides whether a computation is worth sending to the cluster, and then handles the batch scripts, job arrays and the retrieval of the results.</p>
+</section>
+<section id="web-sites" class="level2">
+<h2 class="anchored" data-anchor-id="web-sites">Web sites</h2>
+<ul>
+<li><strong>MoMEAC.</strong> The bilingual web site of the <a href="https://www.ceremade.dauphine.fr/MoMEAC/">MoMEAC project</a> (Modelling Mobility and Exchange in Ancient Contexts), an ANR project starting in January 2027, was built from scratch from the project proposal, with its own visual identity and a <a href="https://www.ceremade.dauphine.fr/MoMEAC/news/2026-10-24-website-launch/index.html">news section</a>.</li>
+<li><strong>apiacoa.org.</strong> My main web site was still produced by a Jekyll and Emacs Org pipeline that had not been updated since 2022. It has been rebuilt as a bilingual Hugo site, with its 163 pages and 66 blog posts migrated by script, redirections from the old addresses, validated bibliographic data and a new CV generated from structured data. Much of it was produced during a long unattended session, which I am now reviewing. It is not online yet.</li>
+<li><strong>This site.</strong> <a href="https://fabrice-rossi.github.io/">fabrice-rossi.github.io</a> now shares the look of the new apiacoa.org, including a dark mode.</li>
+</ul>
+</section>
+<section id="a-board-game-companion" class="level2">
+<h2 class="anchored" data-anchor-id="a-board-game-companion">A board game companion</h2>
+<p>The largest project of the month by far is a personal one: an unofficial, free software companion for <em>Claustrophobia 1643</em>, a board game published by Monolith. It started as a small tool to shuffle the tiles and set up the scenarios, and grew, in about 670 commits, into:</p>
+<ul>
+<li>a <a href="https://setup.klostro.pages.dev">setup app</a> that prepares all the scenarios of the base game;</li>
+<li>a <a href="https://play.klostro.pages.dev">play app</a> that plays full games on screen, backed by a rules engine written in Rust, with a Flutter interface;</li>
+<li>computer players for both sides, from scripted bots to a Monte Carlo tree search guided by a small neural network, benchmarked on tens of thousands of games (<a href="https://stats.klostro.pages.dev">statistics</a>).</li>
+</ul>
+<p>Everything is described on the <a href="https://klostro.pages.dev">project site</a>. This was also my way of learning Rust and Dart: the project journal doubles as a course on both languages.</p>
+</section>
+<section id="getting-organised" class="level2">
+<h2 class="anchored" data-anchor-id="getting-organised">Getting organised</h2>
+<p>Using an agent on so many projects calls for some organisation. Each project has its own instruction file for Claude Code, versioned in a private repository together with my global instructions and my skills. I also have a master list of my projects, from which a skill builds progress reports and a list of upcoming deadlines. And for my DJ sets, a small set of tools now checks and fixes the beat grids of my music library with a neural beat tracker.</p>
+
+
+</section>
+
+ ]]></description>
+  <category>news</category>
+  <category>code</category>
+  <category>Claude Code</category>
+  <category>R</category>
+  <guid>https://fabrice-rossi.github.io/blog/posts/one-month-claude-code.html</guid>
+  <pubDate>Tue, 01 Dec 2026 23:00:00 GMT</pubDate>
+</item>
 <item>
   <title>Third release of mixvlmc</title>
   <link>https://fabrice-rossi.github.io/blog/posts/mixvlmc-0-3.html</link>

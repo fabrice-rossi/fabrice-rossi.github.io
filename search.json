@@ -4,7 +4,7 @@
     "href": "index.html",
     "title": "Fabrice Rossi",
     "section": "",
-    "text": "apiacoa.org\n  \n  \n    \n     GitHub\n  \n  \n    \n     Google Scholar\n  \n  \n    \n     ORCID\n  \n  \n    \n     Bluesky\n  \n  \n    \n     Sifa\n  \n\n  \n  \n\n\nI am a Professor of Data Science at Université Paris Dauphine-PSL and a member of CEREMADE. I work on exploratory data analysis and machine learning for complex data (graphs, time series, texts, spatial data), and on what applied mathematics can bring to the humanities and social sciences, from archaeology to the history of Islamic law. My main website, apiacoa.org, has my research, publications, teaching and CV.\nThis site is about my open source work, mostly R packages:\n\nmixvlmc: variable length Markov chains with covariates;\nblvim: Alan Wilson’s Boltzmann–Lotka–Volterra interaction model, a spatial interaction model popular in archaeology;\nSOMbrero (contributor): self-organising maps for numerical, contingency and dissimilarity data.\n\nThe developer diary follows their releases and development.\n\n\n\n\n\n\n\n\n\nmixvlmc 0.3.1 is available on the CRAN!\n\n\n\n\n\nNov 27, 2026\n\n\n\n\n\n\n\n\nA sneak peek at mixvlmc 0.3.0: improvements to the draw functions\n\n\n\n\n\nNov 25, 2026\n\n\n\n\n\n\n\n\nblvim 0.1.1 is available on the CRAN!\n\n\n\n\n\nJan 16, 2026\n\n\n\n\n\nNo matching items"
+    "text": "apiacoa.org\n  \n  \n    \n     GitHub\n  \n  \n    \n     Google Scholar\n  \n  \n    \n     ORCID\n  \n  \n    \n     Bluesky\n  \n  \n    \n     Sifa\n  \n\n  \n  \n\n\nI am a Professor of Data Science at Université Paris Dauphine-PSL and a member of CEREMADE. I work on exploratory data analysis and machine learning for complex data (graphs, time series, texts, spatial data), and on what applied mathematics can bring to the humanities and social sciences, from archaeology to the history of Islamic law. My main website, apiacoa.org, has my research, publications, teaching and CV.\nThis site is about my open source work, mostly R packages:\n\nmixvlmc: variable length Markov chains with covariates;\nblvim: Alan Wilson’s Boltzmann–Lotka–Volterra interaction model, a spatial interaction model popular in archaeology;\nSOMbrero (contributor): self-organising maps for numerical, contingency and dissimilarity data.\n\nThe developer diary follows their releases and development.\n\n\n\n\n\n\n\n\n\nWhat I did between October 23rd and November 23rd with an AI coding agent: R packages, teaching, web sites and a board game companion\n\n\n\n\n\nDec 2, 2026\n\n\n\n\n\n\n\n\nmixvlmc 0.3.1 is available on the CRAN!\n\n\n\n\n\nNov 27, 2026\n\n\n\n\n\n\n\n\nA sneak peek at mixvlmc 0.3.0: improvements to the draw functions\n\n\n\n\n\nNov 25, 2026\n\n\n\n\n\nNo matching items"
   },
   {
     "objectID": "index.html#about-me",
@@ -18,7 +18,56 @@
     "href": "index.html#latest-posts",
     "title": "Fabrice Rossi",
     "section": "",
-    "text": "mixvlmc 0.3.1 is available on the CRAN!\n\n\n\n\n\nNov 27, 2026\n\n\n\n\n\n\n\n\nA sneak peek at mixvlmc 0.3.0: improvements to the draw functions\n\n\n\n\n\nNov 25, 2026\n\n\n\n\n\n\n\n\nblvim 0.1.1 is available on the CRAN!\n\n\n\n\n\nJan 16, 2026\n\n\n\n\n\nNo matching items"
+    "text": "What I did between October 23rd and November 23rd with an AI coding agent: R packages, teaching, web sites and a board game companion\n\n\n\n\n\nDec 2, 2026\n\n\n\n\n\n\n\n\nmixvlmc 0.3.1 is available on the CRAN!\n\n\n\n\n\nNov 27, 2026\n\n\n\n\n\n\n\n\nA sneak peek at mixvlmc 0.3.0: improvements to the draw functions\n\n\n\n\n\nNov 25, 2026\n\n\n\n\n\nNo matching items"
+  },
+  {
+    "objectID": "blog/posts/one-month-claude-code.html",
+    "href": "blog/posts/one-month-claude-code.html",
+    "title": "One month with Claude Code",
+    "section": "",
+    "text": "On October 23rd, I started using Claude Code, Anthropic’s coding agent, on my own projects. One month later, it has been involved in almost everything I do with a keyboard: about 1,700 commits in 14 repositories, ranging from R packages to course material, web sites and a personal game project. This post is a very high level tour of that month, with links to what is online."
+  },
+  {
+    "objectID": "blog/posts/one-month-claude-code.html#r-packages",
+    "href": "blog/posts/one-month-claude-code.html#r-packages",
+    "title": "One month with Claude Code",
+    "section": "R packages",
+    "text": "R packages\nThe main beneficiary on the R side was blvim, my package for Alan Wilson’s Boltzmann–Lotka–Volterra interaction model. The development version now includes a new solver, a projected gradient ascent on the potential of the model, implemented in C++, with a record of the iterations (sim_history()) and the associated summary and plotting methods. All the documentation was proofread on the way. See the development NEWS and the theory vignette for details. More is coming in the next release: a stability and sensitivity analysis of the equilibria, with a new vignette."
+  },
+  {
+    "objectID": "blog/posts/one-month-claude-code.html#teaching",
+    "href": "blog/posts/one-month-claude-code.html#teaching",
+    "title": "One month with Claude Code",
+    "section": "Teaching",
+    "text": "Teaching\nThis is where the month had the largest impact, even if almost nothing is visible online yet.\n\nMachine learning course. My slides and lab sheets go back to 2016. All the English slide decks have been revised: corrected English, modernised R and Python code (tidyverse idioms, rsample instead of caret, current pandas and scikit-learn), figures redrawn, numbers computed rather than typed. Several chapters were substantially extended (causality, resampling, clustering, unbalanced data, outliers), sometimes with simulation studies run on our lab’s computing cluster. The new versions will replace the old PDFs on apiacoa.org once the work is merged.\nIndividualised exams. Two paper exams (data management in R, machine learning) are now generated so that every student gets their own data, their own question variants and their own question and option order. The solutions are correct by construction, as each answer comes from evaluating code, and the generator checks that no question gives away the answer to another one.\nIndividual machine learning projects. Each student group received its own synthetic data set, built from realistic French socio-economic data with a hidden target of known structure. Reference models fitted on each subject serve as anchors for an automatic grading of the predictions and of the performance estimates given by the students.\n\nBoth pipelines are packaged as reusable Claude Code skills, so that they can be applied next year or to other courses with little effort."
+  },
+  {
+    "objectID": "blog/posts/one-month-claude-code.html#research",
+    "href": "blog/posts/one-month-claude-code.html#research",
+    "title": "One month with Claude Code",
+    "section": "Research",
+    "text": "Research\nOn the research side, Claude Code helped me with less visible tasks: preparing the answers to the reviewers of a journal paper, reviewing a co-author’s draft before submission, and running simulations on our Slurm cluster. For the latter, I wrote a skill that first decides whether a computation is worth sending to the cluster, and then handles the batch scripts, job arrays and the retrieval of the results."
+  },
+  {
+    "objectID": "blog/posts/one-month-claude-code.html#web-sites",
+    "href": "blog/posts/one-month-claude-code.html#web-sites",
+    "title": "One month with Claude Code",
+    "section": "Web sites",
+    "text": "Web sites\n\nMoMEAC. The bilingual web site of the MoMEAC project (Modelling Mobility and Exchange in Ancient Contexts), an ANR project starting in January 2027, was built from scratch from the project proposal, with its own visual identity and a news section.\napiacoa.org. My main web site was still produced by a Jekyll and Emacs Org pipeline that had not been updated since 2022. It has been rebuilt as a bilingual Hugo site, with its 163 pages and 66 blog posts migrated by script, redirections from the old addresses, validated bibliographic data and a new CV generated from structured data. Much of it was produced during a long unattended session, which I am now reviewing. It is not online yet.\nThis site. fabrice-rossi.github.io now shares the look of the new apiacoa.org, including a dark mode."
+  },
+  {
+    "objectID": "blog/posts/one-month-claude-code.html#a-board-game-companion",
+    "href": "blog/posts/one-month-claude-code.html#a-board-game-companion",
+    "title": "One month with Claude Code",
+    "section": "A board game companion",
+    "text": "A board game companion\nThe largest project of the month by far is a personal one: an unofficial, free software companion for Claustrophobia 1643, a board game published by Monolith. It started as a small tool to shuffle the tiles and set up the scenarios, and grew, in about 670 commits, into:\n\na setup app that prepares all the scenarios of the base game;\na play app that plays full games on screen, backed by a rules engine written in Rust, with a Flutter interface;\ncomputer players for both sides, from scripted bots to a Monte Carlo tree search guided by a small neural network, benchmarked on tens of thousands of games (statistics).\n\nEverything is described on the project site. This was also my way of learning Rust and Dart: the project journal doubles as a course on both languages."
+  },
+  {
+    "objectID": "blog/posts/one-month-claude-code.html#getting-organised",
+    "href": "blog/posts/one-month-claude-code.html#getting-organised",
+    "title": "One month with Claude Code",
+    "section": "Getting organised",
+    "text": "Getting organised\nUsing an agent on so many projects calls for some organisation. Each project has its own instruction file for Claude Code, versioned in a private repository together with my global instructions and my skills. I also have a master list of my projects, from which a skill builds progress reports and a list of upcoming deadlines. And for my DJ sets, a small set of tools now checks and fixes the beat grids of my music library with a neural beat tracker."
   },
   {
     "objectID": "blog/posts/mixvlmc-0-3.html",
@@ -88,7 +137,7 @@
     "href": "blog/index.html",
     "title": "Developer Diary",
     "section": "",
-    "text": "Third release of mixvlmc\n\n\n\nnews\n\ncode\n\nR\n\nCRAN\n\nmixvlmc\n\nmarkov model\n\n\n\nmixvlmc 0.3.1 is available on the CRAN!\n\n\n\n\n\nNov 27, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nExporting (CO)VLMC to LaTeX\n\n\n\nnews\n\ncode\n\nR\n\nmixvlmc\n\nmarkov model\n\n\n\nA sneak peek at mixvlmc 0.3.0: improvements to the draw functions\n\n\n\n\n\nNov 25, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nFirst release of blvim\n\n\n\nnews\n\ncode\n\nR\n\nblvim\n\nBoltzmann–Lotka–Volterra Interaction Model\n\nCRAN\n\n\n\nblvim 0.1.1 is available on the CRAN!\n\n\n\n\n\nJan 16, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nNew package in alpha: blvim\n\n\n\nnews\n\ncode\n\nR\n\nblvim\n\nBoltzmann–Lotka–Volterra Interaction Model\n\n\n\nExploring Boltzmann–Lotka–Volterra Interaction Model\n\n\n\n\n\nApr 20, 2025\n\n\n\n\n\n\n\n\n\n\n\n\nSecond release of mixvlmc\n\n\n\nnews\n\ncode\n\nR\n\nCRAN\n\nmixvlmc\n\nmarkov model\n\n\n\nMixvlmc 0.2.0 is available on the CRAN!\n\n\n\n\n\nOct 29, 2023\n\n\n\n\n\n\n\n\n\n\n\n\nFirst release of mixvlmc\n\n\n\nnews\n\ncode\n\nR\n\nCRAN\n\nmixvlmc\n\nmarkov model\n\n\n\nMixvlmc 0.1.1 is available on the CRAN!\n\n\n\n\n\nJul 9, 2023\n\n\n\n\n\nNo matching items"
+    "text": "One month with Claude Code\n\n\n\nnews\n\ncode\n\nClaude Code\n\nR\n\n\n\nWhat I did between October 23rd and November 23rd with an AI coding agent: R packages, teaching, web sites and a board game companion\n\n\n\n\n\nDec 2, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nThird release of mixvlmc\n\n\n\nnews\n\ncode\n\nR\n\nCRAN\n\nmixvlmc\n\nmarkov model\n\n\n\nmixvlmc 0.3.1 is available on the CRAN!\n\n\n\n\n\nNov 27, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nExporting (CO)VLMC to LaTeX\n\n\n\nnews\n\ncode\n\nR\n\nmixvlmc\n\nmarkov model\n\n\n\nA sneak peek at mixvlmc 0.3.0: improvements to the draw functions\n\n\n\n\n\nNov 25, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nFirst release of blvim\n\n\n\nnews\n\ncode\n\nR\n\nblvim\n\nBoltzmann–Lotka–Volterra Interaction Model\n\nCRAN\n\n\n\nblvim 0.1.1 is available on the CRAN!\n\n\n\n\n\nJan 16, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nNew package in alpha: blvim\n\n\n\nnews\n\ncode\n\nR\n\nblvim\n\nBoltzmann–Lotka–Volterra Interaction Model\n\n\n\nExploring Boltzmann–Lotka–Volterra Interaction Model\n\n\n\n\n\nApr 20, 2025\n\n\n\n\n\n\n\n\n\n\n\n\nSecond release of mixvlmc\n\n\n\nnews\n\ncode\n\nR\n\nCRAN\n\nmixvlmc\n\nmarkov model\n\n\n\nMixvlmc 0.2.0 is available on the CRAN!\n\n\n\n\n\nOct 29, 2023\n\n\n\n\n\n\n\n\n\n\n\n\nFirst release of mixvlmc\n\n\n\nnews\n\ncode\n\nR\n\nCRAN\n\nmixvlmc\n\nmarkov model\n\n\n\nMixvlmc 0.1.1 is available on the CRAN!\n\n\n\n\n\nJul 9, 2023\n\n\n\n\n\nNo matching items"
   },
   {
     "objectID": "blog/posts/blvim-alpha.html",
