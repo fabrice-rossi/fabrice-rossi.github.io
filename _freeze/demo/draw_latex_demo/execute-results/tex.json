@@ -1,0 +1,21 @@
+{
+  "hash": "0d45e1abb96ec6d9e1f7f9eb58dd4428",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"Draw LaTeX demonstration\"\nformat: pdf\n---\n\n\n::: {.cell}\n\n```{.r .cell-code}\nlibrary(mixvlmc)\n```\n:::\n\n\n\n::: {.cell}\n\n```{.r .cell-code}\nset.seed(42)\nx <- sample(0:2, 50, replace = TRUE)\nx_vlmc <- vlmc(x, 0.1)\n```\n:::\n\n\n\n::: {.cell}\n\n```{.r .cell-code}\ndraw(x_vlmc, format = \"latex\")\n```\n\n::: {.cell-output-display}\n\n\n\\begin{forest}\n[\\multicolumn{3}{c}{\\textbf{$\\epsilon$}}\\\\\\hline\n{\\small 0.34}&{\\small 0.42}&{\\small 0.24}, align=ccc\n[\\multicolumn{3}{c}{\\textbf{1}}\\\\\\hline\n{\\small 0.1429}&{\\small 0.619}&{\\small 0.2381}, align=ccc]\n[\\multicolumn{3}{c}{\\textbf{2}}\\\\\\hline\n{\\small 0.4545}&{\\small 0.1818}&{\\small 0.3636}, align=ccc\n[\\multicolumn{3}{c}{\\textbf{1}}\\\\\\hline\n{\\small 0}&{\\small 0.25}&{\\small 0.75}, align=ccc]]]\n\\end{forest}\n\n\n:::\n:::\n\n",
+    "supporting": [
+      "draw_latex_demo_files"
+    ],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {
+      "include-in-header": [
+        "\\usepackage{etoolbox}\n\\AtEndPreamble{\\csname @ifpackageloaded\\endcsname{forest}{}{\\usepackage{forest}}}\n"
+      ]
+    },
+    "engineDependencies": {},
+    "preserve": null,
+    "postProcess": false
+  }
+}
