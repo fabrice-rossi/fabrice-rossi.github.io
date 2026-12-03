@@ -57,7 +57,13 @@
     \renewcommand{\hlkwd}[1]{\textcolor{tc-syntax-function}{#1}}%
     \let\hlipl\hlkwb
     \colorlet{fgcolor}{tc-code-output}%
+    % knitr redefines shadecolor at the start of every chunk (its background option, light
+    % grey by default): the shaded box (kframe) sets it again, to the surface colour of the
+    % mode (warm on slides, neutral grey in print and handouts)
     \colorlet{shadecolor}{tc-surface}%
+    \@ifundefined{kframe}{}{%
+      \let\tc@code@kframe\kframe
+      \def\kframe{\colorlet{shadecolor}{tc-surface}\tc@code@kframe}}%
     \colorlet{messagecolor}{tc-fg}%
     \colorlet{warningcolor}{tc-syntax-attribute}%
     \colorlet{errorcolor}{tc-syntax-error}%

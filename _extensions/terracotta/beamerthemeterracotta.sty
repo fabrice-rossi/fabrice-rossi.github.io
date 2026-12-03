@@ -75,6 +75,15 @@
   \par%
 }
 
+% frame subtitles: moloch never prints them; here they follow the title on the same line,
+% after a centred dot, not bold and lighter, so that a subtitle does not change the height
+% of the bar (moloch's frame title ends with \moloch@frametitlestrut@end)
+\pretocmd{\moloch@frametitlestrut@end}{%
+  \ifx\insertframesubtitle\@empty\else
+    {\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}%
+      \enspace\textperiodcentered\enspace\insertframesubtitle}%
+  \fi}{}{\PackageWarning{beamerthemeterracotta}{could not add frame subtitles}}
+
 % print: the frame title on white gets a rule below it, in place of the coloured bar
 \tcifprint{%
   \addtobeamertemplate{frametitle}{}{%
@@ -83,8 +92,28 @@
       \textcolor{tc-border}{\rule{\dimexpr\paperwidth-2\moloch@frametitle@padding\relax}{0.6pt}}\hss}}%
 }{}
 
-% blocks: a surface-coloured box with a heading-coloured title, no rounded corners
+% blocks: a surface-coloured box with a heading-coloured title, no rounded corners. Beamer's
+% title bar only fits its text: its height changed with the characters (brackets, descenders)
+% and the text was close to the edges. Here the title has a strut (the same height whatever
+% its characters) and the title and the body get 1.1ex of padding on the sides (colsep plus
+% leftskip, which does not move the box).
 \setbeamertemplate{blocks}[rounded=false, shadow=false]
+\def\tc@blockbegin#1#2{% #1: colour of the title, #2: colour of the body
+  \par\vskip\smallskipamount% (beamer: medskip; the taller titles take the difference)
+  \begin{beamercolorbox}[colsep*=.6ex,vmode]{#1}%
+    \usebeamerfont*{#1}\leftskip0.5ex\rightskip0.5ex plus 1fil%
+    \noindent\strut\insertblocktitle\strut\par%
+  \end{beamercolorbox}%
+  {\parskip0pt\par}%
+  \ifbeamercolorempty[bg]{#1}{}{\ifbeamercolorempty[bg]{#2}{}{\nointerlineskip\vskip-0.5pt}}%
+  \usebeamerfont{#2}%
+  \begin{beamercolorbox}[colsep*=.75ex,vmode]{#2}%
+    \leftskip0.35ex\rightskip0.35ex%
+    \ifbeamercolorempty[bg]{#2}{\vskip-.25ex}{\vskip-.75ex}\vbox{}%
+}
+\setbeamertemplate{block begin}{\tc@blockbegin{block title}{block body}}
+\setbeamertemplate{block alerted begin}{\tc@blockbegin{block title alerted}{block body alerted}}
+\setbeamertemplate{block example begin}{\tc@blockbegin{block title example}{block body example}}
 
 % itemize: accent bullets, en dashes at the second level
 \setbeamertemplate{itemize item}{\textcolor{tc-accent}{\raisebox{0.1ex}{\small\textbullet}}}

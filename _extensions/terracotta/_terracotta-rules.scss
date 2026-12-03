@@ -4,7 +4,8 @@
 h1, h2, h3, h4 { letter-spacing: -0.01em; }
 h2 {
   font-size: 1.5rem; margin-top: 2rem; padding-bottom: 0.25rem;
-  border-bottom: 1px solid $border-color;
+  // not $border-color: in a Quarto website it is Bootstrap's default grey, in both modes
+  border-bottom: 1px solid $tc-rule;
 }
 a { text-underline-offset: 0.15em; text-decoration-thickness: 1px; }
 .navbar-brand .navbar-title { font-weight: 600; letter-spacing: 0.01em; }
