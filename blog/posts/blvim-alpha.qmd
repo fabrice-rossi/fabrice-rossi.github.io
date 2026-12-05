@@ -8,7 +8,14 @@ categories:
   - R
   - blvim
   - Boltzmann–Lotka–Volterra Interaction Model
+# thumbnail of the listings and Open Graph image (blog/_terracotta.R)
+image: thumbnails/blvim-alpha-light.png
 ---
+
+```{r}
+#| include: false
+source("../_terracotta.R")
+```
 
 I am working on a new package, [blvim](https://github.com/fabrice-rossi/blvim),
 currently only available on github. The goal of the package is to provide 
@@ -69,6 +76,97 @@ $$
 \forall j, Z_j^{t+1} = Z_j^{t} + \epsilon (D^{t}_j-\kappa Z^{t}_j),
 $$
 using a small value for $\epsilon$ to avoid instabilities. 
+
+The figure below illustrates the model on the 121 French cities with more than
+50,000 inhabitants, with their populations as productions and road distances
+as costs ($\alpha=1.1$ and $\beta=1/40$, for distances in kilometres). With
+equal attractivenesses (Wilson's model, on the left), the flows remain local
+and spread out over the neighbours of each city. At the BLV equilibrium (on the
+right), 22 cities attract the flows of their regions and the other ones have
+vanished. The area of the disks is proportional to the flow received by the
+cities, and the lines show the main flows between cities (more than 10% of the
+production of their origin).
+
+```{r}
+#| renderings: [light, dark]
+#| code-fold: true
+#| code-summary: "Code of the figure"
+#| fig-width: 7.5
+#| fig-height: 4
+#| fig-alt: >
+#|   Two maps of the 121 French cities. On the left, with equal
+#|   attractivenesses, the cities receive flows roughly proportional to their
+#|   size and only a few short lines link neighbouring cities. On the right, at
+#|   the BLV equilibrium, 22 cities remain, with Paris by far the largest, and
+#|   star patterns of lines link them to the cities of their regions.
+library(blvim)
+distances <- french_cities_distances / 1000 ## in km
+production <- french_cities$population / 1e5
+n <- nrow(distances)
+models <- list(
+  "Wilson's model, equal attractivenesses" = static_blvim(distances,
+    production, 1.1, 1 / 40, rep(1, n),
+    bipartite = FALSE
+  ),
+  "BLV equilibrium" = blvim(distances, production, 1.1, 1 / 40, rep(1, n),
+    bipartite = FALSE
+  )
+)
+positions <- french_cities[, c("th_longitude", "th_latitude")]
+map_data <- function(model, label) {
+  Y <- flows(model)
+  ## main flows: more than 10% of the production of their origin, without the
+  ## flows of the cities to themselves
+  main <- which(Y > 0.1 * production & row(Y) != col(Y), arr.ind = TRUE)
+  list(
+    flows = data.frame(positions[main[, 1], ],
+      setNames(positions[main[, 2], ], c("xend", "yend")),
+      flow = Y[main], label = label
+    ),
+    destinations = data.frame(positions,
+      received = destination_flow(model), label = label
+    )
+  )
+}
+maps <- Map(map_data, models, names(models))
+flow_data <- do.call(rbind, lapply(maps, `[[`, "flows"))
+destination_data <- do.call(rbind, lapply(maps, `[[`, "destinations"))
+destination_data <- destination_data[destination_data$received > 1e-3, ]
+flow_data$label <- factor(flow_data$label, names(models))
+destination_data$label <- factor(destination_data$label, names(models))
+france_map <- function(flow_data, destination_data) {
+  ggplot(destination_data, aes(th_longitude, th_latitude)) +
+    geom_point(data = positions, size = 0.4, alpha = 0.6) +
+    geom_segment(
+      data = flow_data, aes(xend = xend, yend = yend, linewidth = flow),
+      alpha = 0.5, lineend = "round"
+    ) +
+    geom_point(
+      aes(
+        size = received, fill = from_theme(accent),
+        colour = from_theme(paper)
+      ),
+      shape = 21, stroke = 0.3
+    ) +
+    scale_size_area(max_size = 12, guide = "none") +
+    scale_linewidth(range = c(0.1, 1.2), guide = "none") +
+    coord_sf(crs = "epsg:4326") +
+    theme(axis.text = element_blank(), axis.title = element_blank())
+}
+france_map(flow_data, destination_data) + facet_wrap(~label)
+```
+
+```{r}
+#| include: false
+## thumbnail of the post in the listings: the BLV equilibrium alone
+blv <- \(data) data[data$label == "BLV equilibrium", ]
+thumbnail <- france_map(blv(flow_data), blv(destination_data)) +
+  theme(panel.grid.major = element_blank())
+save_thumbnail(thumbnail, "blvim-alpha")
+```
+
+*The figure was added in December 2026, with the data set and the functions of
+a later version of blvim.*
 
 ### BLV in archaeology {#archaeology}
 This approach has been quite successful 
