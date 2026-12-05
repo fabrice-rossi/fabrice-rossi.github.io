@@ -1,0 +1,225 @@
+---
+title: "blvim: how stable is an equilibrium?"
+description: "The development version of blvim analyses the stability of the equilibria of the BLV model and their sensitivity to its parameters"
+date: "12/07/2026"
+draft: true
+# thumbnail of the listings and Open Graph image (blog/_terracotta.R)
+image: thumbnails/blvim-stability-light.png
+categories:
+  - news
+  - code
+  - R
+  - blvim
+  - Boltzmann–Lotka–Volterra Interaction Model
+---
+
+```{r}
+#| include: false
+source("../_terracotta.R")
+```
+
+This post is the third of a short series on the novelties of the development
+version of blvim, one feature per post. The [first one](blvim-potential.qmd)
+ended with a teaser: an equilibrium of the Boltzmann–Lotka–Volterra (BLV)
+model with no vanished destination is a stable configuration of the dynamics
+if and only if it is a strict local maximum of the potential. The development
+version turns this remark into a complete stability analysis, with new
+functions to quantify the stability of an equilibrium, to see how it reacts to
+perturbations and how it moves when the parameters change.
+
+As before, the development version can be installed from
+[R-universe](https://fabrice-rossi.r-universe.dev/blvim)
+```{r, eval = FALSE}
+install.packages("blvim", repos = "https://fabrice-rossi.r-universe.dev")
+```
+and loaded together with ggplot2 for the figures.
+```{r}
+#| message: false
+library(blvim)
+library(ggplot2)
+```
+
+## Stable, and by how much
+
+We use again the 15 French cities of the first post, with $\alpha=1.5$ and
+$\beta=1/50$, and the best equilibrium found from 20 random starting points. The
+names and the positions of the cities are used by the maps.
+```{r}
+distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km
+production <- rep(1, 15)
+set.seed(1)
+model <- blvim(distances, production, 1.5, 1 / 50, blvim_initialise(n = 20),
+  bipartite = FALSE
+)
+destination_names(model) <- french_cities$name[1:15]
+destination_positions(model) <-
+  as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
+```
+`sim_stability()` linearises the BLV dynamics around the equilibrium and
+computes the eigenvalues of the result, on the active destinations of the
+model.
+```{r}
+stability <- sim_stability(model)
+stability
+```
+All the eigenvalues are negative: the equilibrium is stable. A small
+perturbation decays exponentially, at a rate given by the eigenvalues. The
+largest eigenvalue, the **stability margin**, governs the slowest part of the
+return: the deviation it describes is divided by $e$ every 2.3 time units, that
+is about 230 iterations of the historical BLV update with its default step
+size. The `autoplot()` method
+shows all the rates, including the ones of the two destinations that have
+vanished at this equilibrium (Lyon and Toulon), which measure how fast a small
+attractiveness given to them would disappear.
+```{r}
+#| renderings: [light, dark]
+#| fig-width: 7
+#| fig-height: 3
+#| fig-alt: >
+#|   Rates of the linear dynamics around the equilibrium, in decreasing order.
+#|   The twelve eigenvalues range from about -0.43 to -1 and the two rates of
+#|   the vanished destinations are equal to -1, all well below the dashed zero
+#|   line.
+autoplot(stability)
+```
+
+## The slowest direction
+
+Each eigenvalue comes with an eigenvector, a direction of perturbation. The
+eigenvector of the stability margin is the **slowest direction**: whatever the
+perturbation, the deviations along the other directions are corrected first,
+and the return to equilibrium ends along this one. `autoplot()` shows it on a
+map, where the area of each disk is proportional to the component of a city
+and its colour gives the sign.
+```{r}
+#| renderings: [light, dark]
+#| fig-width: 6
+#| fig-height: 5
+#| fig-alt: >
+#|   Map of the slowest direction. Two disks of similar sizes and opposite
+#|   signs, on Nantes and Rennes in western France, dominate the figure; the
+#|   other cities have negligible components.
+autoplot(stability, "eigenvector", with_positions = TRUE, with_names = TRUE) +
+  coord_sf(crs = "epsg:4326") +
+  labs(x = NULL, y = NULL)
+```
+The slowest direction opposes Nantes and Rennes, which are not the most
+attractive cities but the most interdependent ones: each of them sends about
+10% of its customers to the other. A perturbation that favours one of them at
+the expense of the other is the last one to be corrected.
+
+## An early warning
+
+The stability margin is not only a yes or no answer: it says how close the
+equilibrium is to losing its stability. To see it, we follow the equilibrium
+while the range of interaction $1/\beta$ increases, starting each calculation
+from the equilibrium of the previous value.
+```{r}
+ranges <- seq(20, 120, by = 0.5)
+start <- rep(1, 15)
+followed <- data.frame(range = ranges, margin = NA, active = NA)
+for (k in seq_along(ranges)) {
+  current <- blvim(distances, production, 1.5, 1 / ranges[k], start,
+    bipartite = FALSE
+  )
+  followed$margin[k] <- sim_stability_margin(current)
+  followed$active[k] <- sum(sim_active(current))
+  start <- attractiveness(current)
+}
+```
+```{r}
+#| renderings: [light, dark]
+#| fig-width: 7
+#| fig-height: 3.5
+#| fig-alt: >
+#|   Stability margin of the followed equilibrium as a function of the range of
+#|   interaction, from 20 to 120 km. The curve is a saw-tooth: the margin
+#|   increases towards zero, then jumps down when the number of active
+#|   destinations decreases, from 15 to 13, 12, 11, 10, 7, 6 and 5, these numbers
+#|   being written below the segments of the curve.
+margin_plot <- ggplot(followed, aes(range, margin)) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_line(aes(group = active, colour = from_theme(accent))) +
+  labs(x = "Range of interaction (km)", y = "Stability margin")
+## number of active destinations below the segments of the curve longer than
+## 2 km
+labels <- aggregate(range ~ active, followed, \(x) c(mean(x), diff(range(x))))
+labels <- data.frame(
+  active = labels$active, range = labels$range[, 1], margin = -0.9
+)[labels$range[, 2] >= 2, ]
+margin_plot + geom_text(data = labels, aes(label = active), size = 3)
+```
+The curve is a saw-tooth. As the range increases, the margin creeps towards
+zero: the equilibrium becomes less and less stable, and the iterations needed to
+reach it increase. Then a destination vanishes, the equilibrium jumps to a new
+configuration, with fewer active destinations (written below the curve), and a
+comfortable margin again. A margin close to zero is thus an early warning of a
+qualitative change of the configuration.
+
+```{r}
+#| include: false
+## thumbnail of the post in the listings (`image`), in the two colour modes
+save_thumbnail(
+  margin_plot +
+    theme(axis.title = element_blank(), axis.text = element_blank()),
+  "blvim-stability"
+)
+```
+
+## Moving the parameters
+
+The parameters $\alpha$ and $\beta$ are seldom known precisely. As long as the
+equilibrium is stable, it moves smoothly when they change, and
+`sim_sensitivity()` computes the derivatives of the attractivenesses with
+respect to both parameters, again with a map representation.
+```{r}
+#| renderings: [light, dark]
+#| fig-width: 7
+#| fig-height: 4
+#| fig-alt: >
+#|   Two maps of the derivatives of the attractivenesses, for alpha on the
+#|   left and beta on the right. For alpha, Marseille has a large positive
+#|   disk while Montpellier and Nice have large negative ones. For beta, the
+#|   signs are reversed. A few small disks appear elsewhere.
+sensitivity <- sim_sensitivity(model)
+autoplot(sensitivity, with_positions = TRUE, with_names = TRUE) +
+  coord_sf(crs = "epsg:4326") +
+  labs(x = NULL, y = NULL)
+```
+Increasing $\alpha$ reinforces Marseille at the expense of its neighbours
+Montpellier and Nice, while increasing $\beta$ (shorter trips) has the
+opposite effect. The other cities are much less affected.
+
+## Below α = 1
+
+The [previous post](blvim-newton.qmd) showed that the potential has a single
+peak for $\alpha<1$. This peak is always stable, with a margin of at most
+$\alpha-1$, and the analysis explains why the historical BLV update is so slow
+when $\alpha$ approaches 1: its slowest deviation is divided by $e$ every
+$1/(1-\alpha)$ time units at best. We use the example of the previous post.
+```{r}
+cities <- french_cities$name[1:15]
+dimnames(distances) <- list(cities, cities)
+alphas <- c(0.5, 0.8, 0.9, 0.95, 0.98, 0.99)
+alpha_models <- grid_blvim(distances, production, alphas, 1 / 500,
+  rep(1, 15),
+  bipartite = FALSE
+)
+grid_sim_stability_margin(alpha_models)
+```
+The margin is very close to $\alpha-1$ in this example. The stability analysis
+is restricted to the active destinations, which must be defined carefully for
+$\alpha<1$: no attractiveness vanishes, but some of them are astronomically
+small. The new function `sim_active()` gives the destinations whose share of the
+total attractiveness is larger than a threshold ($10^{-5}$ by default), and
+`grid_sim_active()` does the same for a collection of models, with one row per
+model.
+```{r}
+rowSums(grid_sim_active(alpha_models))
+```
+All the cities are active for moderate values of $\alpha$, but only 11 of
+them remain for $\alpha=0.99$.
+
+The theory behind these analyses, from the choice of the dynamics to the
+derivatives of the equilibria, is detailed in a new vignette,
+[Stability and Sensitivity of the Equilibria](https://fabrice-rossi.github.io/blvim/articles/stability.html).
