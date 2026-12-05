@@ -1,0 +1,10 @@
+# Options shared by the posts. Figures: PNG drawn by ragg (the SVGs of the default device
+# miss their raster layers in Firefox), with the terracotta theme of blog/_terracotta.R, on
+# a transparent device background (the page colour shows around the plots of fixed aspect
+# ratio, which do not fill the device).
+knitr:
+  opts_chunk:
+    dev: ragg_png
+    dev.args:
+      bg: transparent
+fig-dpi: 144
