@@ -9,7 +9,14 @@ categories:
   - blvim
   - Boltzmann–Lotka–Volterra Interaction Model
   - CRAN
+# thumbnail of the listings and Open Graph image: the logo of the package at the time
+image: thumbnails/blvim-logo-0-1.png
 ---
+
+```{r}
+#| include: false
+source("../_terracotta.R")
+```
 
 I am proud to announce the first release of
 [blvim](https://cran.r-project.org/package=blvim), version 0.1.1. The package 
@@ -36,3 +43,62 @@ with more than 50,000 inhabitants (in 2022). I have used the
 [OSRM](https://project-osrm.org/) engine to compute road based 
 [distances](https://fabrice-rossi.github.io/blvim/reference/french_cities_distances.html) 
 between those cites using [OpenStreetMap](https://www.openstreetmap.org/) data.
+
+As an example of the exploration features, the figure below shows the
+equilibria of the BLV model of the French cities for three values of the return
+to scale parameter $\alpha$ and three values of the inverse cost scale $\beta$,
+all computed by a single call to `grid_blvim()`, with the populations of the
+cities as productions and road distances as costs. The area of the disks is
+proportional to the flows received by the cities (the cities that receive less
+than 0.1% of the total flow are shown as small dots). Larger cost scales
+(smaller values of $\beta$) and larger returns to scale concentrate the flows
+on fewer cities.
+
+```{r}
+#| renderings: [light, dark]
+#| code-fold: true
+#| code-summary: "Code of the figure"
+#| fig-width: 7.5
+#| fig-height: 7.5
+#| fig-alt: >
+#|   Nine maps of the French cities, one for each pair of values of alpha
+#|   (1.05, 1.5 and 2, in rows) and beta (1/30, 1/60 and 1/120, in columns).
+#|   With alpha = 1.05 and beta = 1/30, many cities receive flows; the number
+#|   of cities decreases with alpha and with the cost scale, down to Paris and
+#|   Marseille alone with alpha = 2 and beta = 1/120.
+library(blvim)
+distances <- french_cities_distances / 1000 ## in km
+production <- french_cities$population / 1e5
+betas <- 1 / c(30, 60, 120)
+models <- grid_blvim(distances, production,
+  alpha = c(1.05, 1.5, 2), beta = betas,
+  Z = rep(1, nrow(distances)), bipartite = FALSE,
+  ## the algorithm of blvim 0.1.1
+  algorithm = "linear", iter_max = 50000
+)
+equilibria <- do.call(rbind, lapply(models, \(model) {
+  data.frame(french_cities[, c("th_longitude", "th_latitude")],
+    received = destination_flow(model),
+    alpha = sprintf("alpha == %s", return_to_scale(model)),
+    beta = factor(sprintf("beta == 1/%d", round(1 / inverse_cost(model))),
+      levels = sprintf("beta == 1/%d", round(1 / betas))
+    )
+  )
+}))
+equilibria <- equilibria[equilibria$received > 1e-3 * sum(production), ]
+ggplot(equilibria, aes(th_longitude, th_latitude)) +
+  geom_point(data = french_cities, size = 0.3, alpha = 0.5) +
+  geom_point(
+    aes(
+      size = received, fill = from_theme(accent),
+      colour = from_theme(paper)
+    ),
+    shape = 21, stroke = 0.3
+  ) +
+  facet_grid(alpha ~ beta, labeller = label_parsed) +
+  scale_size_area(max_size = 9, guide = "none") +
+  coord_sf(crs = "epsg:4326") +
+  theme(axis.text = element_blank(), axis.title = element_blank())
+```
+
+*The figure was added in December 2026, with a later version of blvim.*
