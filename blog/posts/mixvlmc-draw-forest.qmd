@@ -8,7 +8,14 @@ categories:
   - R
   - mixvlmc
   - markov model
+# thumbnail of the listings and Open Graph image (blog/_terracotta.R)
+image: thumbnails/mixvlmc-draw-forest-light.png
 ---
+
+```{r}
+#| include: false
+source("../_terracotta.R")
+```
 
 The next release of [mixvlmc](https://cran.r-project.org/package=mixvlmc),
 version 0.3.0, is almost ready. In addition to numerous bug fixes and a new
@@ -86,6 +93,51 @@ format offers a solution based on the fantastic
 ```{r}
 draw(x_vlmc, format = "latex")
 ```
+
+Compiled by LaTeX (here with the colours of this site), this code gives the
+following tree:
+
+```{r}
+#| include: false
+## the tree compiled by LaTeX, in the two colour modes, for the post and its
+## thumbnail (needs pdflatex, pdftoppm and ImageMagick's convert)
+tree <- format(draw(x_vlmc, format = "latex"))
+hex <- \(colour) toupper(sub("#", "", colour))
+dir.create("images", showWarnings = FALSE)
+for (mode in c("light", "dark")) {
+  ui <- tc_colours(mode)
+  build <- tempfile("forest")
+  dir.create(build)
+  writeLines(c(
+    "\\documentclass[border=6pt]{standalone}",
+    "\\usepackage{xcolor}",
+    "\\usepackage{forest}",
+    "\\begin{document}",
+    sprintf("\\pagecolor[HTML]{%s}\\color[HTML]{%s}", hex(ui[["bg"]]), hex(ui[["fg"]])),
+    tree,
+    "\\end{document}"
+  ), file.path(build, "tree.tex"))
+  system2("pdflatex", c(
+    "-interaction=nonstopmode", "-output-directory", build,
+    file.path(build, "tree.tex")
+  ), stdout = FALSE)
+  image <- sprintf("images/mixvlmc-draw-forest-%s", mode)
+  ## 192 dpi: twice the CSS resolution, the image is shown at half its width
+  system2("pdftoppm", c(
+    "-png", "-r", "192", "-singlefile", file.path(build, "tree.pdf"), image
+  ))
+  ## the thumbnail: the same image on a 4:3 canvas
+  size <- dim(png::readPNG(paste0(image, ".png")))
+  system2("convert", c(
+    paste0(image, ".png"), "-gravity", "center", "-background", shQuote(ui[["bg"]]),
+    "-extent", sprintf("%dx%d", size[2], round(size[2] * 3 / 4)),
+    sprintf("thumbnails/mixvlmc-draw-forest-%s.png", mode)
+  ))
+}
+```
+
+![](images/mixvlmc-draw-forest-light.png){.light-content width=338 fig-alt="The context tree drawn by LaTeX and forest: the root, labelled epsilon, with its probabilities 0.34, 0.42 and 0.24, has two children, contexts 1 and 2, and context 2 has a child, context 1 again. Each node shows its probabilities under a rule."}
+![](images/mixvlmc-draw-forest-dark.png){.dark-content width=338 fig-alt="The context tree drawn by LaTeX and forest: the root, labelled epsilon, with its probabilities 0.34, 0.42 and 0.24, has two children, contexts 1 and 2, and context 2 has a child, context 1 again. Each node shows its probabilities under a rule."}
 
 The output is a complete `forest` environment that can be included in any
 LaTeX document whose preamble loads the `forest` package. The names of the
