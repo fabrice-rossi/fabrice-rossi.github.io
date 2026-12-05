@@ -2,6 +2,9 @@
 title: "Fabrice Rossi"
 subtitle: "Professor of Data Science, CEREMADE, Université Paris Dauphine-PSL"
 toc: false
+# a wider body for the two columns of the trestles template (Quarto's default: 800px)
+grid:
+  body-width: 1100px
 about:
   id: profile
   template: trestles
