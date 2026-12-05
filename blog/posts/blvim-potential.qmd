@@ -2,8 +2,8 @@
 title: "blvim and the potential view"
 description: "The development version of blvim maximises a potential: faster equilibria, a meaningful convergence test and a way to compare equilibria"
 date: "12/05/2026"
-# thumbnail of the listings (and Open Graph image): light rendering of the landscape
-image: blvim-potential_files/figure-html/landscape-1.png
+# thumbnail of the listings and Open Graph image (blog/_terracotta.R)
+image: thumbnails/blvim-potential-light.png
 categories:
   - news
   - code
@@ -164,7 +164,6 @@ potential (relative to the best equilibrium) and the paths followed by the
 algorithm from the 21 starting points to the equilibria they lead to (the
 circled dots).
 ```{r}
-#| label: landscape
 #| renderings: [light, dark]
 #| code-fold: true
 #| code-summary: "Code of the figure"
@@ -229,39 +228,53 @@ vertices <- data.frame(to_xy(diag(3)),
   name = destinations$name,
   hjust = c(1.2, -0.2, 0.5), vjust = c(1.3, 1.3, -0.4)
 )
-ggplot(landscapes, aes(x, y)) +
-  geom_raster(aes(fill = pmax(relative, -20))) +
-  geom_contour(aes(z = relative, colour = from_theme(paper)),
-    breaks = seq(-20, 0, by = 2), linewidth = 0.25, alpha = 0.7
-  ) +
-  ## paths over a halo of the background colour
-  geom_path(
-    data = paths, aes(group = run, colour = from_theme(paper)),
-    linewidth = 1
-  ) +
-  geom_point(
-    data = starting_points, aes(colour = from_theme(paper)),
-    size = 1.6
-  ) +
-  geom_path(data = paths, aes(group = run), linewidth = 0.35) +
-  geom_point(data = starting_points, size = 0.6) +
-  geom_point(
-    data = equilibria, aes(fill = from_theme(paper)),
-    shape = 21, size = 2.2, stroke = 0.8
-  ) +
-  geom_text(
-    data = vertices,
-    aes(label = name, colour = name, hjust = hjust, vjust = vjust),
-    fontface = "bold"
-  ) +
-  facet_wrap(~label, labeller = label_parsed) +
-  labs(fill = "potential\n(relative to\nthe best)") +
-  guides(colour = "none") +
-  coord_equal(clip = "off") +
-  theme(
-    axis.text = element_blank(), axis.title = element_blank(),
-    panel.grid.major = element_blank(), panel.spacing = unit(1.5, "lines")
-  )
+## the figure, for some values of beta
+landscape_plot <- function(shown = betas) {
+  keep <- \(data) data[data$label %in% beta_label(shown), ]
+  ggplot(keep(landscapes), aes(x, y)) +
+    geom_raster(aes(fill = pmax(relative, -20))) +
+    geom_contour(aes(z = relative, colour = from_theme(paper)),
+      breaks = seq(-20, 0, by = 2), linewidth = 0.25, alpha = 0.7
+    ) +
+    ## paths over a halo of the background colour
+    geom_path(
+      data = keep(paths), aes(group = run, colour = from_theme(paper)),
+      linewidth = 1
+    ) +
+    geom_point(
+      data = keep(starting_points), aes(colour = from_theme(paper)),
+      size = 1.6
+    ) +
+    geom_path(data = keep(paths), aes(group = run), linewidth = 0.35) +
+    geom_point(data = keep(starting_points), size = 0.6) +
+    geom_point(
+      data = keep(equilibria), aes(fill = from_theme(paper)),
+      shape = 21, size = 2.2, stroke = 0.8
+    ) +
+    geom_text(
+      data = vertices,
+      aes(label = name, colour = name, hjust = hjust, vjust = vjust),
+      fontface = "bold"
+    ) +
+    facet_wrap(~label, labeller = label_parsed) +
+    labs(fill = "potential\n(relative to\nthe best)") +
+    guides(colour = "none") +
+    coord_equal(clip = "off") +
+    theme(
+      axis.text = element_blank(), axis.title = element_blank(),
+      panel.grid.major = element_blank(), panel.spacing = unit(1.5, "lines")
+    )
+}
+landscape_plot()
+```
+
+```{r}
+#| include: false
+## thumbnail of the post in the listings (`image`), in the two colour modes:
+## the landscape for beta = 0.7 alone (see blog/_terracotta.R)
+thumbnail <- landscape_plot(0.7) +
+  theme(legend.position = "none", strip.text = element_blank())
+save_thumbnail(thumbnail, "blvim-potential")
 ```
 
 The landscape explains the equilibria. With $\beta=0.3$, it has three peaks,
