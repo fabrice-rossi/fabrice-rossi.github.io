@@ -1,0 +1,14 @@
+<script>
+// Thumbnails of the listings in the two colour modes: an image named <name>-light.<ext> gets a
+// twin <name>-dark.<ext>, and Quarto's light-content and dark-content classes show the one of
+// the current mode (the dark images are listed in the resources of _quarto.yml).
+document.querySelectorAll("img.thumbnail-image").forEach(function (img) {
+  var match = img.getAttribute("src").match(/^(.*)-light(\.[a-z]+)$/);
+  if (!match) return;
+  var dark = img.cloneNode();
+  dark.setAttribute("src", match[1] + "-dark" + match[2]);
+  img.classList.add("light-content");
+  dark.classList.add("dark-content");
+  img.after(dark);
+});
+</script>

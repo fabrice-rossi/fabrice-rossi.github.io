@@ -18,6 +18,11 @@
 ##   aes(colour = from_theme(paper)), from_theme(ink) or from_theme(accent); the default palettes
 ##   of the colour and fill scales come from the theme too (no scale needed);
 ## - patchwork compositions get the theme with `&`, which replaces their own theme elements.
+##
+## Thumbnails of the listings: save_thumbnail() writes the light and dark versions of a plot in
+## blog/posts/thumbnails/<slug>-light.png and <slug>-dark.png (from a hidden chunk); the post
+## gives the light one as its `image`, and _thumbnails.html (included in every page) shows the
+## dark one in dark mode.
 library(ggplot2)
 library(terracotta)
 
@@ -41,3 +46,22 @@ knit_print_terracotta <- function(x, options, ...) {
 registerS3method("knit_print", "ggplot", knit_print_terracotta,
   envir = asNamespace("knitr")
 )
+
+#' Saves the thumbnail of a post in the light and dark modes of the terracotta theme
+#'
+#' @param plot a ggplot.
+#' @param slug the name of the post, used for the file names.
+#' @param width,height the size of the thumbnail, in inches.
+#' @param dpi its resolution.
+#' @returns the paths of the two files, invisibly.
+#' @noRd
+save_thumbnail <- function(plot, slug, width = 2.8, height = 2.1, dpi = 200) {
+  files <- file.path("thumbnails", sprintf("%s-%s.png", slug, c("light", "dark")))
+  for (k in 1:2) {
+    mode <- c("light", "dark")[k]
+    ggsave(files[k], plot + theme_terracotta(mode, grid = "none") + plot$theme,
+      width = width, height = height, dpi = dpi, device = ragg::agg_png
+    )
+  }
+  invisible(files)
+}

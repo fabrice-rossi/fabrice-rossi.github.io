@@ -3,6 +3,9 @@ project:
   render:
     - "*.qmd"
     - "!CLAUDE.md"
+  # dark thumbnails of the listings: not referenced by the posts (see _thumbnails.html)
+  resources:
+    - "blog/posts/thumbnails/*-dark.png"
 execute:
   freeze: auto
 
@@ -29,4 +32,6 @@ format:
   # with apiacoa.org: colours, light and dark modes, typography; styles.css: this site's rules
   terracotta-html:
     css: styles.css
+    # thumbnails of the listings in the colour mode of the page
+    include-after-body: _thumbnails.html
     toc: true
