@@ -7,7 +7,25 @@ categories:
   - code
   - Claude Code
   - R
+image: thumbnails/one-month-claude-code-light.png
 ---
+
+```{r}
+#| include: false
+source("../_terracotta.R")
+invisible(Sys.setlocale("LC_TIME", "C")) # English month names
+commits <- read.csv("data/one-month-claude-code.csv")
+commits$date <- as.Date(commits$date)
+sections <- c(
+  "R packages", "Teaching", "Research", "Web sites", "Board game",
+  "Organisation"
+)
+commits$section <- factor(commits$section, levels = sections)
+commit_plot <- ggplot(commits, aes(date, commits, fill = section)) +
+  geom_col(width = 0.8) +
+  scale_x_date(date_breaks = "1 week", date_labels = "%b %d") +
+  labs(x = NULL, y = "Commits per day", fill = NULL)
+```
 
 On October 23rd, I started using [Claude Code](https://claude.com/claude-code),
 Anthropic's coding agent, on my own projects. One month later, it has been
@@ -15,6 +33,27 @@ involved in almost everything I do with a keyboard: about 1,700 commits in 14
 repositories, ranging from R packages to course material, web sites and a
 personal game project. This post is a very high level tour of that month, with
 links to what is online.
+
+```{r}
+#| echo: false
+#| renderings: [light, dark]
+#| fig-width: 8
+#| fig-height: 4
+#| fig-alt: "Stacked bar chart of the number of commits per day from October 23rd to November 23rd 2026, coloured by the sections of this post: R packages, teaching, research, web sites, board game and organisation."
+#| fig-cap: "My commits per day during the month, by section of this post."
+commit_plot + theme(legend.position = "top")
+```
+
+```{r}
+#| include: false
+save_thumbnail(
+  commit_plot + theme(
+    legend.position = "none", axis.title = element_blank(),
+    axis.text = element_blank()
+  ),
+  "one-month-claude-code"
+)
+```
 
 ## R packages
 
