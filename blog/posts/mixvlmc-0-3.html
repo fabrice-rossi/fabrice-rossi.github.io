@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-cfd68d87bbda614aa6f0adaf8e9cd092.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-ca9416fd7391ac894c342913e15d2b5e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-97b5a5208bc2a016b6c24528aa851c2a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-ca9416fd7391ac894c342913e15d2b5e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-7d04244edc9fecf32a67028625bd65a8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-dd1f9e2155d402b859dde3e2ab7d40a9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-7d04244edc9fecf32a67028625bd65a8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -148,7 +148,10 @@ window.Quarto = {
 <link rel="stylesheet" href="../../styles.css">
 <meta property="og:title" content="Third release of mixvlmc – Fabrice Rossi">
 <meta property="og:description" content="mixvlmc 0.3.1 is available on the CRAN!">
+<meta property="og:image" content="https://fabrice-rossi.github.io/blog/posts/thumbnails/mixvlmc-0-3-light.png">
 <meta property="og:site_name" content="Fabrice Rossi">
+<meta property="og:image:height" content="420">
+<meta property="og:image:width" content="560">
 </head>
 
 <body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
@@ -449,9 +452,44 @@ window.Quarto = {
  low low low low low ...</code></pre>
 </div>
 </div>
+<p>The figure below shows the original series, with the median as a dashed line, and the binary series as a strip of coloured tiles at the bottom (extracted from the <code>dts</code> with <code>dts_data()</code>).</p>
+<div class="cell" data-renderings="[&quot;light&quot;,&quot;dark&quot;]">
+<details class="code-fold">
+<summary>Code of the figure</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>sunspots <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">year =</span> <span class="fu">as.vector</span>(<span class="fu">time</span>(sunspot.year)),</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">number =</span> <span class="fu">as.vector</span>(sunspot.year),</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">state =</span> <span class="fu">factor</span>(<span class="fu">dts_data</span>(sun), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"high"</span>, <span class="st">"low"</span>))</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>sunspot_plot <span class="ot">&lt;-</span> <span class="cf">function</span>(from) {</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  shown <span class="ot">&lt;-</span> sunspots[sunspots<span class="sc">$</span>year <span class="sc">&gt;=</span> from, ]</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(shown, <span class="fu">aes</span>(year, number)) <span class="sc">+</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="fu">median</span>(sunspot.year), <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_line</span>(<span class="at">alpha =</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">colour =</span> state), <span class="at">size =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_tile</span>(<span class="fu">aes</span>(<span class="at">y =</span> <span class="sc">-</span><span class="dv">15</span>, <span class="at">fill =</span> state), <span class="at">height =</span> <span class="dv">12</span>, <span class="at">width =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"sunspot number"</span>, <span class="at">colour =</span> <span class="cn">NULL</span>, <span class="at">fill =</span> <span class="cn">NULL</span>)</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="fu">sunspot_plot</span>(<span class="at">from =</span> <span class="dv">1700</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display light-content">
+<div>
+<figure class="figure">
+<p><img src="mixvlmc-0-3_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" alt="The yearly sunspot numbers from 1700 to 1988, with points coloured by state, high above the median and low below it, and a dashed line at the median. A strip of tiles at the bottom shows the binary series, which alternates between high and low with the solar cycle of about 11 years."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display dark-content">
+<div>
+<figure class="figure">
+<p><img src="mixvlmc-0-3_files/figure-html/unnamed-chunk-5-2.png" class="img-fluid figure-img" alt="The yearly sunspot numbers from 1700 to 1988, with points coloured by state, high above the median and low below it, and a dashed line at the median. A strip of tiles at the bottom shows the binary series, which alternates between high and low with the solar cycle of about 11 years."></p>
+</figure>
+</div>
+</div>
+</div>
 <p>The state space can also be specified explicitly, which sets the order of the states used by all the functions of the package (for instance in the results of <code>contexts()</code> or <code>predict()</code>), and allows states that do not appear in the series:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dts</span>(<span class="fu">c</span>(<span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>), <span class="at">vals =</span> <span class="fu">c</span>(<span class="st">"c"</span>, <span class="st">"b"</span>, <span class="st">"a"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dts</span>(<span class="fu">c</span>(<span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>), <span class="at">vals =</span> <span class="fu">c</span>(<span class="st">"c"</span>, <span class="st">"b"</span>, <span class="st">"a"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Discrete time series of length 3 with state space c, b, a
  b a b</code></pre>
@@ -459,8 +497,8 @@ window.Quarto = {
 </div>
 <p>All the functions of the package that use time series accept <code>dts</code> objects as well as simple vectors, from estimation functions such as <code>vlmc()</code> to functions that use new data such as <code>loglikelihood()</code>:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>sun_vlmc <span class="ot">&lt;-</span> <span class="fu">vlmc</span>(sun)</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>sun_vlmc</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>sun_vlmc <span class="ot">&lt;-</span> <span class="fu">vlmc</span>(sun)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>sun_vlmc</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>VLMC context tree on high, low [C++]
  cutoff: 1.921 (quantile: 0.05)
@@ -488,7 +526,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="stricter-checks">Stricter checks</h2>
 <p>Previous versions were sometimes too forgiving. Methods that do not use their <code>...</code> argument now report an error when they are given additional arguments, which catches misspelled arguments that were silently ignored:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">simulate</span>(sun_vlmc, <span class="dv">100</span>, <span class="at">burn_in =</span> <span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">simulate</span>(sun_vlmc, <span class="dv">100</span>, <span class="at">burn_in =</span> <span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-error">
 <pre><code>Error in `simulate()`:
 ! `...` must be empty.
@@ -507,6 +545,20 @@ window.Quarto = {
 </section>
 
 </main> <!-- /main -->
+<script>
+// Thumbnails of the listings in the two colour modes: an image named <name>-light.<ext> gets a
+// twin <name>-dark.<ext>, and Quarto's light-content and dark-content classes show the one of
+// the current mode (the dark images are listed in the resources of _quarto.yml).
+document.querySelectorAll("img.thumbnail-image").forEach(function (img) {
+  var match = img.getAttribute("src").match(/^(.*)-light(\.[a-z]+)$/);
+  if (!match) return;
+  var dark = img.cloneNode();
+  dark.setAttribute("src", match[1] + "-dark" + match[2]);
+  img.classList.add("light-content");
+  dark.classList.add("dark-content");
+  img.after(dark);
+});
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right

@@ -46,9 +46,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-cfd68d87bbda614aa6f0adaf8e9cd092.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-ca9416fd7391ac894c342913e15d2b5e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-97b5a5208bc2a016b6c24528aa851c2a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-ca9416fd7391ac894c342913e15d2b5e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-7d04244edc9fecf32a67028625bd65a8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-dd1f9e2155d402b859dde3e2ab7d40a9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-7d04244edc9fecf32a67028625bd65a8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -357,6 +357,20 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </div>
  <!-- /main -->
+<script>
+// Thumbnails of the listings in the two colour modes: an image named <name>-light.<ext> gets a
+// twin <name>-dark.<ext>, and Quarto's light-content and dark-content classes show the one of
+// the current mode (the dark images are listed in the resources of _quarto.yml).
+document.querySelectorAll("img.thumbnail-image").forEach(function (img) {
+  var match = img.getAttribute("src").match(/^(.*)-light(\.[a-z]+)$/);
+  if (!match) return;
+  var dark = img.cloneNode();
+  dark.setAttribute("src", match[1] + "-dark" + match[2]);
+  img.classList.add("light-content");
+  dark.classList.add("dark-content");
+  img.after(dark);
+});
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right

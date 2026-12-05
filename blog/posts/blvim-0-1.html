@@ -28,6 +28,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -49,9 +84,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-cfd68d87bbda614aa6f0adaf8e9cd092.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-ca9416fd7391ac894c342913e15d2b5e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-97b5a5208bc2a016b6c24528aa851c2a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-ca9416fd7391ac894c342913e15d2b5e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-7d04244edc9fecf32a67028625bd65a8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-dd1f9e2155d402b859dde3e2ab7d40a9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-7d04244edc9fecf32a67028625bd65a8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -80,11 +115,43 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../../styles.css">
 <meta property="og:title" content="First release of blvim – Fabrice Rossi">
 <meta property="og:description" content="blvim 0.1.1 is available on the CRAN!">
+<meta property="og:image" content="https://fabrice-rossi.github.io/blog/posts/thumbnails/blvim-logo-0-1.png">
 <meta property="og:site_name" content="Fabrice Rossi">
+<meta property="og:image:height" content="400">
+<meta property="og:image:width" content="533">
 </head>
 
 <body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
@@ -362,10 +429,78 @@ ul.task-list li input[type="checkbox"] {
 <li>a <a href="https://fabrice-rossi.github.io/blvim/articles/grid.html">extensive demonstration</a> of the exploration features of the package that illustrate the recommended methodology for BLV results analysis</li>
 </ul>
 <p>I have also included in the package a interesting data set, the 121 <a href="https://fabrice-rossi.github.io/blvim/reference/french_cities.html">French cities</a> with more than 50,000 inhabitants (in 2022). I have used the <a href="https://project-osrm.org/">OSRM</a> engine to compute road based <a href="https://fabrice-rossi.github.io/blvim/reference/french_cities_distances.html">distances</a> between those cites using <a href="https://www.openstreetmap.org/">OpenStreetMap</a> data.</p>
+<p>As an example of the exploration features, the figure below shows the equilibria of the BLV model of the French cities for three values of the return to scale parameter <span class="math inline">\(\alpha\)</span> and three values of the inverse cost scale <span class="math inline">\(\beta\)</span>, all computed by a single call to <code>grid_blvim()</code>, with the populations of the cities as productions and road distances as costs. The area of the disks is proportional to the flows received by the cities (the cities that receive less than 0.1% of the total flow are shown as small dots). Larger cost scales (smaller values of <span class="math inline">\(\beta\)</span>) and larger returns to scale concentrate the flows on fewer cities.</p>
+<div class="cell" data-renderings="[&quot;light&quot;,&quot;dark&quot;]">
+<details class="code-fold">
+<summary>Code of the figure</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(blvim)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>distances <span class="ot">&lt;-</span> french_cities_distances <span class="sc">/</span> <span class="dv">1000</span> <span class="do">## in km</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>production <span class="ot">&lt;-</span> french_cities<span class="sc">$</span>population <span class="sc">/</span> <span class="fl">1e5</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>betas <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> <span class="fu">c</span>(<span class="dv">30</span>, <span class="dv">60</span>, <span class="dv">120</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>models <span class="ot">&lt;-</span> <span class="fu">grid_blvim</span>(distances, production,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">alpha =</span> <span class="fu">c</span>(<span class="fl">1.05</span>, <span class="fl">1.5</span>, <span class="dv">2</span>), <span class="at">beta =</span> betas,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">Z =</span> <span class="fu">rep</span>(<span class="dv">1</span>, <span class="fu">nrow</span>(distances)), <span class="at">bipartite =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="do">## the algorithm of blvim 0.1.1</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">algorithm =</span> <span class="st">"linear"</span>, <span class="at">iter_max =</span> <span class="dv">50000</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>equilibria <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(models, \(model) {</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(french_cities[, <span class="fu">c</span>(<span class="st">"th_longitude"</span>, <span class="st">"th_latitude"</span>)],</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">received =</span> <span class="fu">destination_flow</span>(model),</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">alpha =</span> <span class="fu">sprintf</span>(<span class="st">"alpha == %s"</span>, <span class="fu">return_to_scale</span>(model)),</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">beta =</span> <span class="fu">factor</span>(<span class="fu">sprintf</span>(<span class="st">"beta == 1/%d"</span>, <span class="fu">round</span>(<span class="dv">1</span> <span class="sc">/</span> <span class="fu">inverse_cost</span>(model))),</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>      <span class="at">levels =</span> <span class="fu">sprintf</span>(<span class="st">"beta == 1/%d"</span>, <span class="fu">round</span>(<span class="dv">1</span> <span class="sc">/</span> betas))</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>equilibria <span class="ot">&lt;-</span> equilibria[equilibria<span class="sc">$</span>received <span class="sc">&gt;</span> <span class="fl">1e-3</span> <span class="sc">*</span> <span class="fu">sum</span>(production), ]</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(equilibria, <span class="fu">aes</span>(th_longitude, th_latitude)) <span class="sc">+</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> french_cities, <span class="at">size =</span> <span class="fl">0.3</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>      <span class="at">size =</span> received, <span class="at">fill =</span> <span class="fu">from_theme</span>(accent),</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>      <span class="at">colour =</span> <span class="fu">from_theme</span>(paper)</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">shape =</span> <span class="dv">21</span>, <span class="at">stroke =</span> <span class="fl">0.3</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_grid</span>(alpha <span class="sc">~</span> beta, <span class="at">labeller =</span> label_parsed) <span class="sc">+</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_size_area</span>(<span class="at">max_size =</span> <span class="dv">9</span>, <span class="at">guide =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_sf</span>(<span class="at">crs =</span> <span class="st">"epsg:4326"</span>) <span class="sc">+</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">axis.text =</span> <span class="fu">element_blank</span>(), <span class="at">axis.title =</span> <span class="fu">element_blank</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display light-content">
+<div>
+<figure class="figure">
+<p><img src="blvim-0-1_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" alt="Nine maps of the French cities, one for each pair of values of alpha (1.05, 1.5 and 2, in rows) and beta (1/30, 1/60 and 1/120, in columns). With alpha = 1.05 and beta = 1/30, many cities receive flows; the number of cities decreases with alpha and with the cost scale, down to Paris and Marseille alone with alpha = 2 and beta = 1/120."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display dark-content">
+<div>
+<figure class="figure">
+<p><img src="blvim-0-1_files/figure-html/unnamed-chunk-2-2.png" class="img-fluid figure-img" alt="Nine maps of the French cities, one for each pair of values of alpha (1.05, 1.5 and 2, in rows) and beta (1/30, 1/60 and 1/120, in columns). With alpha = 1.05 and beta = 1/30, many cities receive flows; the number of cities decreases with alpha and with the cost scale, down to Paris and Marseille alone with alpha = 2 and beta = 1/120."></p>
+</figure>
+</div>
+</div>
+</div>
+<p><em>The figure was added in December 2026, with a later version of blvim.</em></p>
 
 
 
 </main> <!-- /main -->
+<script>
+// Thumbnails of the listings in the two colour modes: an image named <name>-light.<ext> gets a
+// twin <name>-dark.<ext>, and Quarto's light-content and dark-content classes show the one of
+// the current mode (the dark images are listed in the resources of _quarto.yml).
+document.querySelectorAll("img.thumbnail-image").forEach(function (img) {
+  var match = img.getAttribute("src").match(/^(.*)-light(\.[a-z]+)$/);
+  if (!match) return;
+  var dark = img.cloneNode();
+  dark.setAttribute("src", match[1] + "-dark" + match[2]);
+  img.classList.add("light-content");
+  dark.classList.add("dark-content");
+  img.after(dark);
+});
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right

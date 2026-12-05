@@ -49,9 +49,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-cfd68d87bbda614aa6f0adaf8e9cd092.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-ca9416fd7391ac894c342913e15d2b5e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-97b5a5208bc2a016b6c24528aa851c2a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-ca9416fd7391ac894c342913e15d2b5e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-7d04244edc9fecf32a67028625bd65a8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-dd1f9e2155d402b859dde3e2ab7d40a9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-7d04244edc9fecf32a67028625bd65a8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -84,7 +84,10 @@ ul.task-list li input[type="checkbox"] {
 <link rel="stylesheet" href="../../styles.css">
 <meta property="og:title" content="One month with Claude Code – Fabrice Rossi">
 <meta property="og:description" content="What I did between October 23rd and November 23rd with an AI coding agent: R packages, teaching, web sites and a board game companion">
+<meta property="og:image" content="https://fabrice-rossi.github.io/blog/posts/thumbnails/one-month-claude-code-light.png">
 <meta property="og:site_name" content="Fabrice Rossi">
+<meta property="og:image:height" content="420">
+<meta property="og:image:width" content="560">
 </head>
 
 <body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
@@ -365,6 +368,24 @@ ul.task-list li input[type="checkbox"] {
 
 
 <p>On October 23rd, I started using <a href="https://claude.com/claude-code">Claude Code</a>, Anthropic’s coding agent, on my own projects. One month later, it has been involved in almost everything I do with a keyboard: about 1,700 commits in 14 repositories, ranging from R packages to course material, web sites and a personal game project. This post is a very high level tour of that month, with links to what is online.</p>
+<div class="cell" data-renderings="[&quot;light&quot;,&quot;dark&quot;]">
+<div class="cell-output-display light-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="one-month-claude-code_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" alt="Stacked bar chart of the number of commits per day from October 23rd to November 23rd 2026, coloured by the sections of this post: R packages, teaching, research, web sites, board game and organisation."></p>
+<figcaption>My commits per day during the month, by section of this post.</figcaption>
+</figure>
+</div>
+</div>
+<div class="cell-output-display dark-content">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="one-month-claude-code_files/figure-html/unnamed-chunk-2-2.png" class="img-fluid figure-img" alt="Stacked bar chart of the number of commits per day from October 23rd to November 23rd 2026, coloured by the sections of this post: R packages, teaching, research, web sites, board game and organisation."></p>
+<figcaption>My commits per day during the month, by section of this post.</figcaption>
+</figure>
+</div>
+</div>
+</div>
 <section id="r-packages" class="level2">
 <h2 class="anchored" data-anchor-id="r-packages">R packages</h2>
 <p>The main beneficiary on the R side was <a href="https://fabrice-rossi.github.io/blvim/">blvim</a>, my package for Alan Wilson’s Boltzmann–Lotka–Volterra interaction model. The development version now includes a new solver, a projected gradient ascent on the potential of the model, implemented in C++, with a record of the iterations (<a href="https://fabrice-rossi.github.io/blvim/reference/sim_history.html">sim_history()</a>) and the associated summary and plotting methods. All the documentation was proofread on the way. See the <a href="https://fabrice-rossi.github.io/blvim/news/index.html">development NEWS</a> and the <a href="https://fabrice-rossi.github.io/blvim/articles/theory.html">theory vignette</a> for details. More is coming in the next release: a stability and sensitivity analysis of the equilibria, with a new vignette.</p>
@@ -409,6 +430,20 @@ ul.task-list li input[type="checkbox"] {
 </section>
 
 </main> <!-- /main -->
+<script>
+// Thumbnails of the listings in the two colour modes: an image named <name>-light.<ext> gets a
+// twin <name>-dark.<ext>, and Quarto's light-content and dark-content classes show the one of
+// the current mode (the dark images are listed in the resources of _quarto.yml).
+document.querySelectorAll("img.thumbnail-image").forEach(function (img) {
+  var match = img.getAttribute("src").match(/^(.*)-light(\.[a-z]+)$/);
+  if (!match) return;
+  var dark = img.cloneNode();
+  dark.setAttribute("src", match[1] + "-dark" + match[2]);
+  img.classList.add("light-content");
+  dark.classList.add("dark-content");
+  img.after(dark);
+});
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right

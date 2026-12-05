@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-cfd68d87bbda614aa6f0adaf8e9cd092.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-ca9416fd7391ac894c342913e15d2b5e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-97b5a5208bc2a016b6c24528aa851c2a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-ca9416fd7391ac894c342913e15d2b5e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-7d04244edc9fecf32a67028625bd65a8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-dd1f9e2155d402b859dde3e2ab7d40a9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-7d04244edc9fecf32a67028625bd65a8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -119,7 +119,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link rel="stylesheet" href="../../styles.css">
 <meta property="og:title" content="Exporting (CO)VLMC to LaTeX – Fabrice Rossi">
 <meta property="og:description" content="A sneak peek at mixvlmc 0.3.0: improvements to the draw functions">
+<meta property="og:image" content="https://fabrice-rossi.github.io/blog/posts/thumbnails/mixvlmc-draw-forest-light.png">
 <meta property="og:site_name" content="Fabrice Rossi">
+<meta property="og:image:height" content="506">
+<meta property="og:image:width" content="675">
 </head>
 
 <body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
@@ -466,6 +469,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 \end{forest}</code></pre>
 </div>
 </div>
+<p>Compiled by LaTeX (here with the colours of this site), this code gives the following tree:</p>
+<p><img src="images/mixvlmc-draw-forest-light.png" class="light-content img-fluid" alt="The context tree drawn by LaTeX and forest: the root, labelled epsilon, with its probabilities 0.34, 0.42 and 0.24, has two children, contexts 1 and 2, and context 2 has a child, context 1 again. Each node shows its probabilities under a rule." width="338"> <img src="images/mixvlmc-draw-forest-dark.png" class="dark-content img-fluid" alt="The context tree drawn by LaTeX and forest: the root, labelled epsilon, with its probabilities 0.34, 0.42 and 0.24, has two children, contexts 1 and 2, and context 2 has a child, context 1 again. Each node shows its probabilities under a rule." width="338"></p>
 <p>The output is a complete <code>forest</code> environment that can be included in any LaTeX document whose preamble loads the <code>forest</code> package. The names of the states are sanitised, so that special LaTeX characters do not break the document. The same function applies to VLMC with covariates, for which <code>draw()</code> can also display the coefficients of the logistic models.</p>
 </section>
 </section>
@@ -482,6 +487,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 
 </main> <!-- /main -->
+<script>
+// Thumbnails of the listings in the two colour modes: an image named <name>-light.<ext> gets a
+// twin <name>-dark.<ext>, and Quarto's light-content and dark-content classes show the one of
+// the current mode (the dark images are listed in the resources of _quarto.yml).
+document.querySelectorAll("img.thumbnail-image").forEach(function (img) {
+  var match = img.getAttribute("src").match(/^(.*)-light(\.[a-z]+)$/);
+  if (!match) return;
+  var dark = img.cloneNode();
+  dark.setAttribute("src", match[1] + "-dark" + match[2]);
+  img.classList.add("light-content");
+  dark.classList.add("dark-content");
+  img.after(dark);
+});
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
