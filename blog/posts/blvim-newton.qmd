@@ -1,0 +1,206 @@
+---
+title: "blvim below α = 1: a single peak, found by Newton"
+description: "For α < 1, the potential of the BLV model has a single peak: the development version of blvim reaches it in a few Newton iterations, even when some attractivenesses are astronomically small"
+date: "12/06/2026"
+draft: true
+# thumbnail of the listings and Open Graph image (blog/_terracotta.R)
+image: thumbnails/blvim-newton-light.png
+categories:
+  - news
+  - code
+  - R
+  - blvim
+  - Boltzmann–Lotka–Volterra Interaction Model
+---
+
+```{r}
+#| include: false
+source("../_terracotta.R")
+```
+
+This post is the second of a short series on the novelties of the
+development version of blvim, one feature per post. The
+[first one](blvim-potential.qmd) showed that the equilibria of the
+Boltzmann–Lotka–Volterra (BLV) model are the peaks of a potential, and that
+`blvim()` now climbs this landscape with a projected gradient ascent. This one
+is about the other side of the return to scale parameter: $\alpha<1$.
+
+As before, the development version can be installed from
+[R-universe](https://fabrice-rossi.r-universe.dev/blvim)
+```{r, eval = FALSE}
+install.packages("blvim", repos = "https://fabrice-rossi.r-universe.dev")
+```
+and loaded together with ggplot2 for the figures.
+```{r}
+#| message: false
+library(blvim)
+library(ggplot2)
+```
+
+## One peak only
+
+The parameter $\alpha$ is the return to scale of the attractiveness of the
+destinations (see [this post](blvim-alpha.qmd)). With $\alpha>1$, a destination
+gains more than proportionally from its size: the destinations compete, some of
+them vanish, and the potential has in general many local maxima, whose
+comparison was the topic of the previous post. With $\alpha<1$, the
+returns are diminishing and the landscape becomes much simpler: as shown by
+[Osawa, Akamatsu and Kogure](https://arxiv.org/abs/2011.06778v2), the
+potential is then strictly concave. It has a single peak, reached from any
+starting point, and no destination vanishes at this peak.
+
+One could expect this simple case to be the easiest one for the gradient
+ascent. It is the opposite: for $\alpha<1$, the gradient of the potential is
+infinite where an attractiveness vanishes, which is exactly where the
+projection of the ascent puts the iterates. Moreover, the peak can have
+astronomically small coordinates, as shown below. The development version of
+blvim therefore uses a dedicated algorithm for $\alpha<1$: a **Newton method**
+on the equilibrium equations, written with the logarithms of the
+attractivenesses so that tiny values are represented accurately.
+
+## Automatic choice
+
+There is nothing to do to use it: the default algorithm of `blvim()` and
+`grid_blvim()`, now called `"automatic"`, uses the projected gradient ascent for
+$\alpha\geq1$ and the Newton method for $\alpha<1$. We use the same example as
+in the previous post, the first 15 French cities of the `french_cities` data
+set, with unit productions and in a non-bipartite setting, but with
+$\alpha=0.99$ and a long range of interaction.
+```{r}
+distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km
+cities <- french_cities$name[1:15]
+dimnames(distances) <- list(cities, cities)
+production <- rep(1, 15)
+start <- rep(1, 15)
+newton_model <- blvim(distances, production, 0.99, 1 / 500, start,
+  bipartite = FALSE
+)
+sim_diagnostic(newton_model)
+```
+The Newton method needs 15 iterations here, and at most 5 for
+$\alpha\leq0.97$. In comparison, the historical BLV update is very slow for
+$\alpha$ close to 1, and `blvim()` now warns about it.
+```{r}
+linear_model <- blvim(distances, production, 0.99, 1 / 500, start,
+  bipartite = FALSE, algorithm = "linear"
+)
+sim_diagnostic(linear_model)
+```
+The BLV update stops after almost 50,000 iterations, far from the equilibrium:
+the largest relative error on the attractivenesses is about 40%.
+```{r}
+max(abs(attractiveness(linear_model) / attractiveness(newton_model) - 1))
+```
+
+## Any starting point will do
+
+As the potential has a single peak, the equilibrium does not depend on the
+starting point. Starting for instance from a configuration where Paris attracts
+all the flows gives the same result, up to the precision of the algorithm.
+```{r}
+vertex_model <- blvim(distances, production, 0.99, 1 / 500,
+  c(15, rep(0, 14)),
+  bipartite = FALSE
+)
+max(abs(attractiveness(vertex_model) / attractiveness(newton_model) - 1))
+```
+Multiple starting points are thus useless for $\alpha<1$: `blvim()` uses only
+the first one and says so.
+```{r}
+set.seed(2)
+multi_model <- blvim(distances, production, 0.99, 1 / 500,
+  blvim_initialise(n = 20),
+  bipartite = FALSE
+)
+```
+
+## Tiny but positive
+
+No destination vanishes at the peak, but some of them come very close to it.
+```{r}
+signif(sort(attractiveness(newton_model)), 3)
+```
+The attractiveness of Strasbourg is about $10^{-14}$, more than 14 orders of
+magnitude below that of Paris. Such values are out of reach of an algorithm that
+works directly on the attractivenesses: they are lost in the rounding errors of
+the largest ones. The Newton method computes them accurately, which makes it
+possible to follow the progressive concentration of the configuration as
+$\alpha$ approaches 1. As the method is fast, a grid of 50 values of $\alpha$,
+denser near 1, takes a fraction of a second with `grid_blvim()`.
+```{r}
+alphas <- 1 - 10^seq(log10(0.5), -2, length.out = 50) ## from 0.5 to 0.99
+alpha_models <- grid_blvim(distances, production, alphas, 1 / 500, start,
+  bipartite = FALSE
+)
+alpha_attractiveness <- data.frame(
+  alpha = rep(alphas, each = 15),
+  city = cities,
+  Z = as.vector(sapply(alpha_models, attractiveness))
+)
+```
+```{r}
+#| renderings: [light, dark]
+#| fig-width: 7
+#| fig-height: 5
+#| fig-alt: >
+#|   Attractiveness of the 15 cities, on a logarithmic scale from 1e-14 to 10,
+#|   as a function of alpha, from 0.5 to 0.99 on a scale that expands the
+#|   values close to 1. All the attractivenesses are
+#|   close to 1 for alpha = 0.5. As alpha increases, those of Paris, Lyon and
+#|   Montpellier grow, those of Marseille and Saint-Étienne decrease a little,
+#|   while the other ones decrease, slowly at
+#|   first and then very quickly when alpha approaches 1, down to about 1e-14
+#|   for Strasbourg.
+attractiveness_plot <- ggplot(
+  alpha_attractiveness,
+  aes(1 - alpha, Z, group = city)
+) +
+  geom_line(aes(colour = from_theme(ink)), alpha = 0.6) +
+  scale_y_log10(labels = scales::label_log()) +
+  ## 1 - alpha on a reversed log scale, labelled with alpha
+  scale_x_continuous(
+    transform = c("log10", "reverse"),
+    breaks = 1 - c(0.5, 0.8, 0.9, 0.95, 0.98, 0.99),
+    labels = \(x) 1 - x,
+    expand = expansion(mult = 0.02)
+  ) +
+  labs(x = expression(alpha), y = "Attractiveness")
+## names of the cities in the right margin
+attractiveness_plot +
+  ggrepel::geom_text_repel(
+    data = subset(alpha_attractiveness, alpha == max(alphas)),
+    aes(label = city, colour = from_theme(ink)),
+    hjust = 0, nudge_x = 0.1, xlim = c(NA, Inf), direction = "y", size = 3,
+    segment.alpha = 0.4, min.segment.length = 0
+  ) +
+  coord_cartesian(clip = "off") +
+  theme(plot.margin = margin(5.5, 90, 5.5, 5.5))
+```
+Five cities keep a substantial attractiveness: Paris, Lyon, Montpellier,
+Marseille and, to a lesser extent, Saint-Étienne. The other attractivenesses
+decrease slowly for moderate values of $\alpha$, and then collapse as $\alpha$
+approaches 1, where the model starts to behave like the competitive case
+$\alpha>1$.
+
+```{r}
+#| include: false
+## thumbnail of the post in the listings (`image`), in the two colour modes
+save_thumbnail(
+  attractiveness_plot +
+    theme(axis.title = element_blank(), axis.text = element_blank()),
+  "blvim-newton"
+)
+```
+
+## What about α = 1?
+
+For $\alpha=1$, the potential is still concave, but its peak is not unique in
+general and it can lie on a face of the landscape, where some destinations
+vanish. The Newton method does not apply, and the `"automatic"` algorithm uses
+the projected gradient ascent, as for $\alpha>1$. The BLV updates remain
+available with `algorithm = "linear"` and `algorithm = "quadratic"`, but they
+can be arbitrarily slow there, and `blvim()` warns when they are used with
+$\alpha$ close to 1. The details of the Newton method, including its
+convergence and the speed of the BLV updates for $\alpha<1$, are in the
+vignette
+[Potential Maximisation and Gradient Ascent](https://fabrice-rossi.github.io/blvim/articles/potential.html).
