@@ -9,7 +9,14 @@ categories:
   - CRAN
   - mixvlmc
   - markov model
+# thumbnail of the listings and Open Graph image (blog/_terracotta.R)
+image: thumbnails/mixvlmc-0-2-light.png
 ---
+
+```{r}
+#| include: false
+source("../_terracotta.R")
+```
 
 I am proud to announce the second release of 
 [mixvlmc](https://cran.r-project.org/package=mixvlmc), version 0.2.0.
@@ -35,6 +42,67 @@ Apart from bug fixes, this second release introduces several new features:
   to get information (such as the conditional distribution associated to the
   context) and to navigate the context tree (extending the context or 
   truncating it).
+
+As an example of prediction, the figure below uses the VLMC selected by
+`tune_vlmc()` for the yearly sunspot numbers turned into a binary series
+(above or below the median), as in the [previous post](mixvlmc-0-1.qmd).
+`predict()` gives, for each year, the probability of high activity given the
+previous years, here shown from 1900 to 1988 (the shaded years have a high
+activity). The most probable state is the observed one for 82% of the years of
+the whole series, but note that these predictions are made on the series used
+to fit the model.
+
+```{r}
+#| renderings: [light, dark]
+#| code-fold: true
+#| code-summary: "Code of the figure"
+#| fig-width: 7.5
+#| fig-height: 3
+#| fig-alt: >
+#|   The predicted probability of high solar activity for each year from 1900
+#|   to 1988, as a step curve over shaded bands marking the years of high
+#|   activity. The curve is mostly above 0.5 in the shaded bands and below 0.5
+#|   between them, following the solar cycle of about 11 years.
+library(mixvlmc)
+sun_activity <- as.factor(ifelse(sunspot.year >= median(sunspot.year),
+  "high", "low"
+))
+sun_model <- as_vlmc(tune_vlmc(sun_activity))
+## one row per year, plus the prediction for 1989
+probabilities <- predict(sun_model, sun_activity, type = "probs")
+years <- as.vector(time(sunspot.year))
+predictions <- data.frame(
+  year = years,
+  observed = sun_activity,
+  high = probabilities[seq_along(years), "high"]
+)
+prediction_plot <- function(from) {
+  shown <- predictions[predictions$year >= from, ]
+  ggplot(shown, aes(year, high)) +
+    geom_tile(
+      data = shown[shown$observed == "high", ],
+      aes(y = 0.5, height = 1, fill = from_theme(accent)),
+      width = 1, alpha = 0.25
+    ) +
+    geom_hline(yintercept = 0.5, linetype = "dashed", alpha = 0.5) +
+    geom_step(direction = "mid") +
+    scale_y_continuous(limits = c(0, 1)) +
+    labs(x = NULL, y = "probability of high activity")
+}
+prediction_plot(from = 1900)
+```
+
+```{r}
+#| include: false
+## thumbnail of the post in the listings: the last 40 years
+save_thumbnail(
+  prediction_plot(from = 1949) +
+    theme(axis.text = element_blank(), axis.title = element_blank()),
+  "mixvlmc-0-2"
+)
+```
+
+*The figure was added in December 2026, with a later version of mixvlmc.*
  
 ## Computational efficiency
 One of the main change of this new version is the inclusion of a completely
