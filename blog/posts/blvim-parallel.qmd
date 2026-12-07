@@ -1,0 +1,241 @@
+---
+title: "blvim: all the cores at work"
+description: "The development version of blvim computes its models in parallel with the future framework, with the same results whatever the number of workers, and keeps the threads of the linear algebra library out of the way"
+date: "12/15/2026"
+draft: true
+# thumbnail of the listings and Open Graph image (blog/_terracotta.R)
+image: thumbnails/blvim-parallel-light.png
+categories:
+  - news
+  - code
+  - R
+  - blvim
+  - Boltzmann–Lotka–Volterra Interaction Model
+  - parallel computing
+---
+
+```{r}
+#| include: false
+source("../_terracotta.R")
+```
+
+This post is the sixth of a short series on the novelties of the development
+version of blvim, one feature per post. The [previous one](blvim-greedy.qmd)
+compared two ways of exploring a grid of parameters with `grid_blvim()`:
+independent ascents from 100 random starting points and a greedy search. On a
+grid of 900 models of 21 European cities, they took about 15 and 7 seconds.
+Larger grids, with more cities, more values of the parameters or more starting
+points, take much longer. This one is about using all the cores of the
+computer, with the [future](https://future.futureverse.org/) framework.
+
+As before, the development version can be installed from
+[R-universe](https://fabrice-rossi.r-universe.dev/blvim), here together with
+the packages of the futureverse that it uses for parallel computation
+```{r, eval = FALSE}
+install.packages("blvim", repos = "https://fabrice-rossi.r-universe.dev")
+install.packages(c("future", "future.apply", "progressr"))
+```
+and loaded together with ggplot2 for the figures.
+```{r}
+#| message: false
+library(blvim)
+library(ggplot2)
+```
+
+## A plan, and nothing else
+
+blvim has no argument for the number of cores: like the other packages of the
+futureverse, it follows the **plan** chosen by the user with `future::plan()`.
+When the future.apply package is installed and the plan has several workers,
+the runs of the multiple starting points of `blvim()` and the models of
+`grid_blvim()` are spread over these workers. For instance, with four R
+sessions running in the background of the current one:
+```{r, eval = FALSE}
+future::plan(future::multisession, workers = 4)
+models <- grid_blvim(costs, production, alphas, betas, blvim_initialise(n = 20))
+future::plan(future::sequential) ## back to sequential calculations
+```
+The code that computes the models does not change: the same script runs
+sequentially on a laptop and in parallel on a workstation or on the nodes of a
+computing cluster, depending only on the plan.
+
+## European cities, again
+
+We use the grid of the previous post, the 21 European cities of the `eurodist`
+data set of R, with $30\times 30$ pairs of parameters.
+```{r}
+eurodist_matrix <- as.matrix(eurodist) ## in km
+production <- rep(1, 21)
+alphas <- seq(1.05, 1.75, length.out = 30)
+betas <- 1 / seq(50, 750, length.out = 30)
+```
+Both searches are timed with 1 (sequential calculations), 2, 4, 8 and 12
+workers, on a laptop with 14 cores (20 threads). The potentials of the models
+are kept to compare the results of the different plans.
+```{r}
+workers <- c(1, 2, 4, 8, 12)
+timings <- NULL
+potentials <- list()
+for (w in workers) {
+  if (w == 1) {
+    future::plan(future::sequential)
+  } else {
+    future::plan(future::multisession, workers = w)
+  }
+  set.seed(0)
+  random_time <- system.time(
+    random_models <- grid_blvim(eurodist_matrix, production, alphas, betas,
+      blvim_initialise(n = 100),
+      bipartite = FALSE, iter_max = 4000, shared_start = TRUE
+    )
+  )
+  set.seed(0)
+  greedy_time <- system.time(
+    greedy_models <- grid_blvim(eurodist_matrix, production, alphas, betas,
+      bipartite = FALSE, iter_max = 4000, search = "greedy"
+    )
+  )
+  timings <- rbind(timings, data.frame(
+    workers = w,
+    search = c("100 random starts", "greedy search"),
+    time = c(random_time[["elapsed"]], greedy_time[["elapsed"]])
+  ))
+  potentials[[as.character(w)]] <- list(
+    random = sapply(random_models, sim_potential),
+    greedy = sapply(greedy_models, sim_potential)
+  )
+}
+future::plan(future::sequential)
+```
+```{r}
+#| include: false
+## speed-ups quoted in the text
+random_times <- timings$time[timings$search == "100 random starts"]
+greedy_times <- timings$time[timings$search == "greedy search"]
+speedup <- function(times, w) round(times[1] / times[workers == w], 1)
+```
+```{r}
+#| renderings: [light, dark]
+#| fig-width: 6
+#| fig-height: 3.6
+#| fig-alt: >
+#|   Elapsed time of the calculation of the grid of 900 models as a function
+#|   of the number of workers, from 1 to 12, for the two searches. The time of
+#|   the 100 random starts falls from more than 15 seconds to less than 5, that
+#|   of the greedy search from about 8 seconds to less than 4, with little gain
+#|   beyond 4 workers for the greedy search. The greedy search is the fastest for
+#|   any number of workers.
+timing_plot <- ggplot(timings, aes(workers, time, colour = search)) +
+  geom_line() +
+  geom_point(size = 2) +
+  scale_x_continuous(breaks = workers) +
+  expand_limits(y = 0) +
+  labs(x = "workers", y = "elapsed time (s)", colour = NULL) +
+  theme(legend.position = "top")
+timing_plot
+```
+
+```{r}
+#| include: false
+## thumbnail of the post in the listings (`image`), in the two colour modes
+save_thumbnail(
+  timing_plot +
+    theme(
+      legend.position = "none", axis.title = element_blank(),
+      axis.text = element_blank()
+    ),
+  "blvim-parallel"
+)
+```
+
+The time of the independent ascents from 100 random starting points is
+divided by `r speedup(random_times, 4)` with 4 workers, and by
+`r speedup(random_times, 12)` with 12. The gain is less than the number of
+workers: the workers must be started and must load blvim, the starting points
+are drawn by the main session (see below), and each of the 900 models takes
+only about `r round(1000 * random_times[1] / 900)` milliseconds, so that the
+exchanges with the workers are not negligible. Larger models, or more starting
+points per model, make a better use of the workers.
+
+The greedy search gains less: its time is divided by
+`r speedup(greedy_times, 4)` with 4 workers and by
+`r speedup(greedy_times, 12)` with 12. Only its first phase, which
+follows the values of $\beta$ from the shortest range to the longest one, is
+parallel, with one worker for each value of $\alpha$. The restarts of the
+models from the equilibria of their neighbours on the grid remain sequential.
+The greedy search is nevertheless the fastest for any number of workers, and
+its equilibria are better, as shown in the previous post.
+
+## Same seed, same models
+
+A parallel calculation that gives different results from the sequential one
+would be a poor bargain: the models of a grid must be reproducible. In blvim,
+they do not depend on the plan.
+```{r}
+sapply(potentials[-1], identical, potentials[["1"]])
+```
+The equilibria of all the plans are not only close, they are identical, up to
+the last bit. Two mechanisms ensure it. The starting points generated by
+`blvim_initialise()` are drawn by the main session before the parallel
+calculation, exactly as in a sequential one, so that the workers only receive
+them. The greedy search draws some random numbers too, when its candidate moves
+are too many to be all tried or for its random restarts: each value of
+$\alpha$, and the neighbour restarts, draw them from their own streams of
+R's parallel random number generator (L'Ecuyer-CMRG), created from the seed of
+the session before the parallel calculation.
+
+There is one exception: the workers use a single thread of the linear algebra
+library (see below), so that for models with 500 destinations or more,
+the results of a parallel calculation can differ by rounding errors from those
+of a sequential calculation with a multi-threaded library.
+
+## Following the progress
+
+A long calculation is easier to wait for with a progress bar. With
+`progress = TRUE`, `grid_blvim()` reports the progress of a parallel
+calculation from the workers with the
+[progressr](https://progressr.futureverse.org/) package, when it is
+installed: it is shown with the handlers set by `progressr::handlers()`, or a
+cli progress bar when none is set.
+```{r, eval = FALSE}
+future::plan(future::multisession, workers = 8)
+set.seed(0)
+greedy_models <- grid_blvim(eurodist_matrix, production, alphas, betas,
+  bipartite = FALSE, iter_max = 4000, search = "greedy", progress = TRUE
+)
+future::plan(future::sequential)
+```
+With workers on other computers, such as the nodes of a cluster, the plan
+should be created with `gc = FALSE`, for instance
+`future::plan(future::cluster, workers = cl, gc = FALSE)`, which avoids an
+exchange with each worker after each of its calculations. The section
+"Computing large grids" of
+[vignette("grid")](https://fabrice-rossi.github.io/blvim/articles/grid.html)
+gives more details.
+
+## Threads that got in the way
+
+The parallel work also fixed two problems of the sequential calculations on
+computers with many cores, where R often uses a multi-threaded linear algebra
+library (BLAS), such as OpenBLAS or the Intel MKL:
+
+- the C++ code no longer lets Armadillo parallelise its element-wise
+  operations with OpenMP. It brought no gain for the sizes of the models, and
+  its threads competed with those of the BLAS: with both running as many
+  threads as available cores, the gradient ascent could be dozens of times
+  slower;
+- the models with less than 500 destinations are computed with a single thread
+  of the BLAS. A matrix-vector product of the gradient ascent then takes about
+  a microsecond, less than the synchronisation of several threads, so that a
+  single thread is faster. The new `blvim.threads` option sets the number of
+  threads of `blvim()`, `grid_blvim()`, `sim_stability()` and
+  `sim_sensitivity()`: `"auto"` (the default) for this rule, a number of
+  threads, or `NA` to keep the setting of the session. The options of the
+  package are now documented in `?blvim-package`.
+
+The threads of a BLAS built with OpenMP, such as the OpenMP build of
+OpenBLAS, are always controlled, those of the other builds when the suggested
+package RhpcBLASctl is installed. When models are computed in parallel by
+other means than future, for instance with `parallel::mclapply()`, setting
+`options(blvim.threads = 1)` prevents the parallel processes from competing
+with the threads of the BLAS for the cores.
