@@ -10,7 +10,620 @@
 <atom:link href="https://fabrice-rossi.github.io/blog/index.xml" rel="self" type="application/rss+xml"/>
 <description></description>
 <generator>quarto-1.10.19</generator>
-<lastBuildDate>Fri, 04 Dec 2026 23:00:00 GMT</lastBuildDate>
+<lastBuildDate>Sun, 06 Dec 2026 23:00:00 GMT</lastBuildDate>
+<item>
+  <title>blvim below α = 1: a single peak, found by Newton</title>
+  <link>https://fabrice-rossi.github.io/blog/posts/blvim-newton.html</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p>This post is the second of a short series on the novelties of the development version of blvim, one feature per post. The <a href="../../blog/posts/blvim-potential.html">first one</a> showed that the equilibria of the Boltzmann–Lotka–Volterra (BLV) model are the peaks of a potential, and that <code>blvim()</code> now climbs this landscape with a projected gradient ascent. This one is about the other side of the return to scale parameter: <img src="https://latex.codecogs.com/png.latex?%5Calpha%3C1">.</p>
+<p>As before, the development version can be installed from <a href="https://fabrice-rossi.r-universe.dev/blvim">R-universe</a></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">install.packages</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"blvim"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">repos =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"https://fabrice-rossi.r-universe.dev"</span>)</span></code></pre></div></div>
+</div>
+<p>and loaded together with ggplot2 for the figures.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(blvim)</span>
+<span id="cb2-2"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(ggplot2)</span></code></pre></div></div>
+</div>
+<section id="one-peak-only" class="level2">
+<h2 class="anchored" data-anchor-id="one-peak-only">One peak only</h2>
+<p>The parameter <img src="https://latex.codecogs.com/png.latex?%5Calpha"> is the return to scale of the attractiveness of the destinations (see <a href="../../blog/posts/blvim-alpha.html">this post</a>). With <img src="https://latex.codecogs.com/png.latex?%5Calpha%3E1">, a destination gains more than proportionally from its size: the destinations compete, some of them vanish, and the potential has in general many local maxima, whose comparison was the topic of the previous post. With <img src="https://latex.codecogs.com/png.latex?%5Calpha%3C1">, the returns are diminishing and the landscape becomes much simpler: as shown by <a href="https://arxiv.org/abs/2011.06778v2">Osawa, Akamatsu and Kogure</a>, the potential is then strictly concave. It has a single peak, reached from any starting point, and no destination vanishes at this peak.</p>
+<p>One could expect this simple case to be the easiest one for the gradient ascent. It is the opposite: for <img src="https://latex.codecogs.com/png.latex?%5Calpha%3C1">, the gradient of the potential is infinite where an attractiveness vanishes, which is exactly where the projection of the ascent puts the iterates. Moreover, the peak can have astronomically small coordinates, as shown below. The development version of blvim therefore uses a dedicated algorithm for <img src="https://latex.codecogs.com/png.latex?%5Calpha%3C1">: a <strong>Newton method</strong> on the equilibrium equations, written with the logarithms of the attractivenesses so that tiny values are represented accurately.</p>
+</section>
+<section id="automatic-choice" class="level2">
+<h2 class="anchored" data-anchor-id="automatic-choice">Automatic choice</h2>
+<p>There is nothing to do to use it: the default algorithm of <code>blvim()</code> and <code>grid_blvim()</code>, now called <code>"automatic"</code>, uses the projected gradient ascent for <img src="https://latex.codecogs.com/png.latex?%5Calpha%5Cgeq1"> and the Newton method for <img src="https://latex.codecogs.com/png.latex?%5Calpha%3C1">. We use the same example as in the previous post, the first 15 French cities of the <code>french_cities</code> data set, with unit productions and in a non-bipartite setting, but with <img src="https://latex.codecogs.com/png.latex?%5Calpha=0.99"> and a long range of interaction.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1">distances <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> french_cities_distances[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>] <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1000</span> <span class="do" style="color: #5E5E5E;
+background-color: null;
+font-style: italic;">## convert to km</span></span>
+<span id="cb3-2">cities <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> french_cities<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>name[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>]</span>
+<span id="cb3-3"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">dimnames</span>(distances) <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(cities, cities)</span>
+<span id="cb3-4">production <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rep</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>)</span>
+<span id="cb3-5">start <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rep</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>)</span>
+<span id="cb3-6">newton_model <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">blvim</span>(distances, production, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.99</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">500</span>, start,</span>
+<span id="cb3-7">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">bipartite =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span></span>
+<span id="cb3-8">)</span>
+<span id="cb3-9"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sim_diagnostic</span>(newton_model)</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>BLV model obtained with the "newton" algorithm.
+ℹ The algorithm converged after 15 iterations:
+• Number of flow evaluations: 101.
+• Duality gap: 3.610445e-10.
+• Return status: "converged".</code></pre>
+</div>
+</div>
+<p>The Newton method needs 15 iterations here, and at most 5 for <img src="https://latex.codecogs.com/png.latex?%5Calpha%5Cleq0.97">. In comparison, the historical BLV update is very slow for <img src="https://latex.codecogs.com/png.latex?%5Calpha"> close to 1, and <code>blvim()</code> now warns about it.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1">linear_model <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">blvim</span>(distances, production, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.99</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">500</span>, start,</span>
+<span id="cb5-2">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">bipartite =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">algorithm =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"linear"</span></span>
+<span id="cb5-3">)</span></code></pre></div></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning in blvim(distances, production, 0.99, 1/500, start, bipartite = FALSE, : The "linear" algorithm converges very slowly for `alpha` close to 1.
+ℹ For `alpha = 0.99`, it can need about 140,000 iterations to reach
+  `precision`, more than `iter_max` (50000).
+ℹ The default "automatic" algorithm is much faster.</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sim_diagnostic</span>(linear_model)</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>BLV model obtained with the "linear" algorithm.
+⚠ The algorithm stopped after 47800 iterations:
+• Number of flow evaluations: 47801.
+• Duality gap: 0.0001830126.
+• Estimated convergence rate: 0.9998957.
+• Return status: "slow convergence".</code></pre>
+</div>
+</div>
+<p>The BLV update stops after almost 50,000 iterations, far from the equilibrium: the largest relative error on the attractivenesses is about 40%.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">max</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">abs</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">attractiveness</span>(linear_model) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">attractiveness</span>(newton_model) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>))</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.3953907</code></pre>
+</div>
+</div>
+</section>
+<section id="any-starting-point-will-do" class="level2">
+<h2 class="anchored" data-anchor-id="any-starting-point-will-do">Any starting point will do</h2>
+<p>As the potential has a single peak, the equilibrium does not depend on the starting point. Starting for instance from a configuration where Paris attracts all the flows gives the same result, up to the precision of the algorithm.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1">vertex_model <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">blvim</span>(distances, production, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.99</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">500</span>,</span>
+<span id="cb11-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rep</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">14</span>)),</span>
+<span id="cb11-3">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">bipartite =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span></span>
+<span id="cb11-4">)</span>
+<span id="cb11-5"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">max</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">abs</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">attractiveness</span>(vertex_model) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">attractiveness</span>(newton_model) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>))</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1.166978e-09</code></pre>
+</div>
+</div>
+<p>Multiple starting points are thus useless for <img src="https://latex.codecogs.com/png.latex?%5Calpha%3C1">: <code>blvim()</code> uses only the first one and says so.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">set.seed</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>)</span>
+<span id="cb13-2">multi_model <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">blvim</span>(distances, production, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.99</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">500</span>,</span>
+<span id="cb13-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">blvim_initialise</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">n =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">20</span>),</span>
+<span id="cb13-4">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">bipartite =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span></span>
+<span id="cb13-5">)</span></code></pre></div></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>For `alpha &lt; 1`, the equilibrium does not depend on the starting point.
+ℹ Only the first of the 20 starting points is used (for `alpha = 0.99`).</code></pre>
+</div>
+</div>
+</section>
+<section id="tiny-but-positive" class="level2">
+<h2 class="anchored" data-anchor-id="tiny-but-positive">Tiny but positive</h2>
+<p>No destination vanishes at the peak, but some of them come very close to it.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">signif</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sort</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">attractiveness</span>(newton_model)), <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>)</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   Strasbourg         Lille          Nice      Le Havre        Rennes 
+     2.28e-14      6.74e-10      4.49e-08      4.19e-06      1.63e-04 
+     Bordeaux        Nantes         Reims      Toulouse        Toulon 
+     1.36e-03      1.40e-03      2.48e-03      3.51e-03      5.26e-03 
+Saint-Étienne     Marseille   Montpellier          Lyon         Paris 
+     2.93e-01      9.80e-01      1.78e+00      5.29e+00      6.64e+00 </code></pre>
+</div>
+</div>
+<p>The attractiveness of Strasbourg is about <img src="https://latex.codecogs.com/png.latex?10%5E%7B-14%7D">, more than 14 orders of magnitude below that of Paris. Such values are out of reach of an algorithm that works directly on the attractivenesses: they are lost in the rounding errors of the largest ones. The Newton method computes them accurately, which makes it possible to follow the progressive concentration of the configuration as <img src="https://latex.codecogs.com/png.latex?%5Calpha"> approaches 1. As the method is fast, a grid of 50 values of <img src="https://latex.codecogs.com/png.latex?%5Calpha">, denser near 1, takes a fraction of a second with <code>grid_blvim()</code>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1">alphas <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">^</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">seq</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">log10</span>(<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.5</span>), <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">length.out =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">50</span>) <span class="do" style="color: #5E5E5E;
+background-color: null;
+font-style: italic;">## from 0.5 to 0.99</span></span>
+<span id="cb17-2">alpha_models <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">grid_blvim</span>(distances, production, alphas, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">500</span>, start,</span>
+<span id="cb17-3">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">bipartite =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span></span>
+<span id="cb17-4">)</span>
+<span id="cb17-5">alpha_attractiveness <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">data.frame</span>(</span>
+<span id="cb17-6">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">alpha =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rep</span>(alphas, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">each =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>),</span>
+<span id="cb17-7">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">city =</span> cities,</span>
+<span id="cb17-8">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">Z =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.vector</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sapply</span>(alpha_models, attractiveness))</span>
+<span id="cb17-9">)</span></code></pre></div></div>
+</div>
+<div class="cell" data-renderings="[&quot;light&quot;,&quot;dark&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1">attractiveness_plot <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggplot</span>(</span>
+<span id="cb18-2">  alpha_attractiveness,</span>
+<span id="cb18-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> alpha, Z, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">group =</span> city)</span>
+<span id="cb18-4">) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb18-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_line</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">from_theme</span>(ink)), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">alpha =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.6</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb18-6">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_y_log10</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">labels =</span> scales<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">label_log</span>()) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb18-7">  <span class="do" style="color: #5E5E5E;
+background-color: null;
+font-style: italic;">## 1 - alpha on a reversed log scale, labelled with alpha</span></span>
+<span id="cb18-8">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_x_continuous</span>(</span>
+<span id="cb18-9">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">transform =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"log10"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"reverse"</span>),</span>
+<span id="cb18-10">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">breaks =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.5</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.8</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.9</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.95</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.98</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.99</span>),</span>
+<span id="cb18-11">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">labels =</span> \(x) <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> x,</span>
+<span id="cb18-12">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">expand =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">expansion</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">mult =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.02</span>)</span>
+<span id="cb18-13">  ) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb18-14">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">expression</span>(alpha), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Attractiveness"</span>)</span>
+<span id="cb18-15"><span class="do" style="color: #5E5E5E;
+background-color: null;
+font-style: italic;">## names of the cities in the right margin</span></span>
+<span id="cb18-16">attractiveness_plot <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb18-17">  ggrepel<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_text_repel</span>(</span>
+<span id="cb18-18">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">subset</span>(alpha_attractiveness, alpha <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">max</span>(alphas)),</span>
+<span id="cb18-19">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">label =</span> city, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">from_theme</span>(ink)),</span>
+<span id="cb18-20">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">hjust =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">nudge_x =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.1</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">xlim =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NA</span>, <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">Inf</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">direction =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"y"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>,</span>
+<span id="cb18-21">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">segment.alpha =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.4</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">min.segment.length =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span></span>
+<span id="cb18-22">  ) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb18-23">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">coord_cartesian</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">clip =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"off"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb18-24">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">plot.margin =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">margin</span>(<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5.5</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">90</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5.5</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5.5</span>))</span></code></pre></div></div>
+<div class="cell-output-display light-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-newton_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid figure-img" alt="Attractiveness of the 15 cities, on a logarithmic scale from 1e-14 to 10, as a function of alpha, from 0.5 to 0.99 on a scale that expands the values close to 1. All the attractivenesses are close to 1 for alpha = 0.5. As alpha increases, those of Paris, Lyon and Montpellier grow, those of Marseille and Saint-Étienne decrease a little, while the other ones decrease, slowly at first and then very quickly when alpha approaches 1, down to about 1e-14 for Strasbourg."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display dark-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-newton_files/figure-html/unnamed-chunk-11-2.png" class="img-fluid figure-img" alt="Attractiveness of the 15 cities, on a logarithmic scale from 1e-14 to 10, as a function of alpha, from 0.5 to 0.99 on a scale that expands the values close to 1. All the attractivenesses are close to 1 for alpha = 0.5. As alpha increases, those of Paris, Lyon and Montpellier grow, those of Marseille and Saint-Étienne decrease a little, while the other ones decrease, slowly at first and then very quickly when alpha approaches 1, down to about 1e-14 for Strasbourg."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Five cities keep a substantial attractiveness: Paris, Lyon, Montpellier, Marseille and, to a lesser extent, Saint-Étienne. The other attractivenesses decrease slowly for moderate values of <img src="https://latex.codecogs.com/png.latex?%5Calpha">, and then collapse as <img src="https://latex.codecogs.com/png.latex?%5Calpha"> approaches 1, where the model starts to behave like the competitive case <img src="https://latex.codecogs.com/png.latex?%5Calpha%3E1">.</p>
+</section>
+<section id="what-about-α-1" class="level2">
+<h2 class="anchored" data-anchor-id="what-about-α-1">What about α = 1?</h2>
+<p>For <img src="https://latex.codecogs.com/png.latex?%5Calpha=1">, the potential is still concave, but its peak is not unique in general and it can lie on a face of the landscape, where some destinations vanish. The Newton method does not apply, and the <code>"automatic"</code> algorithm uses the projected gradient ascent, as for <img src="https://latex.codecogs.com/png.latex?%5Calpha%3E1">. The BLV updates remain available with <code>algorithm = "linear"</code> and <code>algorithm = "quadratic"</code>, but they can be arbitrarily slow there, and <code>blvim()</code> warns when they are used with <img src="https://latex.codecogs.com/png.latex?%5Calpha"> close to 1. The details of the Newton method, including its convergence and the speed of the BLV updates for <img src="https://latex.codecogs.com/png.latex?%5Calpha%3C1">, are in the vignette <a href="https://fabrice-rossi.github.io/blvim/articles/potential.html">Potential Maximisation and Gradient Ascent</a>.</p>
+
+
+</section>
+
+ ]]></description>
+  <category>news</category>
+  <category>code</category>
+  <category>R</category>
+  <category>blvim</category>
+  <category>Boltzmann–Lotka–Volterra Interaction Model</category>
+  <guid>https://fabrice-rossi.github.io/blog/posts/blvim-newton.html</guid>
+  <pubDate>Sun, 06 Dec 2026 23:00:00 GMT</pubDate>
+  <media:content url="https://fabrice-rossi.github.io/blog/posts/thumbnails/blvim-newton-light.png" medium="image" type="image/png" height="108" width="144"/>
+</item>
 <item>
   <title>blvim and the potential view</title>
   <link>https://fabrice-rossi.github.io/blog/posts/blvim-potential.html</link>
