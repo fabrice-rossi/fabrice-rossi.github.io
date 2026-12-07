@@ -1,7 +1,7 @@
 ---
 title: "blvim: how stable is an equilibrium?"
 description: "The development version of blvim analyses the stability of the equilibria of the BLV model and their sensitivity to its parameters"
-date: "12/07/2026"
+date: "12/09/2026"
 draft: true
 # thumbnail of the listings and Open Graph image (blog/_terracotta.R)
 image: thumbnails/blvim-stability-light.png
@@ -135,8 +135,8 @@ for (k in seq_along(ranges)) {
 #|   Stability margin of the followed equilibrium as a function of the range of
 #|   interaction, from 20 to 120 km. The curve is a saw-tooth: the margin
 #|   increases towards zero, then jumps down when the number of active
-#|   destinations decreases, from 15 to 13, 12, 11, 10, 7, 6 and 5, these numbers
-#|   being written below the segments of the curve.
+#|   destinations decreases, from 15 to 13, 12, 11, 10, 7, 6 and 5, these
+#|   numbers being written below the segments of the curve.
 margin_plot <- ggplot(followed, aes(range, margin)) +
   geom_hline(yintercept = 0, linetype = "dashed") +
   geom_line(aes(group = active, colour = from_theme(accent))) +
