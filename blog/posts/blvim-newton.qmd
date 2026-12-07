@@ -1,8 +1,7 @@
 ---
 title: "blvim below α = 1: a single peak, found by Newton"
 description: "For α < 1, the potential of the BLV model has a single peak: the development version of blvim reaches it in a few Newton iterations, even when some attractivenesses are astronomically small"
-date: "12/06/2026"
-draft: true
+date: "12/07/2026"
 # thumbnail of the listings and Open Graph image (blog/_terracotta.R)
 image: thumbnails/blvim-newton-light.png
 categories:
