@@ -1,0 +1,290 @@
+---
+title: "blvim: a greedy search for the best equilibria"
+description: "The development version of blvim explores a grid of parameters with a greedy search, which finds better equilibria than many random starting points, in less time"
+date: "12/13/2026"
+draft: true
+# thumbnail of the listings and Open Graph image (blog/_terracotta.R)
+image: thumbnails/blvim-greedy-light.png
+categories:
+  - news
+  - code
+  - R
+  - blvim
+  - Boltzmann–Lotka–Volterra Interaction Model
+  - optimisation
+---
+
+```{r}
+#| include: false
+source("../_terracotta.R")
+```
+
+This post is the fifth of a short series on the novelties of the development
+version of blvim, one feature per post. The [first one](blvim-potential.qmd)
+showed that the equilibria of the Boltzmann–Lotka–Volterra (BLV) model are the
+peaks of a potential, which has in general many local maxima for $\alpha>1$.
+`blvim()` climbs this landscape from several starting points and keeps the
+highest peak it finds, but nothing guarantees that it is the highest peak of
+the landscape. This one is about a better way to find the best equilibria of a
+whole grid of parameters, with `grid_blvim()`.
+
+As before, the development version can be installed from
+[R-universe](https://fabrice-rossi.r-universe.dev/blvim)
+```{r, eval = FALSE}
+install.packages("blvim", repos = "https://fabrice-rossi.r-universe.dev")
+```
+and loaded together with ggplot2 for the figures.
+```{r}
+#| message: false
+library(blvim)
+library(ggplot2)
+```
+
+## Neighbours know better
+
+`grid_blvim()` computes a model for each pair of parameters $(\alpha, \beta)$
+of a grid. Until now, the models were computed independently, each one from
+the same kind of random starting points. But the models of neighbouring pairs
+of parameters are often similar, and the best equilibrium of one of them is an
+excellent starting point for the others. This is the idea of the new greedy
+search, `search = "greedy"`:
+
+- for each value of $\alpha$, the models are computed in decreasing order of
+  $\beta$, that is from the shortest range of interaction $1/\beta$ to the
+  longest one. The first one starts from the configuration of a very large
+  $\beta$, where each origin sends all its production to its cheapest
+  destination, and each of the next ones from the equilibrium of the previous
+  value of $\beta$;
+- from each equilibrium, a local search tries to deactivate an active
+  destination, to reactivate an inactive one, or to swap an active
+  destination with a nearby inactive one, as long as the potential increases;
+- finally, each model is restarted from the equilibria of its neighbours on
+  the grid, until none of them improves.
+
+## European cities
+
+We use the 21 European cities of the `eurodist` data set of R, with the road
+distances between them, as in `vignette("grid")`, on a grid of
+$30\times 30$ pairs of parameters. The approximate positions of the cities
+are only used by the maps.
+```{r}
+#| code-fold: true
+#| code-summary: "Positions of the cities"
+eurodist_names <- labels(eurodist)
+eurodist_names[match(c("Lyons", "Marseilles"), eurodist_names)] <-
+  c("Lyon", "Marseille")
+eurodist_positions <- cbind(
+  longitude = c(
+    23.73, 2.15, 4.34, 1.81, -1.58, 6.95, 12.57, 6.12, -5.35, 10.12, 4.11,
+    -9.17, 4.83, -3.70, 5.38, 8.91, 11.60, 2.32, 12.55, 18.07, 16.38
+  ),
+  latitude = c(
+    37.97, 41.31, 50.89, 50.93, 49.65, 50.84, 55.68, 46.21, 36.11, 53.58,
+    51.97, 38.71, 45.76, 40.48, 43.28, 45.48, 48.12, 48.88, 41.90, 59.33,
+    48.17
+  )
+)
+```
+```{r}
+eurodist_matrix <- as.matrix(eurodist) ## in km
+dimnames(eurodist_matrix) <- list(eurodist_names, eurodist_names)
+production <- rep(1, 21)
+alphas <- seq(1.05, 1.75, length.out = 30)
+betas <- 1 / seq(50, 750, length.out = 30)
+```
+We compare the greedy search with independent ascents from 100 random
+starting points for each model, the same ones for all the pairs of parameters
+(`shared_start = TRUE`).
+```{r}
+set.seed(0)
+random_time <- system.time(
+  random_models <- grid_blvim(eurodist_matrix, production, alphas, betas,
+    blvim_initialise(n = 100),
+    bipartite = FALSE, iter_max = 4000, shared_start = TRUE
+  )
+)
+set.seed(0) ## the local search draws its moves at random when they are many
+greedy_time <- system.time(
+  greedy_models <- grid_blvim(eurodist_matrix, production, alphas, betas,
+    bipartite = FALSE, iter_max = 4000, search = "greedy"
+  )
+)
+rbind(random = random_time, greedy = greedy_time)[, "elapsed"]
+```
+The greedy search is about twice as fast. Its models are also better:
+```{r}
+comparison <- sim_df(greedy_models)[c("alpha", "beta")]
+comparison$random <- sapply(random_models, sim_potential)
+comparison$greedy <- sapply(greedy_models, sim_potential)
+comparison$difference <- comparison$greedy - comparison$random
+## equal potentials up to the precision of the ascents
+tolerance <- 1e-6 * pmax(1, abs(comparison$random))
+comparison$best <- cut(comparison$difference / tolerance,
+  c(-Inf, -1, 1, Inf),
+  labels = c("random starts", "same equilibrium", "greedy search")
+)
+table(comparison$best)
+```
+The greedy search finds a higher peak for 110 of the 900 models, while the
+random starting points do better for only 10 models. The figure shows where
+the two methods differ on the grid, with the difference between their
+potentials.
+```{r}
+#| renderings: [light, dark]
+#| fig-width: 7
+#| fig-height: 4.5
+#| fig-alt: >
+#|   The 30 by 30 grid of the parameters, with the range of interaction from
+#|   50 to 750 km on the horizontal axis and alpha from 1.05 to 1.75 on the
+#|   vertical axis. Most of the models are tiny dots: the two methods find the
+#|   same equilibrium. The models where the greedy search is better, shown by
+#|   larger disks of one colour whose area gives the difference of the
+#|   potentials (up to about 0.35), form a diagonal band, from ranges of
+#|   about 150 to 400 km for the largest alpha to about 750 km for the
+#|   smallest one. The few models where the random starting points are
+#|   better, with tiny differences, lie at shorter ranges, between 150 and
+#|   300 km, for alpha below 1.35.
+grid_plot <- ggplot(comparison, aes(1 / beta, alpha)) +
+  geom_point(
+    data = subset(comparison, best == "same equilibrium"),
+    aes(colour = from_theme(ink)), size = 0.3, alpha = 0.4
+  ) +
+  geom_point(
+    data = subset(comparison, best != "same equilibrium"),
+    aes(size = abs(difference), colour = best)
+  ) +
+  scale_size_area(max_size = 5) +
+  labs(
+    x = "Range of interaction (km)", y = expression(alpha),
+    size = "difference", colour = "best equilibrium"
+  )
+grid_plot
+```
+The gains of the greedy search are concentrated in a diagonal band of the
+grid, the transition between the configurations with several active cities,
+for short ranges, and those where a single city attracts most of the flows, for
+long ranges. In most cases, the better equilibrium found by the greedy search
+keeps one more city active, an isolated one such as Athens or Stockholm, which
+then keeps its own production.
+
+```{r}
+#| include: false
+## thumbnail of the post in the listings (`image`), in the two colour modes
+save_thumbnail(
+  grid_plot +
+    scale_size_area(max_size = 2) +
+    theme(
+      legend.position = "none", axis.title = element_blank(),
+      axis.text = element_blank()
+    ),
+  "blvim-greedy"
+)
+```
+
+The largest difference is a good example of the traps of the landscape.
+```{r}
+largest <- which.max(comparison$difference)
+comparison[largest, ]
+```
+With 100 random starting points, the best equilibrium of this model has two
+active cities: Lyon, which attracts almost all the trips, and Athens, too far
+away from Lyon, which keeps its own production. The greedy search finds a
+higher peak, with a third active city: Stockholm keeps 90% of its production,
+instead of sending all of it to Lyon. Such a configuration, where a remote
+city survives on its own, is rarely reached from random starting points, even
+from 100 of them. The maps of the two
+equilibria are drawn with `grid_autoplot()`, one panel per method, over the
+countries of Europe (see the [previous post](blvim-graphics.qmd)).
+```{r}
+#| renderings: [light, dark]
+#| fig-width: 8
+#| fig-height: 4.2
+#| fig-alt: >
+#|   Two maps of the flows between the 21 European cities, over the countries
+#|   of Europe, with disks whose area gives the attractiveness of the active
+#|   cities, for the best equilibrium of 100 random starting points on the
+#|   left and for the one of the greedy search on the right. On both maps,
+#|   thick arrows converge on Lyon, the largest disk, from all the cities but
+#|   Athens, which has a small disk. On the left, a long arrow goes from
+#|   Stockholm to Lyon. On the right, this arrow is gone and Stockholm has a
+#|   small disk.
+pair <- sim_list(list(random_models[[largest]], greedy_models[[largest]]))
+destination_positions(pair) <- eurodist_positions
+pair_df <- sim_df(pair)
+pair_df$search <- c("100 random starts", "greedy search")
+countries <- geom_sf(
+  data = rnaturalearth::ne_countries(
+    scale = "medium", continent = "Europe", returnclass = "sf"
+  ),
+  linewidth = 0.2, inherit.aes = FALSE
+)
+grid_autoplot(pair_df, search,
+  with_positions = TRUE, show_attractiveness = TRUE, with_names = TRUE,
+  cut_off = 0.05, background = countries
+) +
+  coord_sf(crs = "epsg:4326") +
+  labs(x = NULL, y = NULL) +
+  theme(panel.spacing = unit(1.5, "lines"))
+```
+
+## Fine tuning
+
+The options of the greedy search are set with the new function
+`blvim_greedy_control()`. Each round of the local search considers all the
+deactivations and all the reactivations, for up to 100 destinations
+(`max_trials`), and accepts by default the first move that increases the
+potential, or with `improvement = "best"` the best move of the round. It can be
+followed by `random_restarts` ascents from random configurations with about as
+many active destinations as the best equilibrium. In this example, neither of
+these two options changes any equilibrium, but the restarts from the
+neighbours on the grid matter: without them, the greedy search is a little
+faster, but misses the best equilibrium of several models.
+```{r}
+set.seed(0)
+no_neighbours <- grid_blvim(eurodist_matrix, production, alphas, betas,
+  bipartite = FALSE, iter_max = 4000, search = "greedy",
+  greedy_control = blvim_greedy_control(neighbours = FALSE)
+)
+no_neighbours_potential <- sapply(no_neighbours, sim_potential)
+sum(no_neighbours_potential < comparison$greedy - 1e-6 * abs(comparison$greedy))
+```
+
+The greedy search is not guaranteed to find the highest peak either, as shown
+by the 10 models where the random starting points do slightly better (by at
+most 0.03, ten times less than the largest gains of the greedy search). The
+boundaries between the regions of the grid must thus still be interpreted with
+care. But it finds better equilibria than 100 random starting points, in about
+half the time. More details on the moves of the local search are given in the
+Greedy search section of `?grid_blvim`, and the European cities are analysed
+with it in
+[vignette("grid")](https://fabrice-rossi.github.io/blvim/articles/grid.html).
+
+## Also new
+
+A few smaller changes came with the greedy search:
+
+- the local search is also available for a single model:
+  `blvim(..., search = "local")` improves the best run of the starting points
+  with the same moves, with the options given by its `greedy_control`
+  argument;
+- `sim_runs()` and `sim_df_runs()` (see the [first post](blvim-potential.qmd))
+  now select the best runs by their potential: `top = 4` keeps the four best
+  ones and `potential_gap` those whose potential is within a relative gap of
+  the best one. Distinct but similar peaks generally have different active
+  destinations, which no tolerance on the attractivenesses can group;
+- the new `first_step` parameter of `blvim_gradient_control()` limits the
+  length of the first step of the gradient ascent. The local search uses it
+  after a reactivation, so that the reactivated destination is not pushed
+  back to zero by a long first step;
+- the new `support_size` argument of `sample_weighted_simplex()` prescribes
+  the number of active destinations of the random starting points, which is
+  used by the random restarts of the greedy search;
+- the threshold that defines the active destinations (see the
+  [previous post](blvim-stability.qmd)) is set by the new `active_tolerance`
+  argument of `blvim()` and `grid_blvim()` and stored in the models;
+- the starting points are now rescaled rather than projected onto the
+  simplex: their zero attractivenesses stay zero, and the ratios between the
+  other ones are preserved;
+- the French cities example of `vignette("grid")` is now a case study on the
+  website of the package,
+  [Bipartite flows between French cities](https://fabrice-rossi.github.io/blvim/articles/french-cities.html).
