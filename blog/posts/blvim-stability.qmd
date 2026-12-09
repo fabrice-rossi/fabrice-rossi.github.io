@@ -2,7 +2,6 @@
 title: "blvim: how stable is an equilibrium?"
 description: "The development version of blvim analyses the stability of the equilibria of the BLV model and their sensitivity to its parameters"
 date: "12/09/2026"
-draft: true
 # thumbnail of the listings and Open Graph image (blog/_terracotta.R)
 image: thumbnails/blvim-stability-light.png
 categories:
