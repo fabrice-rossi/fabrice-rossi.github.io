@@ -10,7 +10,610 @@
 <atom:link href="https://fabrice-rossi.github.io/blog/index-news.xml" rel="self" type="application/rss+xml"/>
 <description></description>
 <generator>quarto-1.10.19</generator>
-<lastBuildDate>Sun, 06 Dec 2026 23:00:00 GMT</lastBuildDate>
+<lastBuildDate>Tue, 08 Dec 2026 23:00:00 GMT</lastBuildDate>
+<item>
+  <title>blvim: how stable is an equilibrium?</title>
+  <link>https://fabrice-rossi.github.io/blog/posts/blvim-stability.html</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p>This post is the third of a short series on the novelties of the development version of blvim, one feature per post. The <a href="../../blog/posts/blvim-potential.html">first one</a> ended with a teaser: an equilibrium of the Boltzmann–Lotka–Volterra (BLV) model with no vanished destination is a stable configuration of the dynamics if and only if it is a strict local maximum of the potential. The development version turns this remark into a complete stability analysis, with new functions to quantify the stability of an equilibrium, to see how it reacts to perturbations and how it moves when the parameters change.</p>
+<p>As before, the development version can be installed from <a href="https://fabrice-rossi.r-universe.dev/blvim">R-universe</a></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">install.packages</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"blvim"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">repos =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"https://fabrice-rossi.r-universe.dev"</span>)</span></code></pre></div></div>
+</div>
+<p>and loaded together with ggplot2 for the figures.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(blvim)</span>
+<span id="cb2-2"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(ggplot2)</span></code></pre></div></div>
+</div>
+<section id="stable-and-by-how-much" class="level2">
+<h2 class="anchored" data-anchor-id="stable-and-by-how-much">Stable, and by how much</h2>
+<p>We use again the 15 French cities of the first post, with <img src="https://latex.codecogs.com/png.latex?%5Calpha=1.5"> and <img src="https://latex.codecogs.com/png.latex?%5Cbeta=1/50">, and the best equilibrium found from 20 random starting points. The names and the positions of the cities are used by the maps.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1">distances <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> french_cities_distances[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>] <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1000</span> <span class="do" style="color: #5E5E5E;
+background-color: null;
+font-style: italic;">## convert to km</span></span>
+<span id="cb3-2">production <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rep</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>)</span>
+<span id="cb3-3"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">set.seed</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb3-4">model <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">blvim</span>(distances, production, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.5</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">50</span>, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">blvim_initialise</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">n =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">20</span>),</span>
+<span id="cb3-5">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">bipartite =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span></span>
+<span id="cb3-6">)</span>
+<span id="cb3-7"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">destination_names</span>(model) <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> french_cities<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>name[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>]</span>
+<span id="cb3-8"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">destination_positions</span>(model) <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span></span>
+<span id="cb3-9">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.matrix</span>(french_cities[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"th_longitude"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"th_latitude"</span>)])</span></code></pre></div></div>
+</div>
+<p><code>sim_stability()</code> linearises the BLV dynamics around the equilibrium and computes the eigenvalues of the result, on the active destinations of the model.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1">stability <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sim_stability</span>(model)</span>
+<span id="cb4-2">stability</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+── Stability under the linear dynamics ──
+
+• Status: stable (strict local maximum of the potential).
+• Active destinations: 13 out of 15.
+• Stability margin: -0.4347.
+• Slowest relaxation time: 2.3.
+• Largest eigenvalues: -0.4347, -0.63, -0.6396, -0.7985, -0.848 (and 7 more).</code></pre>
+</div>
+</div>
+<p>All the eigenvalues are negative: the equilibrium is stable. A small perturbation decays exponentially, at a rate given by the eigenvalues. The largest eigenvalue, the <strong>stability margin</strong>, governs the slowest part of the return: the deviation it describes is divided by <img src="https://latex.codecogs.com/png.latex?e"> every 2.3 time units, that is about 230 iterations of the historical BLV update with its default step size. The <code>autoplot()</code> method shows all the rates, including the ones of the two destinations that have vanished at this equilibrium (Lyon and Toulon), which measure how fast a small attractiveness given to them would disappear.</p>
+<div class="cell" data-renderings="[&quot;light&quot;,&quot;dark&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">autoplot</span>(stability)</span></code></pre></div></div>
+<div class="cell-output-display light-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-stability_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" alt="Rates of the linear dynamics around the equilibrium, in decreasing order. The twelve eigenvalues range from about -0.43 to -1 and the two rates of the vanished destinations are equal to -1, all well below the dashed zero line."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display dark-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-stability_files/figure-html/unnamed-chunk-6-2.png" class="img-fluid figure-img" alt="Rates of the linear dynamics around the equilibrium, in decreasing order. The twelve eigenvalues range from about -0.43 to -1 and the two rates of the vanished destinations are equal to -1, all well below the dashed zero line."></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="the-slowest-direction" class="level2">
+<h2 class="anchored" data-anchor-id="the-slowest-direction">The slowest direction</h2>
+<p>Each eigenvalue comes with an eigenvector, a direction of perturbation. The eigenvector of the stability margin is the <strong>slowest direction</strong>: whatever the perturbation, the deviations along the other directions are corrected first, and the return to equilibrium ends along this one. <code>autoplot()</code> shows it on a map, where the area of each disk is proportional to the component of a city and its colour gives the sign.</p>
+<div class="cell" data-renderings="[&quot;light&quot;,&quot;dark&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">autoplot</span>(stability, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"eigenvector"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">with_positions =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">with_names =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb7-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">coord_sf</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">crs =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"epsg:4326"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb7-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>)</span></code></pre></div></div>
+<div class="cell-output-display light-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-stability_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" alt="Map of the slowest direction. Two disks of similar sizes and opposite signs, on Nantes and Rennes in western France, dominate the figure; the other cities have negligible components."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display dark-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-stability_files/figure-html/unnamed-chunk-7-2.png" class="img-fluid figure-img" alt="Map of the slowest direction. Two disks of similar sizes and opposite signs, on Nantes and Rennes in western France, dominate the figure; the other cities have negligible components."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The slowest direction opposes Nantes and Rennes, which are not the most attractive cities but the most interdependent ones: each of them sends about 10% of its customers to the other. A perturbation that favours one of them at the expense of the other is the last one to be corrected.</p>
+</section>
+<section id="an-early-warning" class="level2">
+<h2 class="anchored" data-anchor-id="an-early-warning">An early warning</h2>
+<p>The stability margin is not only a yes or no answer: it says how close the equilibrium is to losing its stability. To see it, we follow the equilibrium while the range of interaction <img src="https://latex.codecogs.com/png.latex?1/%5Cbeta"> increases, starting each calculation from the equilibrium of the previous value.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1">ranges <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">seq</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">20</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">120</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">by =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.5</span>)</span>
+<span id="cb8-2">start <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rep</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>)</span>
+<span id="cb8-3">followed <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">data.frame</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">range =</span> ranges, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">margin =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NA</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">active =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NA</span>)</span>
+<span id="cb8-4"><span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> (k <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">seq_along</span>(ranges)) {</span>
+<span id="cb8-5">  current <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">blvim</span>(distances, production, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.5</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> ranges[k], start,</span>
+<span id="cb8-6">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">bipartite =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span></span>
+<span id="cb8-7">  )</span>
+<span id="cb8-8">  followed<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>margin[k] <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sim_stability_margin</span>(current)</span>
+<span id="cb8-9">  followed<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>active[k] <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sum</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sim_active</span>(current))</span>
+<span id="cb8-10">  start <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">attractiveness</span>(current)</span>
+<span id="cb8-11">}</span></code></pre></div></div>
+</div>
+<div class="cell" data-renderings="[&quot;light&quot;,&quot;dark&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1">margin_plot <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggplot</span>(followed, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(range, margin)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb9-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_hline</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">yintercept =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">linetype =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"dashed"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb9-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_line</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">group =</span> active, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">from_theme</span>(accent))) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb9-4">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Range of interaction (km)"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Stability margin"</span>)</span>
+<span id="cb9-5"><span class="do" style="color: #5E5E5E;
+background-color: null;
+font-style: italic;">## number of active destinations below the segments of the curve longer than</span></span>
+<span id="cb9-6"><span class="do" style="color: #5E5E5E;
+background-color: null;
+font-style: italic;">## 2 km</span></span>
+<span id="cb9-7">labels <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aggregate</span>(range <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span> active, followed, \(x) <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mean</span>(x), <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">diff</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">range</span>(x))))</span>
+<span id="cb9-8">labels <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">data.frame</span>(</span>
+<span id="cb9-9">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">active =</span> labels<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>active, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">range =</span> labels<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>range[, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>], <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">margin =</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.9</span></span>
+<span id="cb9-10">)[labels<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>range[, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>] <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>, ]</span>
+<span id="cb9-11">margin_plot <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_text</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data =</span> labels, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">label =</span> active), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>)</span></code></pre></div></div>
+<div class="cell-output-display light-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-stability_files/figure-html/unnamed-chunk-9-1.png" class="img-fluid figure-img" alt="Stability margin of the followed equilibrium as a function of the range of interaction, from 20 to 120 km. The curve is a saw-tooth: the margin increases towards zero, then jumps down when the number of active destinations decreases, from 15 to 13, 12, 11, 10, 7, 6 and 5, these numbers being written below the segments of the curve."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display dark-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-stability_files/figure-html/unnamed-chunk-9-2.png" class="img-fluid figure-img" alt="Stability margin of the followed equilibrium as a function of the range of interaction, from 20 to 120 km. The curve is a saw-tooth: the margin increases towards zero, then jumps down when the number of active destinations decreases, from 15 to 13, 12, 11, 10, 7, 6 and 5, these numbers being written below the segments of the curve."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The curve is a saw-tooth. As the range increases, the margin creeps towards zero: the equilibrium becomes less and less stable, and the iterations needed to reach it increase. Then a destination vanishes, the equilibrium jumps to a new configuration, with fewer active destinations (written below the curve), and a comfortable margin again. A margin close to zero is thus an early warning of a qualitative change of the configuration.</p>
+</section>
+<section id="moving-the-parameters" class="level2">
+<h2 class="anchored" data-anchor-id="moving-the-parameters">Moving the parameters</h2>
+<p>The parameters <img src="https://latex.codecogs.com/png.latex?%5Calpha"> and <img src="https://latex.codecogs.com/png.latex?%5Cbeta"> are seldom known precisely. As long as the equilibrium is stable, it moves smoothly when they change, and <code>sim_sensitivity()</code> computes the derivatives of the attractivenesses with respect to both parameters, again with a map representation.</p>
+<div class="cell" data-renderings="[&quot;light&quot;,&quot;dark&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1">sensitivity <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sim_sensitivity</span>(model)</span>
+<span id="cb10-2"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">autoplot</span>(sensitivity, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">with_positions =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">with_names =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb10-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">coord_sf</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">crs =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"epsg:4326"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb10-4">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>)</span></code></pre></div></div>
+<div class="cell-output-display light-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-stability_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid figure-img" alt="Two maps of the derivatives of the attractivenesses, for alpha on the left and beta on the right. For alpha, Marseille has a large positive disk while Montpellier and Nice have large negative ones. For beta, the signs are reversed. A few small disks appear elsewhere."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display dark-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-stability_files/figure-html/unnamed-chunk-11-2.png" class="img-fluid figure-img" alt="Two maps of the derivatives of the attractivenesses, for alpha on the left and beta on the right. For alpha, Marseille has a large positive disk while Montpellier and Nice have large negative ones. For beta, the signs are reversed. A few small disks appear elsewhere."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Increasing <img src="https://latex.codecogs.com/png.latex?%5Calpha"> reinforces Marseille at the expense of its neighbours Montpellier and Nice, while increasing <img src="https://latex.codecogs.com/png.latex?%5Cbeta"> (shorter trips) has the opposite effect. The other cities are much less affected.</p>
+</section>
+<section id="below-α-1" class="level2">
+<h2 class="anchored" data-anchor-id="below-α-1">Below α = 1</h2>
+<p>The <a href="../../blog/posts/blvim-newton.html">previous post</a> showed that the potential has a single peak for <img src="https://latex.codecogs.com/png.latex?%5Calpha%3C1">. This peak is always stable, with a margin of at most <img src="https://latex.codecogs.com/png.latex?%5Calpha-1">, and the analysis explains why the historical BLV update is so slow when <img src="https://latex.codecogs.com/png.latex?%5Calpha"> approaches 1: its slowest deviation is divided by <img src="https://latex.codecogs.com/png.latex?e"> every <img src="https://latex.codecogs.com/png.latex?1/(1-%5Calpha)"> time units at best. We use the example of the previous post.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1">cities <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> french_cities<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>name[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>]</span>
+<span id="cb11-2"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">dimnames</span>(distances) <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(cities, cities)</span>
+<span id="cb11-3">alphas <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.5</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.8</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.9</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.95</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.98</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.99</span>)</span>
+<span id="cb11-4">alpha_models <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">grid_blvim</span>(distances, production, alphas, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">500</span>,</span>
+<span id="cb11-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rep</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>),</span>
+<span id="cb11-6">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">bipartite =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span></span>
+<span id="cb11-7">)</span>
+<span id="cb11-8"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">grid_sim_stability_margin</span>(alpha_models)</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] -0.500143997 -0.200229362 -0.100231493 -0.050136767 -0.019992776
+[6] -0.009999597</code></pre>
+</div>
+</div>
+<p>The margin is very close to <img src="https://latex.codecogs.com/png.latex?%5Calpha-1"> in this example. The stability analysis is restricted to the active destinations, which must be defined carefully for <img src="https://latex.codecogs.com/png.latex?%5Calpha%3C1">: no attractiveness vanishes, but some of them are astronomically small. The new function <code>sim_active()</code> gives the destinations whose share of the total attractiveness is larger than a threshold (<img src="https://latex.codecogs.com/png.latex?10%5E%7B-5%7D"> by default), and <code>grid_sim_active()</code> does the same for a collection of models, with one row per model.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rowSums</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">grid_sim_active</span>(alpha_models))</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 15 15 15 15 13 11</code></pre>
+</div>
+</div>
+<p>All the cities are active for moderate values of <img src="https://latex.codecogs.com/png.latex?%5Calpha">, but only 11 of them remain for <img src="https://latex.codecogs.com/png.latex?%5Calpha=0.99">.</p>
+<p>The theory behind these analyses, from the choice of the dynamics to the derivatives of the equilibria, is detailed in a new vignette, <a href="https://fabrice-rossi.github.io/blvim/articles/stability.html">Stability and Sensitivity of the Equilibria</a>.</p>
+
+
+</section>
+
+ ]]></description>
+  <category>news</category>
+  <category>code</category>
+  <category>R</category>
+  <category>blvim</category>
+  <category>Boltzmann–Lotka–Volterra Interaction Model</category>
+  <guid>https://fabrice-rossi.github.io/blog/posts/blvim-stability.html</guid>
+  <pubDate>Tue, 08 Dec 2026 23:00:00 GMT</pubDate>
+  <media:content url="https://fabrice-rossi.github.io/blog/posts/thumbnails/blvim-stability-light.png" medium="image" type="image/png" height="108" width="144"/>
+</item>
 <item>
   <title>blvim below α = 1: a single peak, found by Newton</title>
   <link>https://fabrice-rossi.github.io/blog/posts/blvim-newton.html</link>

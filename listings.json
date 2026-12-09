@@ -2,6 +2,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/blog/posts/blvim-stability.html",
       "/blog/posts/blvim-newton.html",
       "/blog/posts/blvim-potential.html",
       "/blog/posts/one-month-claude-code.html",
@@ -16,6 +17,7 @@
   {
     "listing": "/blog/index.html",
     "items": [
+      "/blog/posts/blvim-stability.html",
       "/blog/posts/blvim-newton.html",
       "/blog/posts/blvim-potential.html",
       "/blog/posts/one-month-claude-code.html",
