@@ -1,0 +1,189 @@
+---
+title: "yasomi is back"
+description: "yasomi, my self-organising map package from 2007, has been revived and modernised in two days with Claude Code: a new API, ggplot2 graphics, tidyclust support, tests and documentation"
+date: "12/12/2026"
+draft: true
+# thumbnail of the listings and Open Graph image (blog/_terracotta.R)
+image: thumbnails/yasomi-revival-light.png
+categories:
+  - news
+  - code
+  - R
+  - yasomi
+  - self-organising map
+  - Claude Code
+---
+
+```{r}
+#| include: false
+source("../_terracotta.R")
+# the terracotta theme sets the major grid lines and the axis lines, which the
+# theme of yasomi's maps removes through their parent elements
+no_axes <- theme(
+  panel.grid.major = element_blank(), axis.line = element_blank(),
+  axis.ticks = element_blank()
+)
+```
+
+[yasomi](https://fabrice-rossi.github.io/yasomi/) (*Yet Another Self-Organising
+Map Implementation*) is an R package that I wrote between 2007 and 2011, during
+my work on self-organising maps (SOM) for non-vector data. It implements
+Kohonen's batch SOM for vector data, for dissimilarity data (the relational SOM)
+and for kernel matrices (the kernel SOM). Its last version, 0.3, dates from
+2011. A milestone called "Move to devtools", opened on GitHub in December 2013,
+says what I meant to do next, and never did.
+
+That milestone was closed on December 10th, 2026, and yasomi has been thoroughly
+modernised since then. The work was done with
+[Claude Code](https://claude.com/claude-code), Anthropic's coding agent, in two
+days. This post presents the new yasomi and how the revival was conducted.
+
+## Fitting a map
+
+The new API follows [tidymodels](https://www.tidymodels.org/): a map is
+specified independently of the data by `som_model()`, starting from its prior
+structure given by `som_grid()`, and fitted by `fit()`. The same specification
+fits vector data, dissimilarities (a `dist` object) or a kernel matrix. Here, a
+hexagonal grid of 10 by 7 units summarises the four measurements of the `iris`
+data set.
+
+```{r}
+#| message: false
+library(yasomi)
+library(ggplot2)
+X <- scale(iris[1:4])
+grid <- som_grid(10, 7, topology = "hexagonal")
+som <- fit(som_model(grid), X)
+som
+```
+
+Fitted maps have `predict()`, `augment()`, `tidy()` and `glance()` methods, and
+displays drawn with ggplot2 through `autoplot()`. The u-matrix shows the mean
+distance between the prototype of each unit and those of its neighbours on the
+grid. A band of light cells in the third and fourth columns separates the units
+of the setosa irises from the others.
+
+```{r}
+#| eval: false
+autoplot(som, type = "u_matrix")
+```
+
+```{r}
+#| echo: false
+#| renderings: [light, dark]
+#| fig-width: 6
+#| fig-height: 3.4
+#| fig-alt: >
+#|   A hexagonal grid of 10 by 7 cells coloured from dark purple, for small
+#|   mean distances between neighbouring prototypes, to yellow, for large ones,
+#|   with a colour key. Most cells are dark blue or purple. A band of green
+#|   cells in the third and fourth columns crosses the grid from top to bottom,
+#|   and a yellow cell stands in the bottom right corner.
+u_plot <- autoplot(som, type = "u_matrix") + no_axes
+u_plot
+```
+
+Any variable can be displayed on the grid, here the numbers of irises of each
+species assigned to each unit.
+
+```{r}
+#| eval: false
+autoplot(som, type = "data", values = iris$Species) +
+  labs(fill = "Species")
+```
+
+```{r}
+#| echo: false
+#| renderings: [light, dark]
+#| fig-width: 6
+#| fig-height: 3.4
+#| fig-alt: >
+#|   Bar plots on a hexagonal grid of 10 by 7 units, with three bars per unit
+#|   giving the numbers of setosa, versicolor and virginica observations
+#|   assigned to the unit. Setosa observations occupy the three leftmost
+#|   columns, versicolor the middle of the grid and virginica its right part,
+#|   with a few units mixing versicolor and virginica.
+autoplot(som, type = "data", values = iris$Species) +
+  labs(fill = "Species") + no_axes
+```
+
+```{r}
+#| include: false
+save_thumbnail(u_plot + theme(legend.position = "none"), "yasomi-revival")
+```
+
+The [Get started](https://fabrice-rossi.github.io/yasomi/articles/yasomi.html)
+vignette goes further, and the
+[changelog](https://fabrice-rossi.github.io/yasomi/news/index.html) lists all
+the changes. In short:
+
+- **a new API**, in snake_case, in which a specification is fitted to data, with
+  tidiers returning data frames. yasomi had a very small user base, perhaps only
+  me, so the old functions (`batchsom()`, `somgrid()`, `som.tune()`, ...) are
+  simply removed;
+- **ggplot2 displays** (hit maps, u-matrix, component planes, glyphs of the
+  prototypes and of the data, projections), built on exported functions that
+  return their data as data frames, for custom displays. The base graphics are
+  gone;
+- **tidyclust support**: `som_clust()` is a
+  [tidyclust](https://tidyclust.tidymodels.org/) model, so that a map can be
+  fitted in a workflow with a recipe and tuned with `tune_cluster()`;
+- **C++ with Rcpp** instead of C, **cli** messages, roxygen2 documentation
+  rewritten in Markdown, three vignettes in R Markdown (one of them new, on
+  dissimilarity and kernel data), two articles and a
+  [pkgdown site](https://fabrice-rossi.github.io/yasomi/);
+- **a test suite** with testthat, checked on GitHub Actions, with a
+  [coverage](https://app.codecov.io/gh/fabrice-rossi/yasomi) above 95%.
+
+The development version can be installed from GitHub with
+`pak::pak("fabrice-rossi/yasomi")`.
+
+## How it was done
+
+I have been using Claude Code since October (see
+[One month with Claude Code](one-month-claude-code.qmd)), mostly on packages
+that I maintain actively. yasomi was a different test: old code, written in an
+older style of R and C, with tests based on RUnit and scripts, that I had not
+read for more than ten years. Claude Code wrote almost all the code, tests and
+documentation of the revival. My role was to set the goals and to take the
+decisions.
+
+The work started with a plan, a document listing the phases of the
+modernisation, and with one GitHub issue per task in a new milestone. The
+guiding rule was to build a safety net first and then to change one thing at a
+time, with `R CMD check` passing at the end of each phase. Each phase was done
+on its own branch and merged through a pull request once the continuous
+integration was green: 13 pull requests and about 60 commits in two days.
+
+The safety net came before any change of the code: the outputs of the original
+C implementation were recorded for 180 configurations of the algorithms
+(variants, neighbourhood kernels, annealing modes, assignment rules, data
+weights). The port of the C code to C++ reproduces them exactly, and the tests
+still compare every algorithm with them. The continuous integration revealed
+that some of these configurations have ties whose outcome depends on the
+rounding of the platform: they are compared exactly only on the machine that
+recorded them.
+
+The larger changes, the new API and the graphics, were first written up as
+design documents by Claude Code, with the options and their trade-offs. I took
+the decisions there, before any code was written. This is where most of my time
+went, together with the review of the results.
+
+Writing the tests revealed several old bugs, some of which had been there since
+2008. For instance, the topographic error of Kaski and Lagus was wrong on new
+data for the relational and kernel maps, the `as.dist()` methods were never
+called, the parameter tuning ignored the assignment rule (because of a typo in
+the name of an argument) and the hit map made the side of the cells
+proportional to the number of observations, instead of their area. Most of them
+were recorded as issues with a skipped test, then fixed one by one.
+
+## What's next
+
+The modernisation is not finished: a last phase of polishing (code style,
+spelling, metadata) is under way. Then yasomi will get the stochastic version
+of the SOM and the algorithms of
+[SOMbrero](https://CRAN.R-project.org/package=SOMbrero), the SOM package I
+contribute to, such as the maps of contingency tables and of several
+dissimilarities. They will be reimplemented from the papers, not copied from
+SOMbrero. yasomi will be submitted to the CRAN only if it then offers something
+that the existing SOM packages do not.
