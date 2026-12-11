@@ -2,7 +2,6 @@
 title: "blvim: better maps"
 description: "The development version of blvim draws clearer maps of the flows, over any background, shows the catchment areas and the main destinations, maps any value of the locations and the variability of a collection of models"
 date: "12/11/2026"
-draft: true
 # thumbnail of the listings and Open Graph image (blog/_terracotta.R)
 image: thumbnails/blvim-graphics-light.png
 categories:
