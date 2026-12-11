@@ -10,7 +10,779 @@
 <atom:link href="https://fabrice-rossi.github.io/blog/index.xml" rel="self" type="application/rss+xml"/>
 <description></description>
 <generator>quarto-1.10.19</generator>
-<lastBuildDate>Tue, 08 Dec 2026 23:00:00 GMT</lastBuildDate>
+<lastBuildDate>Thu, 10 Dec 2026 23:00:00 GMT</lastBuildDate>
+<item>
+  <title>blvim: better maps</title>
+  <link>https://fabrice-rossi.github.io/blog/posts/blvim-graphics.html</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p>This post is the fourth of a short series on the novelties of the development version of blvim, one feature per post. After the <a href="../../blog/posts/blvim-potential.html">potential</a>, the <a href="../../blog/posts/blvim-newton.html">Newton method</a> and the <a href="../../blog/posts/blvim-stability.html">stability analysis</a>, this one is about the figures: the graphical tools of blvim have been revised in depth, with clearer maps and new representations.</p>
+<p>As before, the development version can be installed from <a href="https://fabrice-rossi.r-universe.dev/blvim">R-universe</a></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">install.packages</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"blvim"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">repos =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"https://fabrice-rossi.r-universe.dev"</span>)</span></code></pre></div></div>
+</div>
+<p>and loaded together with ggplot2 for the figures.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(blvim)</span>
+<span id="cb2-2"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(ggplot2)</span></code></pre></div></div>
+</div>
+<section id="arrows-that-land" class="level2">
+<h2 class="anchored" data-anchor-id="arrows-that-land">Arrows that land</h2>
+<p>We use once again the 15 French cities of the previous posts, with <img src="https://latex.codecogs.com/png.latex?%5Calpha=1.25"> and a range of interaction <img src="https://latex.codecogs.com/png.latex?1/%5Cbeta"> of 100 km, and the best equilibrium found from 20 random starting points. The names and the positions of the cities are given when the model is built.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1">distances <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> french_cities_distances[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>] <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1000</span> <span class="do" style="color: #5E5E5E;
+background-color: null;
+font-style: italic;">## convert to km</span></span>
+<span id="cb3-2">production <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rep</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>)</span>
+<span id="cb3-3">locations <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(</span>
+<span id="cb3-4">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">names =</span> french_cities<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>name[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>],</span>
+<span id="cb3-5">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">positions =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.matrix</span>(french_cities[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"th_longitude"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"th_latitude"</span>)])</span>
+<span id="cb3-6">)</span>
+<span id="cb3-7"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">set.seed</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb3-8">model <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">blvim</span>(distances, production, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.25</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">100</span>, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">blvim_initialise</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">n =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">20</span>),</span>
+<span id="cb3-9">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">bipartite =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">origin_data =</span> locations, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">destination_data =</span> locations</span>
+<span id="cb3-10">)</span></code></pre></div></div>
+</div>
+<p>The maps can now be drawn over a background, given as one or several ggplot2 layers with the new <code>background</code> argument. We use the countries of Europe from <a href="https://www.naturalearthdata.com/">Natural Earth</a>, whose default colours are taken from the theme, so that the maps follow the light and dark modes of this blog.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1">europe <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> rnaturalearth<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ne_countries</span>(</span>
+<span id="cb4-2">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">scale =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"medium"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">continent =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Europe"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">returnclass =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"sf"</span></span>
+<span id="cb4-3">)</span>
+<span id="cb4-4">countries <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_sf</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data =</span> europe, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">linewidth =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.2</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">inherit.aes =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span>)</span></code></pre></div></div>
+</div>
+<p>The background is clipped to the limits of the locations. Over it, the map of the flows is drawn by a dedicated layer. The arrows stop at the border of the disks, whatever their size, so that their heads remain visible, and the two directions of a two-way flow are drawn side by side. The lines are thinner, their heads grow with them, and the areas of the disks are proportional to the values. With ggrepel, the names of the cities avoid the disks and the largest arrows, and <code>name_locations = "all"</code> names all the cities at an end of an arrow, not only those with a disk.</p>
+<div class="cell" data-renderings="[&quot;light&quot;,&quot;dark&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">autoplot</span>(model,</span>
+<span id="cb5-2">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">with_positions =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">show_attractiveness =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">with_names =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>,</span>
+<span id="cb5-3">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">name_locations =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"all"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">background =</span> countries</span>
+<span id="cb5-4">) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb5-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">coord_sf</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">crs =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"epsg:4326"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb5-6">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>)</span></code></pre></div></div>
+<div class="cell-output-display light-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-graphics_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" alt="Map of the flows between the 15 cities as arrows, over the countries of Europe, with a disk on each of the eight active cities, whose area gives its attractiveness, and the names of all the cities, off the arrows. Marseille and Paris have the largest disks, then Rennes, Lyon, Toulouse, Strasbourg, Bordeaux and Lille. Thick arrows converge on Marseille from Nice, Toulon and Montpellier, on Paris from Lille, Reims and Le Havre, on Rennes from Nantes and on Lyon from Saint-Étienne, and stop at the border of the disks. Thin arrows join the active cities in both directions, side by side."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display dark-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-graphics_files/figure-html/unnamed-chunk-6-2.png" class="img-fluid figure-img" alt="Map of the flows between the 15 cities as arrows, over the countries of Europe, with a disk on each of the eight active cities, whose area gives its attractiveness, and the names of all the cities, off the arrows. Marseille and Paris have the largest disks, then Rennes, Lyon, Toulouse, Strasbourg, Bordeaux and Lille. Thick arrows converge on Marseille from Nice, Toulon and Montpellier, on Paris from Lille, Reims and Le Havre, on Rennes from Nantes and on Lyon from Saint-Étienne, and stop at the border of the disks. Thin arrows join the active cities in both directions, side by side."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Eight cities remain active. The thick arrows show where the visitors of the other seven go: Nice, Toulon and Montpellier to Marseille, Reims and Le Havre to Paris, Nantes to Rennes and Saint-Étienne to Lyon. Lille, although active, also sends a large part of its visitors to Paris.</p>
+</section>
+<section id="catchment-areas" class="level2">
+<h2 class="anchored" data-anchor-id="catchment-areas">Catchment areas</h2>
+<p>These main destinations are the <strong>nodal flows</strong> of <a href="https://doi.org/10.1007/BF01969070">Nystuen and Dacey</a>: each city that is not a terminal is linked to the city to which it sends its largest flow. With <code>flows = "nodal"</code>, <code>autoplot()</code> draws only them, which shows the catchment areas of the active cities. To make the map more informative, the models can now store variables of their locations, here the region of each city.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1">region_names <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(</span>
+<span id="cb6-2">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"11"</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Île-de-France"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"28"</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Normandie"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"32"</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Hauts-de-France"</span>,</span>
+<span id="cb6-3">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"44"</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Grand Est"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"52"</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Pays de la Loire"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"53"</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Bretagne"</span>,</span>
+<span id="cb6-4">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"75"</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Nouvelle-Aquitaine"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"76"</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Occitanie"</span>,</span>
+<span id="cb6-5">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"84"</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Auvergne-Rhône-Alpes"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"93"</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Provence-Alpes-Côte d'Azur"</span></span>
+<span id="cb6-6">)</span>
+<span id="cb6-7"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">destination_variables</span>(model) <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">data.frame</span>(</span>
+<span id="cb6-8">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">region =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">factor</span>(region_names[<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.character</span>(french_cities<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>region[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>])]),</span>
+<span id="cb6-9">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">population =</span> french_cities<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>population[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>]</span>
+<span id="cb6-10">)</span></code></pre></div></div>
+</div>
+<p>The new arguments <code>disk_colour_by</code> and <code>flow_colour_by</code> colour the disks and the arrows by any expression of these variables, while the sizes and the widths keep showing the flows. They are evaluated as in dplyr, in the variables of the locations for the disks and in those of the flows for the arrows, where each variable is prefixed by the end of the flow it describes.</p>
+<div class="cell" data-renderings="[&quot;light&quot;,&quot;dark&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">autoplot</span>(model, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"nodal"</span>,</span>
+<span id="cb7-2">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">with_positions =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">show_destination =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">with_names =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>,</span>
+<span id="cb7-3">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">name_locations =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"all"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">background =</span> countries,</span>
+<span id="cb7-4">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">disk_colour_by =</span> region, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">flow_colour_by =</span> destination_region</span>
+<span id="cb7-5">) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb7-6">  <span class="do" style="color: #5E5E5E;
+background-color: null;
+font-style: italic;">## a single scale for the disks and the arrows</span></span>
+<span id="cb7-7">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_colour_discrete</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">aesthetics =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"colour"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"fill"</span>)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb7-8">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">coord_sf</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">crs =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"epsg:4326"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb7-9">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"region"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">fill =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"region"</span>)</span></code></pre></div></div>
+<div class="cell-output-display light-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-graphics_files/figure-html/unnamed-chunk-8-1.png" class="img-fluid figure-img" alt="Map of the nodal flows over the countries of Europe, with disks on the eight active cities whose area gives the flow they receive, coloured by region, with a legend of the regions, and the names of all the cities at an end of an arrow. Arrows of the colour of Provence-Alpes-Côte d'Azur converge on Marseille from Nice, Toulon and Montpellier, arrows of the colour of Île-de-France on Paris from Reims and Le Havre, an arrow of the colour of Bretagne joins Nantes to Rennes and a short one of the colour of Auvergne-Rhône-Alpes Saint-Étienne to Lyon."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display dark-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-graphics_files/figure-html/unnamed-chunk-8-2.png" class="img-fluid figure-img" alt="Map of the nodal flows over the countries of Europe, with disks on the eight active cities whose area gives the flow they receive, coloured by region, with a legend of the regions, and the names of all the cities at an end of an arrow. Arrows of the colour of Provence-Alpes-Côte d'Azur converge on Marseille from Nice, Toulon and Montpellier, arrows of the colour of Île-de-France on Paris from Reims and Le Havre, an arrow of the colour of Bretagne joins Nantes to Rennes and a short one of the colour of Auvergne-Rhône-Alpes Saint-Étienne to Lyon."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The catchment areas cross the regional borders: Montpellier, in Occitanie, belongs to the area of Marseille, and Nantes, in Pays de la Loire, to the area of Rennes.</p>
+<p>A terminal, such as Lille, sends its largest flow to itself, and has thus no nodal flow. Yet Lille keeps only 54% of its visitors and sends 45% of them to Paris, almost a tie. The new <strong>main flows</strong> take such ties into account: the main destinations of a city are those that receive at least <code>1 - main_tolerance</code> times its largest flow, the city itself included. With <code>flows = "main"</code> and a tolerance of 0.2, the map adds an arrow from Lille to Paris to the nodal flows. The flow of a city to itself is not drawn.</p>
+<div class="cell" data-renderings="[&quot;light&quot;,&quot;dark&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">autoplot</span>(model, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"main"</span>,</span>
+<span id="cb8-2">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">main_tolerance =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.2</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">with_positions =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">show_destination =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>,</span>
+<span id="cb8-3">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">with_names =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">name_locations =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"all"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">background =</span> countries</span>
+<span id="cb8-4">) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb8-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">coord_sf</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">crs =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"epsg:4326"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb8-6">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>)</span></code></pre></div></div>
+<div class="cell-output-display light-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-graphics_files/figure-html/unnamed-chunk-10-1.png" class="img-fluid figure-img" alt="Map of the main flows with a tolerance of 0.2, over the countries of Europe, with disks on the eight active cities and the names of the cities. The arrows are those of the nodal flows, to Marseille from Nice, Toulon and Montpellier, to Paris from Reims and Le Havre, to Rennes from Nantes and to Lyon from Saint-Étienne, plus a thinner arrow from Lille to Paris."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display dark-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-graphics_files/figure-html/unnamed-chunk-10-2.png" class="img-fluid figure-img" alt="Map of the main flows with a tolerance of 0.2, over the countries of Europe, with disks on the eight active cities and the names of the cities. The arrows are those of the nodal flows, to Marseille from Nice, Toulon and Montpellier, to Paris from Reims and Le Havre, to Rennes from Nantes and to Lyon from Saint-Étienne, plus a thinner arrow from Lille to Paris."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The main flows are extracted by the new function <code>main_flows()</code>, in the format of <code>nd_graph()</code> for the nodal flows.</p>
+</section>
+<section id="any-value-on-a-map" class="level2">
+<h2 class="anchored" data-anchor-id="any-value-on-a-map">Any value on a map</h2>
+<p>The new function <code>location_autoplot()</code> represents any value of the destinations (or of the origins), with a bar plot or a map. Negative values are allowed: the area of a disk gives the absolute value and its colour the sign. For instance, the balance of each city, the flow it receives minus its production, shows which cities attract visitors from the others.</p>
+<div class="cell" data-renderings="[&quot;light&quot;,&quot;dark&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1">balance <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">destination_flow</span>(model) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> production</span>
+<span id="cb9-2"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">location_autoplot</span>(model, balance,</span>
+<span id="cb9-3">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">with_positions =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">with_names =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">background =</span> countries</span>
+<span id="cb9-4">) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb9-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">coord_sf</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">crs =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"epsg:4326"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb9-6">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>)</span></code></pre></div></div>
+<div class="cell-output-display light-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-graphics_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid figure-img" alt="Map of the balance of the cities over the countries of Europe, the area of each disk giving its absolute value and its colour its sign. Marseille and Paris have large positive disks, Rennes and Lyon smaller ones. The seven inactive cities have medium negative disks, Lille a small one, while Toulouse, Strasbourg and Bordeaux, which keep their own visitors, have almost no disk."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display dark-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-graphics_files/figure-html/unnamed-chunk-11-2.png" class="img-fluid figure-img" alt="Map of the balance of the cities over the countries of Europe, the area of each disk giving its absolute value and its colour its sign. Marseille and Paris have large positive disks, Rennes and Lyon smaller ones. The seven inactive cities have medium negative disks, Lille a small one, while Toulouse, Strasbourg and Bordeaux, which keep their own visitors, have almost no disk."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Toulouse, Strasbourg and Bordeaux are almost self-sufficient, while Lille, which sends 45% of its visitors to Paris, has a negative balance of about a third. The value can also be an expression of the variables of the locations, such as <code>location_autoplot(model, population / 1000)</code>, or a categorical value, shown by disks of constant size coloured by the value.</p>
+</section>
+<section id="many-models-at-once" class="level2">
+<h2 class="anchored" data-anchor-id="many-models-at-once">Many models at once</h2>
+<p>The variability plots of the collections of models have also been revised. We compute the models of a small grid of 15 pairs of parameters around the previous one, again with the best of 20 random starting points: between 7 and 13 cities remain active.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">set.seed</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>)</span>
+<span id="cb10-2">models <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">grid_blvim</span>(distances, production,</span>
+<span id="cb10-3">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">alphas =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.2</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.25</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.3</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">betas =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">seq</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">80</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">120</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">by =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10</span>),</span>
+<span id="cb10-4">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">blvim_initialise</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">n =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">20</span>),</span>
+<span id="cb10-5">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">bipartite =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">origin_data =</span> locations, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">destination_data =</span> locations</span>
+<span id="cb10-6">)</span></code></pre></div></div>
+</div>
+<p>The flows of the collection can now be drawn on a map: the arrows show the median flows, over light lines whose widths give their upper quantiles (the 95% quantile by default). The flows are normalised by origin by default, as shares of the trips of each city (the productions being equal to 1 here, this changes nothing). A light line without an arrow is a flow that exists in some models only.</p>
+<div class="cell" data-renderings="[&quot;light&quot;,&quot;dark&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">autoplot</span>(models,</span>
+<span id="cb11-2">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">with_positions =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">with_names =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">cut_off =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.02</span>,</span>
+<span id="cb11-3">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">background =</span> countries</span>
+<span id="cb11-4">) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb11-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">coord_sf</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">crs =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"epsg:4326"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb11-6">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>)</span></code></pre></div></div>
+<div class="cell-output-display light-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-graphics_files/figure-html/unnamed-chunk-13-1.png" class="img-fluid figure-img" alt="Map of the flows of the 15 models above 0.02, over the countries of Europe: arrows for the median flows over light lines for their 95% quantiles. Thick arrows converge on Paris from Lille, Reims and Le Havre, on Marseille from Nice and Montpellier, on Rennes from Nantes and on Lyon from Saint-Étienne. Light lines without arrows go from Rennes to Nantes, from Lyon to Saint-Étienne and from Marseille to Toulon."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display dark-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-graphics_files/figure-html/unnamed-chunk-13-2.png" class="img-fluid figure-img" alt="Map of the flows of the 15 models above 0.02, over the countries of Europe: arrows for the median flows over light lines for their 95% quantiles. Thick arrows converge on Paris from Lille, Reims and Le Havre, on Marseille from Nice and Montpellier, on Rennes from Nantes and on Lyon from Saint-Étienne. Light lines without arrows go from Rennes to Nantes, from Lyon to Saint-Étienne and from Marseille to Toulon."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The main structure of the flows is stable, but the light lines from Rennes to Nantes, from Lyon to Saint-Étienne and from Marseille to Toulon show that the direction of these flows is reversed in some models. The new <code>flows = "nodal"</code> and <code>flows = "main"</code> show this directly, as the share of the models in which each flow is a nodal or a main flow. In such a collection, the main variation of a destination is often whether it is active at all. <code>flows = "activity"</code> shows the share of the models in which each destination is active.</p>
+<div class="cell" data-renderings="[&quot;light&quot;,&quot;dark&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">autoplot</span>(models, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"activity"</span>,</span>
+<span id="cb12-2">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">with_positions =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">with_names =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">background =</span> countries</span>
+<span id="cb12-3">) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb12-4">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">coord_sf</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">crs =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"epsg:4326"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb12-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>)</span></code></pre></div></div>
+<div class="cell-output-display light-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-graphics_files/figure-html/unnamed-chunk-14-1.png" class="img-fluid figure-img" alt="Map of the share of the 15 models in which each city is active, as disks, over the countries of Europe. Paris, Toulouse, Strasbourg and Bordeaux, active in all the models, have the largest disks, followed by Marseille, Lyon and Rennes. Lille has a medium disk, Nantes, Reims, Le Havre and Nice smaller ones, and Montpellier, Saint-Étienne and Toulon tiny ones."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display dark-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-graphics_files/figure-html/unnamed-chunk-14-2.png" class="img-fluid figure-img" alt="Map of the share of the 15 models in which each city is active, as disks, over the countries of Europe. Paris, Toulouse, Strasbourg and Bordeaux, active in all the models, have the largest disks, followed by Marseille, Lyon and Rennes. Lille has a medium disk, Nantes, Reims, Le Havre and Nice smaller ones, and Montpellier, Saint-Étienne and Toulon tiny ones."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Paris, Toulouse, Strasbourg and Bordeaux are active in all the models, and Marseille, Lyon and Rennes in almost all of them, while Lille is active in about half of them and its neighbours Reims and Le Havre in a third.</p>
+</section>
+<section id="following-the-theme" class="level2">
+<h2 class="anchored" data-anchor-id="following-the-theme">Following the theme</h2>
+<p>All the figures above are drawn by the code shown, with the theme of this blog in light and dark mode: the arrows, the disks and the medians take the colours of the theme by default. New arguments set the colours explicitly (<code>flow_colour</code>, <code>disk_colour</code>, <code>sign_colours</code>, <code>quantile_colours</code>, and so on), the size and the transparency of the disks (<code>disk_size</code>, <code>disk_alpha</code>) and the transparency of the arrows (<code>flow_alpha</code>). The bar plots are now vertical, in the order of the columns of the flow matrix, with vertical names when they would overlap. Finally, the <code>fortify()</code> methods give the data behind the figures, including the variables of the locations with <code>with_variables = TRUE</code>, to build custom layers. Many more details, from the parameters of the arrows to the recipes for the panels and the legends, are in a new vignette, <a href="https://fabrice-rossi.github.io/blvim/articles/graphics.html">Graphical Representations</a>.</p>
+
+
+</section>
+
+ ]]></description>
+  <category>news</category>
+  <category>code</category>
+  <category>R</category>
+  <category>blvim</category>
+  <category>Boltzmann–Lotka–Volterra Interaction Model</category>
+  <category>visualisation</category>
+  <guid>https://fabrice-rossi.github.io/blog/posts/blvim-graphics.html</guid>
+  <pubDate>Thu, 10 Dec 2026 23:00:00 GMT</pubDate>
+  <media:content url="https://fabrice-rossi.github.io/blog/posts/thumbnails/blvim-graphics-light.png" medium="image" type="image/png" height="108" width="144"/>
+</item>
 <item>
   <title>blvim: how stable is an equilibrium?</title>
   <link>https://fabrice-rossi.github.io/blog/posts/blvim-stability.html</link>
