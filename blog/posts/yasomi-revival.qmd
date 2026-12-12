@@ -2,7 +2,6 @@
 title: "yasomi is back"
 description: "yasomi, my self-organising map package from 2007, has been revived and extended in three days with Claude Code: a new API, ggplot2 graphics, tidyclust support, the algorithms of SOMbrero and tools to assess a map"
 date: "12/12/2026"
-draft: true
 # thumbnail of the listings and Open Graph image (blog/_terracotta.R)
 image: thumbnails/yasomi-revival-light.png
 categories:
