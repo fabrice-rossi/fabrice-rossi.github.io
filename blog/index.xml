@@ -10,7 +10,196 @@
 <atom:link href="https://fabrice-rossi.github.io/blog/index.xml" rel="self" type="application/rss+xml"/>
 <description></description>
 <generator>quarto-1.10.19</generator>
-<lastBuildDate>Thu, 10 Dec 2026 23:00:00 GMT</lastBuildDate>
+<lastBuildDate>Fri, 11 Dec 2026 23:00:00 GMT</lastBuildDate>
+<item>
+  <title>yasomi is back</title>
+  <link>https://fabrice-rossi.github.io/blog/posts/yasomi-revival.html</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p><a href="https://fabrice-rossi.github.io/yasomi/">yasomi</a> (<em>Yet Another Self-Organising Map Implementation</em>) is an R package that I wrote between 2007 and 2011, during my work on self-organising maps (SOM) for non-vector data. It implements Kohonen’s batch SOM for vector data, for dissimilarity data (the relational SOM) and for kernel matrices (the kernel SOM). Its last version, 0.3, dates from 2011. A milestone called “Move to devtools”, opened on GitHub in December 2013, says what I meant to do next, and never did.</p>
+<p>That milestone was closed on December 10th, 2026. Three days later, yasomi is modernised and much extended. The work was done with <a href="https://claude.com/claude-code">Claude Code</a>, Anthropic’s coding agent. This post presents the new yasomi and how the revival was conducted.</p>
+<section id="fitting-a-map" class="level2">
+<h2 class="anchored" data-anchor-id="fitting-a-map">Fitting a map</h2>
+<p>The new API follows <a href="https://www.tidymodels.org/">tidymodels</a>: a map is specified independently of the data by <code>som_model()</code>, starting from its prior structure given by <code>som_grid()</code>, and fitted by <code>fit()</code>. The same specification fits vector data, dissimilarities (a <code>dist</code> object) or a kernel matrix. Here, a hexagonal grid of 10 by 7 units summarises the four measurements of the <code>iris</code> data set.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(yasomi)</span>
+<span id="cb1-2"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(ggplot2)</span>
+<span id="cb1-3">X <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale</span>(iris[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4</span>])</span>
+<span id="cb1-4">grid <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">som_grid</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">7</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">topology =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"hexagonal"</span>)</span>
+<span id="cb1-5">som <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fit</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">som_model</span>(grid), X)</span>
+<span id="cb1-6">som</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+── Self-organising map ──
+
+• Grid: hexagonal grid of 10 x 7 units, diameter 10.39.
+• Training: batch algorithm, continuous annealing with 40 radii from 6.928 down
+to 0.
+• Neighbourhood: gaussian kernel, not normalised, single assignment rule.</code></pre>
+</div>
+</div>
+<p>Fitted maps have <code>predict()</code>, <code>augment()</code>, <code>tidy()</code> and <code>glance()</code> methods, and displays drawn with ggplot2 through <code>autoplot()</code>. The u-matrix shows the mean distance between the prototype of each unit and those of its neighbours on the grid. A band of light cells in the third and fourth columns separates the units of the setosa irises from the others.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">autoplot</span>(som, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">type =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"u_matrix"</span>)</span></code></pre></div></div>
+</div>
+<div class="cell" data-renderings="[&quot;light&quot;,&quot;dark&quot;]">
+<div class="cell-output-display light-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/yasomi-revival_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" alt="A hexagonal grid of 10 by 7 cells coloured from dark purple, for small mean distances between neighbouring prototypes, to yellow, for large ones, with a colour key. Most cells are dark blue or purple. A band of green cells in the third and fourth columns crosses the grid from top to bottom, and a yellow cell stands in the top right corner."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display dark-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/yasomi-revival_files/figure-html/unnamed-chunk-4-2.png" class="img-fluid figure-img" alt="A hexagonal grid of 10 by 7 cells coloured from dark purple, for small mean distances between neighbouring prototypes, to yellow, for large ones, with a colour key. Most cells are dark blue or purple. A band of green cells in the third and fourth columns crosses the grid from top to bottom, and a yellow cell stands in the top right corner."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The units can be grouped into super-clusters, drawn as borders over any display, here the numbers of irises of each species assigned to each unit.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">autoplot</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">super_cluster</span>(som, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">k =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">type =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"data"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">values =</span> iris<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>Species) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb4-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">fill =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Species"</span>)</span></code></pre></div></div>
+</div>
+<div class="cell" data-renderings="[&quot;light&quot;,&quot;dark&quot;]">
+<div class="cell-output-display light-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/yasomi-revival_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" alt="Bar plots on a hexagonal grid of 10 by 7 units, with three bars per unit giving the numbers of setosa, versicolor and virginica observations assigned to the unit, and thick lines between three super-clusters of units. The first super-cluster holds the setosa observations, in the three leftmost columns, the second one the versicolor observations and a few virginica ones, in the middle and the bottom right of the grid, and the third one most of the virginica observations, in its top right part."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display dark-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/yasomi-revival_files/figure-html/unnamed-chunk-6-2.png" class="img-fluid figure-img" alt="Bar plots on a hexagonal grid of 10 by 7 units, with three bars per unit giving the numbers of setosa, versicolor and virginica observations assigned to the unit, and thick lines between three super-clusters of units. The first super-cluster holds the setosa observations, in the three leftmost columns, the second one the versicolor observations and a few virginica ones, in the middle and the bottom right of the grid, and the third one most of the virginica observations, in its top right part."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The <a href="https://fabrice-rossi.github.io/yasomi/articles/yasomi.html">Get started</a> vignette goes further, and the <a href="https://fabrice-rossi.github.io/yasomi/news/index.html">changelog</a> lists all the changes. In short:</p>
+<ul>
+<li><strong>a new API</strong>, in snake_case, in which a specification is fitted to data, with tidiers returning data frames. yasomi had a very small user base, perhaps only me, so the old functions are simply removed;</li>
+<li><strong>ggplot2 displays</strong>, built on exported functions that return their data as data frames, for custom displays;</li>
+<li><strong>tidyclust support</strong>: <code>som_clust()</code> is a <a href="https://tidyclust.tidymodels.org/">tidyclust</a> model, which can be fitted in a workflow with a recipe and tuned with <code>tune_cluster()</code>;</li>
+<li><strong>new algorithms</strong>, most of them from <a href="https://CRAN.R-project.org/package=SOMbrero">SOMbrero</a>, the SOM package I contribute to, reimplemented from the papers: the online (stochastic) SOM for the three types of data, KORRESP for contingency tables, the median SOM, maps of several dissimilarities and of data with missing values, robust updates, adaptive weights of the variables and toroidal grids;</li>
+<li><strong>tools to assess and interpret a map</strong>: quality and topology preservation measures, also along the training, reliability by bootstrap, super-clusters, descriptions of the units and importance of the variables;</li>
+<li><strong>C++ with Rcpp</strong> instead of C, with a parallel search of the best matching units, <strong>cli</strong> messages, roxygen2 documentation, nine vignettes, two articles and a <a href="https://fabrice-rossi.github.io/yasomi/">pkgdown site</a>;</li>
+<li><strong>a test suite</strong> with testthat, checked on GitHub Actions, with a <a href="https://app.codecov.io/gh/fabrice-rossi/yasomi">coverage</a> of 100%.</li>
+</ul>
+<p>The development version can be installed from my <a href="https://fabrice-rossi.r-universe.dev/yasomi">R-universe</a>, which also provides binary packages for Windows and macOS:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">install.packages</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"yasomi"</span>,</span>
+<span id="cb5-2">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">repos =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"https://fabrice-rossi.r-universe.dev"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"https://cloud.r-project.org"</span>)</span>
+<span id="cb5-3">)</span></code></pre></div></div>
+</div>
+</section>
+<section id="how-it-was-done" class="level2">
+<h2 class="anchored" data-anchor-id="how-it-was-done">How it was done</h2>
+<p>I have been using Claude Code since October (see <a href="../../blog/posts/one-month-claude-code.html">One month with Claude Code</a>), mostly on packages that I maintain actively. yasomi was a different test: old code, written in an older style of R and C, that I had not read for more than ten years. Claude Code wrote almost all the code, tests and documentation of the revival. My role was to set the goals and to take the decisions.</p>
+<p>The work started with a plan listing the phases of the modernisation, and with one GitHub issue per task. The guiding rule was to build a safety net first and then to change one thing at a time, with <code>R CMD check</code> passing at the end of each phase. Each phase was done on its own branch and merged through a pull request once the continuous integration was green: 25 pull requests and about 180 commits in three days.</p>
+<p>The safety net came before any change of the code: the outputs of the original C implementation were recorded for 180 configurations of the algorithms. The port of the C code to C++ reproduces them exactly, and the tests still compare every algorithm with them.</p>
+<p>The larger changes were first written up as design documents by Claude Code, with the options and their trade-offs: I took the decisions there, before any code was written. The new methods of the third day came from SOMbrero and from a survey of recent work on SOMs and of the existing packages, also run by Claude Code. My review of the result gave 15 new issues, most of them already closed. This is where most of my time went.</p>
+<p>Writing the tests also revealed several old bugs, some of which had been there since 2008: for instance, the parameter tuning ignored the assignment rule (because of a typo in the name of an argument), and the hit map made the side of the cells proportional to the number of observations, instead of their area.</p>
+</section>
+<section id="whats-next" class="level2">
+<h2 class="anchored" data-anchor-id="whats-next">What’s next</h2>
+<p>A few issues remain open, such as the soft topographic map for proximity data, the Nyström approximation of large relational and kernel maps, and interactive displays. Then comes the question of a CRAN submission, which makes sense only if yasomi offers something that the existing SOM packages do not.</p>
+
+
+</section>
+
+ ]]></description>
+  <category>news</category>
+  <category>code</category>
+  <category>R</category>
+  <category>yasomi</category>
+  <category>self-organising map</category>
+  <category>Claude Code</category>
+  <guid>https://fabrice-rossi.github.io/blog/posts/yasomi-revival.html</guid>
+  <pubDate>Fri, 11 Dec 2026 23:00:00 GMT</pubDate>
+  <media:content url="https://fabrice-rossi.github.io/blog/posts/thumbnails/yasomi-revival-light.png" medium="image" type="image/png" height="108" width="144"/>
+</item>
 <item>
   <title>blvim: better maps</title>
   <link>https://fabrice-rossi.github.io/blog/posts/blvim-graphics.html</link>
