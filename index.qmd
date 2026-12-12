@@ -60,10 +60,11 @@ This site is about my open source work, mostly R packages:
   covariates;
 - [blvim](https://cran.r-project.org/package=blvim): Alan Wilson's Boltzmann–Lotka–Volterra
   interaction model, a spatial interaction model popular in archaeology;
-- [SOMbrero](https://cran.r-project.org/package=SOMbrero) (contributor): self-organising maps
+- [yasomi](https://fabrice-rossi.github.io/yasomi/) and
+  [SOMbrero](https://cran.r-project.org/package=SOMbrero) (contributor): self-organising maps
   for numerical, contingency and dissimilarity data.
 
-The development versions of mixvlmc and blvim are on my
+The development versions of mixvlmc, blvim and yasomi are on my
 [R-universe](https://fabrice-rossi.r-universe.dev/), ready to install. The
 [developer diary](blog/index.qmd) follows their releases and development.
 
