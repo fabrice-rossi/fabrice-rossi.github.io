@@ -19,6 +19,9 @@ about:
     - icon: github
       text: GitHub
       href: https://github.com/fabrice-rossi
+    - icon: r-universe
+      text: R-universe
+      href: https://fabrice-rossi.r-universe.dev/
     - icon: mortarboard-fill
       text: Google Scholar
       href: https://scholar.google.com/citations?user=SrbBAwcAAAAJ
@@ -60,7 +63,9 @@ This site is about my open source work, mostly R packages:
 - [SOMbrero](https://cran.r-project.org/package=SOMbrero) (contributor): self-organising maps
   for numerical, contingency and dissimilarity data.
 
-The [developer diary](blog/index.qmd) follows their releases and development.
+The development versions of mixvlmc and blvim are on my
+[R-universe](https://fabrice-rossi.r-universe.dev/), ready to install. The
+[developer diary](blog/index.qmd) follows their releases and development.
 
 ## Latest posts
 

@@ -11,6 +11,9 @@ about:
     - icon: github
       text: GitHub
       href: https://github.com/fabrice-rossi
+    - icon: r-universe
+      text: R-universe
+      href: https://fabrice-rossi.r-universe.dev/
     - icon: mortarboard-fill
       text: Google Scholar
       href: https://scholar.google.com/citations?user=SrbBAwcAAAAJ
@@ -26,3 +29,5 @@ about:
 ---
 
 [Fabrice Rossi's](http://apiacoa.org/index.en.html) [GitHub](https://github.com/fabrice-rossi) oriented web site.
+The development versions of his R packages are on his
+[R-universe](https://fabrice-rossi.r-universe.dev/).
