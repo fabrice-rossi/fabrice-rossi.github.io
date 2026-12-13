@@ -2,7 +2,6 @@
 title: "blvim: a greedy search for the best equilibria"
 description: "The development version of blvim explores a grid of parameters with a greedy search, which finds better equilibria than many random starting points, in less time"
 date: "12/13/2026"
-draft: true
 # thumbnail of the listings and Open Graph image (blog/_terracotta.R)
 image: thumbnails/blvim-greedy-light.png
 categories:
