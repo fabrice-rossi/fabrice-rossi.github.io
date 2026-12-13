@@ -10,7 +10,803 @@
 <atom:link href="https://fabrice-rossi.github.io/blog/index.xml" rel="self" type="application/rss+xml"/>
 <description></description>
 <generator>quarto-1.10.19</generator>
-<lastBuildDate>Fri, 11 Dec 2026 23:00:00 GMT</lastBuildDate>
+<lastBuildDate>Sat, 12 Dec 2026 23:00:00 GMT</lastBuildDate>
+<item>
+  <title>blvim: a greedy search for the best equilibria</title>
+  <link>https://fabrice-rossi.github.io/blog/posts/blvim-greedy.html</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p>This post is the fifth of a short series on the novelties of the development version of blvim, one feature per post. The <a href="../../blog/posts/blvim-potential.html">first one</a> showed that the equilibria of the Boltzmann–Lotka–Volterra (BLV) model are the peaks of a potential, which has in general many local maxima for <img src="https://latex.codecogs.com/png.latex?%5Calpha%3E1">. <code>blvim()</code> climbs this landscape from several starting points and keeps the highest peak it finds, but nothing guarantees that it is the highest peak of the landscape. This one is about a better way to find the best equilibria of a whole grid of parameters, with <code>grid_blvim()</code>.</p>
+<p>As before, the development version can be installed from <a href="https://fabrice-rossi.r-universe.dev/blvim">R-universe</a></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">install.packages</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"blvim"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">repos =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"https://fabrice-rossi.r-universe.dev"</span>)</span></code></pre></div></div>
+</div>
+<p>and loaded together with ggplot2 for the figures.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(blvim)</span>
+<span id="cb2-2"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(ggplot2)</span></code></pre></div></div>
+</div>
+<section id="neighbours-know-better" class="level2">
+<h2 class="anchored" data-anchor-id="neighbours-know-better">Neighbours know better</h2>
+<p><code>grid_blvim()</code> computes a model for each pair of parameters <img src="https://latex.codecogs.com/png.latex?(%5Calpha,%20%5Cbeta)"> of a grid. Until now, the models were computed independently, each one from the same kind of random starting points. But the models of neighbouring pairs of parameters are often similar, and the best equilibrium of one of them is an excellent starting point for the others. This is the idea of the new greedy search, <code>search = "greedy"</code>:</p>
+<ul>
+<li>for each value of <img src="https://latex.codecogs.com/png.latex?%5Calpha">, the models are computed in decreasing order of <img src="https://latex.codecogs.com/png.latex?%5Cbeta">, that is from the shortest range of interaction <img src="https://latex.codecogs.com/png.latex?1/%5Cbeta"> to the longest one. The first one starts from the configuration of a very large <img src="https://latex.codecogs.com/png.latex?%5Cbeta">, where each origin sends all its production to its cheapest destination, and each of the next ones from the equilibrium of the previous value of <img src="https://latex.codecogs.com/png.latex?%5Cbeta">;</li>
+<li>from each equilibrium, a local search tries to deactivate an active destination, to reactivate an inactive one, or to swap an active destination with a nearby inactive one, as long as the potential increases;</li>
+<li>finally, each model is restarted from the equilibria of its neighbours on the grid, until none of them improves.</li>
+</ul>
+</section>
+<section id="european-cities" class="level2">
+<h2 class="anchored" data-anchor-id="european-cities">European cities</h2>
+<p>We use the 21 European cities of the <code>eurodist</code> data set of R, with the road distances between them, as in <code>vignette("grid")</code>, on a grid of <img src="https://latex.codecogs.com/png.latex?30%5Ctimes%2030"> pairs of parameters. The approximate positions of the cities are only used by the maps.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Positions of the cities</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1">eurodist_names <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labels</span>(eurodist)</span>
+<span id="cb3-2">eurodist_names[<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">match</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Lyons"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Marseilles"</span>), eurodist_names)] <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span></span>
+<span id="cb3-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Lyon"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Marseille"</span>)</span>
+<span id="cb3-4">eurodist_positions <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cbind</span>(</span>
+<span id="cb3-5">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">longitude =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(</span>
+<span id="cb3-6">    <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">23.73</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2.15</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4.34</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.81</span>, <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.58</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">6.95</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">12.57</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">6.12</span>, <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5.35</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10.12</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4.11</span>,</span>
+<span id="cb3-7">    <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">9.17</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4.83</span>, <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3.70</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5.38</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8.91</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">11.60</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2.32</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">12.55</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">18.07</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">16.38</span></span>
+<span id="cb3-8">  ),</span>
+<span id="cb3-9">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">latitude =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(</span>
+<span id="cb3-10">    <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">37.97</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">41.31</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">50.89</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">50.93</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">49.65</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">50.84</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">55.68</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">46.21</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">36.11</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">53.58</span>,</span>
+<span id="cb3-11">    <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">51.97</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">38.71</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">45.76</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">40.48</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">43.28</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">45.48</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">48.12</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">48.88</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">41.90</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">59.33</span>,</span>
+<span id="cb3-12">    <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">48.17</span></span>
+<span id="cb3-13">  )</span>
+<span id="cb3-14">)</span></code></pre></div></div>
+</details>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1">eurodist_matrix <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.matrix</span>(eurodist) <span class="do" style="color: #5E5E5E;
+background-color: null;
+font-style: italic;">## in km</span></span>
+<span id="cb4-2"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">dimnames</span>(eurodist_matrix) <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(eurodist_names, eurodist_names)</span>
+<span id="cb4-3">production <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rep</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">21</span>)</span>
+<span id="cb4-4">alphas <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">seq</span>(<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.05</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.75</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">length.out =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">30</span>)</span>
+<span id="cb4-5">betas <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">seq</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">50</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">750</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">length.out =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">30</span>)</span></code></pre></div></div>
+</div>
+<p>We compare the greedy search with independent ascents from 100 random starting points for each model, the same ones for all the pairs of parameters (<code>shared_start = TRUE</code>).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">set.seed</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb5-2">random_time <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">system.time</span>(</span>
+<span id="cb5-3">  random_models <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">grid_blvim</span>(eurodist_matrix, production, alphas, betas,</span>
+<span id="cb5-4">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">blvim_initialise</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">n =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">100</span>),</span>
+<span id="cb5-5">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">bipartite =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">iter_max =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4000</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">shared_start =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span></span>
+<span id="cb5-6">  )</span>
+<span id="cb5-7">)</span>
+<span id="cb5-8"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">set.seed</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>) <span class="do" style="color: #5E5E5E;
+background-color: null;
+font-style: italic;">## the local search draws its moves at random when they are many</span></span>
+<span id="cb5-9">greedy_time <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">system.time</span>(</span>
+<span id="cb5-10">  greedy_models <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">grid_blvim</span>(eurodist_matrix, production, alphas, betas,</span>
+<span id="cb5-11">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">bipartite =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">iter_max =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4000</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">search =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"greedy"</span></span>
+<span id="cb5-12">  )</span>
+<span id="cb5-13">)</span>
+<span id="cb5-14"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rbind</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">random =</span> random_time, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">greedy =</span> greedy_time)[, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"elapsed"</span>]</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>random greedy 
+18.972  9.017 </code></pre>
+</div>
+</div>
+<p>The greedy search is about twice as fast. Its models are also better:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1">comparison <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sim_df</span>(greedy_models)[<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"alpha"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"beta"</span>)]</span>
+<span id="cb7-2">comparison<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>random <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sapply</span>(random_models, sim_potential)</span>
+<span id="cb7-3">comparison<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>greedy <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sapply</span>(greedy_models, sim_potential)</span>
+<span id="cb7-4">comparison<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>difference <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> comparison<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>greedy <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> comparison<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>random</span>
+<span id="cb7-5"><span class="do" style="color: #5E5E5E;
+background-color: null;
+font-style: italic;">## equal potentials up to the precision of the ascents</span></span>
+<span id="cb7-6">tolerance <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1e-6</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">pmax</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">abs</span>(comparison<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>random))</span>
+<span id="cb7-7">comparison<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>best <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cut</span>(comparison<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>difference <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> tolerance,</span>
+<span id="cb7-8">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">Inf</span>, <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">Inf</span>),</span>
+<span id="cb7-9">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">labels =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"random starts"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"same equilibrium"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"greedy search"</span>)</span>
+<span id="cb7-10">)</span>
+<span id="cb7-11"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">table</span>(comparison<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>best)</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+   random starts same equilibrium    greedy search 
+              10              780              110 </code></pre>
+</div>
+</div>
+<p>The greedy search finds a higher peak for 110 of the 900 models, while the random starting points do better for only 10 models. The figure shows where the two methods differ on the grid, with the difference between their potentials.</p>
+<div class="cell" data-renderings="[&quot;light&quot;,&quot;dark&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1">grid_plot <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggplot</span>(comparison, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> beta, alpha)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb9-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_point</span>(</span>
+<span id="cb9-3">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">subset</span>(comparison, best <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"same equilibrium"</span>),</span>
+<span id="cb9-4">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">from_theme</span>(ink)), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.3</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">alpha =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.4</span></span>
+<span id="cb9-5">  ) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb9-6">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_point</span>(</span>
+<span id="cb9-7">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">subset</span>(comparison, best <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">!=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"same equilibrium"</span>),</span>
+<span id="cb9-8">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">abs</span>(difference), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> best)</span>
+<span id="cb9-9">  ) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb9-10">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_size_area</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">max_size =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb9-11">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(</span>
+<span id="cb9-12">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Range of interaction (km)"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">expression</span>(alpha),</span>
+<span id="cb9-13">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"difference"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"best equilibrium"</span></span>
+<span id="cb9-14">  )</span>
+<span id="cb9-15">grid_plot</span></code></pre></div></div>
+<div class="cell-output-display light-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-greedy_files/figure-html/unnamed-chunk-8-1.png" class="img-fluid figure-img" alt="The 30 by 30 grid of the parameters, with the range of interaction from 50 to 750 km on the horizontal axis and alpha from 1.05 to 1.75 on the vertical axis. Most of the models are tiny dots: the two methods find the same equilibrium. The models where the greedy search is better, shown by larger disks of one colour whose area gives the difference of the potentials (up to about 0.35), form a diagonal band, from ranges of about 150 to 400 km for the largest alpha to about 750 km for the smallest one. The few models where the random starting points are better, with tiny differences, lie at shorter ranges, between 150 and 300 km, for alpha below 1.35."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display dark-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-greedy_files/figure-html/unnamed-chunk-8-2.png" class="img-fluid figure-img" alt="The 30 by 30 grid of the parameters, with the range of interaction from 50 to 750 km on the horizontal axis and alpha from 1.05 to 1.75 on the vertical axis. Most of the models are tiny dots: the two methods find the same equilibrium. The models where the greedy search is better, shown by larger disks of one colour whose area gives the difference of the potentials (up to about 0.35), form a diagonal band, from ranges of about 150 to 400 km for the largest alpha to about 750 km for the smallest one. The few models where the random starting points are better, with tiny differences, lie at shorter ranges, between 150 and 300 km, for alpha below 1.35."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The gains of the greedy search are concentrated in a diagonal band of the grid, the transition between the configurations with several active cities, for short ranges, and those where a single city attracts most of the flows, for long ranges. In most cases, the better equilibrium found by the greedy search keeps one more city active, an isolated one such as Athens or Stockholm, which then keeps its own production.</p>
+<p>The largest difference is a good example of the traps of the landscape.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1">largest <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">which.max</span>(comparison<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>difference)</span>
+<span id="cb10-2">comparison[largest, ]</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       alpha        beta   random   greedy difference          best
+329 1.725862 0.003431953 3.838267 4.187089  0.3488216 greedy search</code></pre>
+</div>
+</div>
+<p>With 100 random starting points, the best equilibrium of this model has two active cities: Lyon, which attracts almost all the trips, and Athens, too far away from Lyon, which keeps its own production. The greedy search finds a higher peak, with a third active city: Stockholm keeps 90% of its production, instead of sending all of it to Lyon. Such a configuration, where a remote city survives on its own, is rarely reached from random starting points, even from 100 of them. The maps of the two equilibria are drawn with <code>grid_autoplot()</code>, one panel per method, over the countries of Europe (see the <a href="../../blog/posts/blvim-graphics.html">previous post</a>).</p>
+<div class="cell" data-renderings="[&quot;light&quot;,&quot;dark&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1">pair <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sim_list</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(random_models[[largest]], greedy_models[[largest]]))</span>
+<span id="cb12-2"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">destination_positions</span>(pair) <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> eurodist_positions</span>
+<span id="cb12-3">pair_df <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sim_df</span>(pair)</span>
+<span id="cb12-4">pair_df<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>search <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"100 random starts"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"greedy search"</span>)</span>
+<span id="cb12-5">countries <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_sf</span>(</span>
+<span id="cb12-6">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data =</span> rnaturalearth<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ne_countries</span>(</span>
+<span id="cb12-7">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">scale =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"medium"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">continent =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Europe"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">returnclass =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"sf"</span></span>
+<span id="cb12-8">  ),</span>
+<span id="cb12-9">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">linewidth =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.2</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">inherit.aes =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span></span>
+<span id="cb12-10">)</span>
+<span id="cb12-11"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">grid_autoplot</span>(pair_df, search,</span>
+<span id="cb12-12">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">with_positions =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">show_attractiveness =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">with_names =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>,</span>
+<span id="cb12-13">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">cut_off =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.05</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">background =</span> countries</span>
+<span id="cb12-14">) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb12-15">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">coord_sf</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">crs =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"epsg:4326"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb12-16">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb12-17">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">panel.spacing =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">unit</span>(<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.5</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"lines"</span>))</span></code></pre></div></div>
+<div class="cell-output-display light-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-greedy_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid figure-img" alt="Two maps of the flows between the 21 European cities, over the countries of Europe, with disks whose area gives the attractiveness of the active cities, for the best equilibrium of 100 random starting points on the left and for the one of the greedy search on the right. On both maps, thick arrows converge on Lyon, the largest disk, from all the cities but Athens, which has a small disk. On the left, a long arrow goes from Stockholm to Lyon. On the right, this arrow is gone and Stockholm has a small disk."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display dark-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-greedy_files/figure-html/unnamed-chunk-11-2.png" class="img-fluid figure-img" alt="Two maps of the flows between the 21 European cities, over the countries of Europe, with disks whose area gives the attractiveness of the active cities, for the best equilibrium of 100 random starting points on the left and for the one of the greedy search on the right. On both maps, thick arrows converge on Lyon, the largest disk, from all the cities but Athens, which has a small disk. On the left, a long arrow goes from Stockholm to Lyon. On the right, this arrow is gone and Stockholm has a small disk."></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="fine-tuning" class="level2">
+<h2 class="anchored" data-anchor-id="fine-tuning">Fine tuning</h2>
+<p>The options of the greedy search are set with the new function <code>blvim_greedy_control()</code>. Each round of the local search considers all the deactivations and all the reactivations, for up to 100 destinations (<code>max_trials</code>), and accepts by default the first move that increases the potential, or with <code>improvement = "best"</code> the best move of the round. It can be followed by <code>random_restarts</code> ascents from random configurations with about as many active destinations as the best equilibrium. In this example, neither of these two options changes any equilibrium, but the restarts from the neighbours on the grid matter: without them, the greedy search is a little faster, but misses the best equilibrium of several models.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">set.seed</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb13-2">no_neighbours <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">grid_blvim</span>(eurodist_matrix, production, alphas, betas,</span>
+<span id="cb13-3">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">bipartite =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">iter_max =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4000</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">search =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"greedy"</span>,</span>
+<span id="cb13-4">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">greedy_control =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">blvim_greedy_control</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">neighbours =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span>)</span>
+<span id="cb13-5">)</span>
+<span id="cb13-6">no_neighbours_potential <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sapply</span>(no_neighbours, sim_potential)</span>
+<span id="cb13-7"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sum</span>(no_neighbours_potential <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;</span> comparison<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>greedy <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1e-6</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">abs</span>(comparison<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>greedy))</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 14</code></pre>
+</div>
+</div>
+<p>The greedy search is not guaranteed to find the highest peak either, as shown by the 10 models where the random starting points do slightly better (by at most 0.03, ten times less than the largest gains of the greedy search). The boundaries between the regions of the grid must thus still be interpreted with care. But it finds better equilibria than 100 random starting points, in about half the time. More details on the moves of the local search are given in the Greedy search section of <code>?grid_blvim</code>, and the European cities are analysed with it in <a href="https://fabrice-rossi.github.io/blvim/articles/grid.html">vignette(“grid”)</a>.</p>
+</section>
+<section id="also-new" class="level2">
+<h2 class="anchored" data-anchor-id="also-new">Also new</h2>
+<p>A few smaller changes came with the greedy search:</p>
+<ul>
+<li>the local search is also available for a single model: <code>blvim(..., search = "local")</code> improves the best run of the starting points with the same moves, with the options given by its <code>greedy_control</code> argument;</li>
+<li><code>sim_runs()</code> and <code>sim_df_runs()</code> (see the <a href="../../blog/posts/blvim-potential.html">first post</a>) now select the best runs by their potential: <code>top = 4</code> keeps the four best ones and <code>potential_gap</code> those whose potential is within a relative gap of the best one. Distinct but similar peaks generally have different active destinations, which no tolerance on the attractivenesses can group;</li>
+<li>the new <code>first_step</code> parameter of <code>blvim_gradient_control()</code> limits the length of the first step of the gradient ascent. The local search uses it after a reactivation, so that the reactivated destination is not pushed back to zero by a long first step;</li>
+<li>the new <code>support_size</code> argument of <code>sample_weighted_simplex()</code> prescribes the number of active destinations of the random starting points, which is used by the random restarts of the greedy search;</li>
+<li>the threshold that defines the active destinations (see the <a href="../../blog/posts/blvim-stability.html">previous post</a>) is set by the new <code>active_tolerance</code> argument of <code>blvim()</code> and <code>grid_blvim()</code> and stored in the models;</li>
+<li>the starting points are now rescaled rather than projected onto the simplex: their zero attractivenesses stay zero, and the ratios between the other ones are preserved;</li>
+<li>the French cities example of <code>vignette("grid")</code> is now a case study on the website of the package, <a href="https://fabrice-rossi.github.io/blvim/articles/french-cities.html">Bipartite flows between French cities</a>.</li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>news</category>
+  <category>code</category>
+  <category>R</category>
+  <category>blvim</category>
+  <category>Boltzmann–Lotka–Volterra Interaction Model</category>
+  <category>optimisation</category>
+  <guid>https://fabrice-rossi.github.io/blog/posts/blvim-greedy.html</guid>
+  <pubDate>Sat, 12 Dec 2026 23:00:00 GMT</pubDate>
+  <media:content url="https://fabrice-rossi.github.io/blog/posts/thumbnails/blvim-greedy-light.png" medium="image" type="image/png" height="108" width="144"/>
+</item>
 <item>
   <title>yasomi is back</title>
   <link>https://fabrice-rossi.github.io/blog/posts/yasomi-revival.html</link>
