@@ -10,7 +10,506 @@
 <atom:link href="https://fabrice-rossi.github.io/blog/index.xml" rel="self" type="application/rss+xml"/>
 <description></description>
 <generator>quarto-1.10.19</generator>
-<lastBuildDate>Sat, 12 Dec 2026 23:00:00 GMT</lastBuildDate>
+<lastBuildDate>Mon, 14 Dec 2026 23:00:00 GMT</lastBuildDate>
+<item>
+  <title>blvim: all the cores at work</title>
+  <link>https://fabrice-rossi.github.io/blog/posts/blvim-parallel.html</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p>This post is the sixth of a short series on the novelties of the development version of blvim, one feature per post. The <a href="../../blog/posts/blvim-greedy.html">previous one</a> compared two ways of exploring a grid of parameters with <code>grid_blvim()</code>: independent ascents from 100 random starting points and a greedy search. On a grid of 900 models of 21 European cities, they took about 15 and 7 seconds. The development version has become faster since, and now computes them in about 10 and 5 seconds. Larger grids, with more cities, more values of the parameters or more starting points, take much longer. This one is about using all the cores of the computer, with the <a href="https://future.futureverse.org/">future</a> framework.</p>
+<p>As before, the development version can be installed from <a href="https://fabrice-rossi.r-universe.dev/blvim">R-universe</a>, here together with the packages of the futureverse that it uses for parallel computation</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">install.packages</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"blvim"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">repos =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"https://fabrice-rossi.r-universe.dev"</span>)</span>
+<span id="cb1-2"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">install.packages</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"future"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"future.apply"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"progressr"</span>))</span></code></pre></div></div>
+</div>
+<p>and loaded together with ggplot2 for the figures.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(blvim)</span>
+<span id="cb2-2"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(ggplot2)</span></code></pre></div></div>
+</div>
+<section id="a-plan-and-nothing-else" class="level2">
+<h2 class="anchored" data-anchor-id="a-plan-and-nothing-else">A plan, and nothing else</h2>
+<p>blvim has no argument for the number of cores: like the other packages of the futureverse, it follows the <strong>plan</strong> chosen by the user with <code>future::plan()</code>. When the future.apply package is installed and the plan has several workers, the runs of the multiple starting points of <code>blvim()</code> and the models of <code>grid_blvim()</code> are spread over these workers. For instance, with four R sessions running in the background of the current one:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1">future<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">plan</span>(future<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span>multisession, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">workers =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4</span>)</span>
+<span id="cb3-2">models <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">grid_blvim</span>(costs, production, alphas, betas, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">blvim_initialise</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">n =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">20</span>))</span>
+<span id="cb3-3">future<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">plan</span>(future<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span>sequential) <span class="do" style="color: #5E5E5E;
+background-color: null;
+font-style: italic;">## back to sequential calculations</span></span></code></pre></div></div>
+</div>
+<p>The code that computes the models does not change: the same script runs sequentially on a laptop and in parallel on a workstation or on the nodes of a computing cluster, depending only on the plan.</p>
+</section>
+<section id="european-cities-again" class="level2">
+<h2 class="anchored" data-anchor-id="european-cities-again">European cities, again</h2>
+<p>We use the grid of the previous post, the 21 European cities of the <code>eurodist</code> data set of R, with <img src="https://latex.codecogs.com/png.latex?30%5Ctimes%2030"> pairs of parameters.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1">eurodist_matrix <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.matrix</span>(eurodist) <span class="do" style="color: #5E5E5E;
+background-color: null;
+font-style: italic;">## in km</span></span>
+<span id="cb4-2">production <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rep</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">21</span>)</span>
+<span id="cb4-3">alphas <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">seq</span>(<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.05</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.75</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">length.out =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">30</span>)</span>
+<span id="cb4-4">betas <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">seq</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">50</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">750</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">length.out =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">30</span>)</span></code></pre></div></div>
+</div>
+<p>Both searches are timed with 1 (sequential calculations), 2, 4, 8 and 12 workers, on a laptop with 14 cores (20 threads). The potentials of the models are kept to compare the results of the different plans.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1">workers <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">12</span>)</span>
+<span id="cb5-2">timings <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span></span>
+<span id="cb5-3">potentials <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>()</span>
+<span id="cb5-4"><span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> (w <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> workers) {</span>
+<span id="cb5-5">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> (w <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>) {</span>
+<span id="cb5-6">    future<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">plan</span>(future<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span>sequential)</span>
+<span id="cb5-7">  } <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">else</span> {</span>
+<span id="cb5-8">    future<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">plan</span>(future<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span>multisession, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">workers =</span> w)</span>
+<span id="cb5-9">  }</span>
+<span id="cb5-10">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">set.seed</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb5-11">  random_time <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">system.time</span>(</span>
+<span id="cb5-12">    random_models <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">grid_blvim</span>(eurodist_matrix, production, alphas, betas,</span>
+<span id="cb5-13">      <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">blvim_initialise</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">n =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">100</span>),</span>
+<span id="cb5-14">      <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">bipartite =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">iter_max =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4000</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">shared_start =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span></span>
+<span id="cb5-15">    )</span>
+<span id="cb5-16">  )</span>
+<span id="cb5-17">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">set.seed</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb5-18">  greedy_time <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">system.time</span>(</span>
+<span id="cb5-19">    greedy_models <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">grid_blvim</span>(eurodist_matrix, production, alphas, betas,</span>
+<span id="cb5-20">      <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">bipartite =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">iter_max =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4000</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">search =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"greedy"</span></span>
+<span id="cb5-21">    )</span>
+<span id="cb5-22">  )</span>
+<span id="cb5-23">  timings <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rbind</span>(timings, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">data.frame</span>(</span>
+<span id="cb5-24">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">workers =</span> w,</span>
+<span id="cb5-25">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">search =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"100 random starts"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"greedy search"</span>),</span>
+<span id="cb5-26">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">time =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(random_time[[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"elapsed"</span>]], greedy_time[[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"elapsed"</span>]])</span>
+<span id="cb5-27">  ))</span>
+<span id="cb5-28">  potentials[[<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.character</span>(w)]] <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(</span>
+<span id="cb5-29">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">random =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sapply</span>(random_models, sim_potential),</span>
+<span id="cb5-30">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">greedy =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sapply</span>(greedy_models, sim_potential)</span>
+<span id="cb5-31">  )</span>
+<span id="cb5-32">}</span>
+<span id="cb5-33">future<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">plan</span>(future<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span>sequential)</span></code></pre></div></div>
+</div>
+<div class="cell" data-renderings="[&quot;light&quot;,&quot;dark&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1">timing_plot <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggplot</span>(timings, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(workers, time, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> search)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb6-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_line</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb6-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_point</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb6-4">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_x_continuous</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">breaks =</span> workers) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb6-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">expand_limits</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb6-6">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"workers"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"elapsed time (s)"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb6-7">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">legend.position =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"top"</span>)</span>
+<span id="cb6-8">timing_plot</span></code></pre></div></div>
+<div class="cell-output-display light-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-parallel_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" alt="Elapsed time of the calculation of the grid of 900 models as a function of the number of workers, from 1 to 12, for the two searches. The time of the 100 random starts falls from about 10 seconds to about 3, that of the greedy search from about 5 seconds to a little over 2, with little gain beyond 4 workers for the greedy search. The greedy search is the fastest for any number of workers."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display dark-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-parallel_files/figure-html/unnamed-chunk-6-2.png" class="img-fluid figure-img" alt="Elapsed time of the calculation of the grid of 900 models as a function of the number of workers, from 1 to 12, for the two searches. The time of the 100 random starts falls from about 10 seconds to about 3, that of the greedy search from about 5 seconds to a little over 2, with little gain beyond 4 workers for the greedy search. The greedy search is the fastest for any number of workers."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The time of the independent ascents from 100 random starting points is divided by 2.8 with 4 workers, and by 3.3 with 12. The gain is less than the number of workers: the workers must be started and must load blvim, the starting points are drawn by the main session (see below), and each of the 900 models takes only about 11 milliseconds, so that the exchanges with the workers are not negligible. Larger models, or more starting points per model, make a better use of the workers.</p>
+<p>The greedy search gains less: its time is divided by 1.7 with 4 workers and by 2 with 12. Only its first phase, which follows the values of <img src="https://latex.codecogs.com/png.latex?%5Cbeta"> from the shortest range to the longest one, is parallel, with one worker for each value of <img src="https://latex.codecogs.com/png.latex?%5Calpha">. The restarts of the models from the equilibria of their neighbours on the grid remain sequential. The greedy search is nevertheless the fastest for any number of workers, and its equilibria are better, as shown in the previous post.</p>
+</section>
+<section id="same-seed-same-models" class="level2">
+<h2 class="anchored" data-anchor-id="same-seed-same-models">Same seed, same models</h2>
+<p>A parallel calculation that gives different results from the sequential one would be a poor bargain: the models of a grid must be reproducible. In blvim, they do not depend on the plan.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sapply</span>(potentials[<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>], identical, potentials[[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"1"</span>]])</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   2    4    8   12 
+TRUE TRUE TRUE TRUE </code></pre>
+</div>
+</div>
+<p>The equilibria of all the plans are not only close, they are identical, up to the last bit. Two mechanisms ensure it. The starting points generated by <code>blvim_initialise()</code> are drawn by the main session before the parallel calculation, exactly as in a sequential one, so that the workers only receive them. The greedy search draws some random numbers too, when its candidate moves are too many to be all tried or for its random restarts: each value of <img src="https://latex.codecogs.com/png.latex?%5Calpha">, and the neighbour restarts, draw them from their own streams of R’s parallel random number generator (L’Ecuyer-CMRG), created from the seed of the session before the parallel calculation.</p>
+<p>There is one exception: the workers use a single thread of the linear algebra library (see below), so that for models with 500 destinations or more, the results of a parallel calculation can differ by rounding errors from those of a sequential calculation with a multi-threaded library.</p>
+</section>
+<section id="following-the-progress" class="level2">
+<h2 class="anchored" data-anchor-id="following-the-progress">Following the progress</h2>
+<p>A long calculation is easier to wait for with a progress bar. With <code>progress = TRUE</code>, <code>grid_blvim()</code> reports the progress of a parallel calculation from the workers with the <a href="https://progressr.futureverse.org/">progressr</a> package, when it is installed: it is shown with the handlers set by <code>progressr::handlers()</code>, or a cli progress bar when none is set.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1">future<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">plan</span>(future<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span>multisession, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">workers =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8</span>)</span>
+<span id="cb9-2"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">set.seed</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb9-3">greedy_models <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">grid_blvim</span>(eurodist_matrix, production, alphas, betas,</span>
+<span id="cb9-4">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">bipartite =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">iter_max =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4000</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">search =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"greedy"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">progress =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span></span>
+<span id="cb9-5">)</span>
+<span id="cb9-6">future<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">plan</span>(future<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span>sequential)</span></code></pre></div></div>
+</div>
+<p>With workers on other computers, such as the nodes of a cluster, the plan should be created with <code>gc = FALSE</code>, for instance <code>future::plan(future::cluster, workers = cl, gc = FALSE)</code>, which avoids an exchange with each worker after each of its calculations. The section “Computing large grids” of <a href="https://fabrice-rossi.github.io/blvim/articles/grid.html">vignette(“grid”)</a> gives more details.</p>
+</section>
+<section id="threads-that-got-in-the-way" class="level2">
+<h2 class="anchored" data-anchor-id="threads-that-got-in-the-way">Threads that got in the way</h2>
+<p>The parallel work also fixed two problems of the sequential calculations on computers with many cores, where R often uses a multi-threaded linear algebra library (BLAS), such as OpenBLAS or the Intel MKL:</p>
+<ul>
+<li>the C++ code no longer lets Armadillo parallelise its element-wise operations with OpenMP. It brought no gain for the sizes of the models, and its threads competed with those of the BLAS: with both running as many threads as available cores, the gradient ascent could be dozens of times slower;</li>
+<li>the models with less than 500 destinations are computed with a single thread of the BLAS. A matrix-vector product of the gradient ascent then takes about a microsecond, less than the synchronisation of several threads, so that a single thread is faster. The new <code>blvim.threads</code> option sets the number of threads of <code>blvim()</code>, <code>grid_blvim()</code>, <code>sim_stability()</code> and <code>sim_sensitivity()</code>: <code>"auto"</code> (the default) for this rule, a number of threads, or <code>NA</code> to keep the setting of the session. The options of the package are now documented in <code>?blvim-package</code>.</li>
+</ul>
+<p>The threads of a BLAS built with OpenMP, such as the OpenMP build of OpenBLAS, are always controlled, those of the other builds when the suggested package RhpcBLASctl is installed. When models are computed in parallel by other means than future, for instance with <code>parallel::mclapply()</code>, setting <code>options(blvim.threads = 1)</code> prevents the parallel processes from competing with the threads of the BLAS for the cores.</p>
+
+
+</section>
+
+ ]]></description>
+  <category>news</category>
+  <category>code</category>
+  <category>R</category>
+  <category>blvim</category>
+  <category>Boltzmann–Lotka–Volterra Interaction Model</category>
+  <category>parallel computing</category>
+  <guid>https://fabrice-rossi.github.io/blog/posts/blvim-parallel.html</guid>
+  <pubDate>Mon, 14 Dec 2026 23:00:00 GMT</pubDate>
+  <media:content url="https://fabrice-rossi.github.io/blog/posts/thumbnails/blvim-parallel-light.png" medium="image" type="image/png" height="108" width="144"/>
+</item>
 <item>
   <title>blvim: a greedy search for the best equilibria</title>
   <link>https://fabrice-rossi.github.io/blog/posts/blvim-greedy.html</link>
