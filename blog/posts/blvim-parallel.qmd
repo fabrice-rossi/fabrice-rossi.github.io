@@ -17,6 +17,8 @@ categories:
 ```{r}
 #| include: false
 source("../_terracotta.R")
+## code of the timings, run once on an idle machine (see the script's header)
+knitr::read_chunk("data/blvim-parallel.R")
 ```
 
 This post is the sixth of a short series on the novelties of the development
@@ -63,52 +65,20 @@ computing cluster, depending only on the plan.
 
 We use the grid of the previous post, the 21 European cities of the `eurodist`
 data set of R, with $30\times 30$ pairs of parameters.
-```{r}
-eurodist_matrix <- as.matrix(eurodist) ## in km
-production <- rep(1, 21)
-alphas <- seq(1.05, 1.75, length.out = 30)
-betas <- 1 / seq(50, 750, length.out = 30)
+```{r grid-setup}
 ```
 Both searches are timed with 1 (sequential calculations), 2, 4, 8 and 12
 workers, on a laptop with 14 cores (20 threads). The potentials of the models
 are kept to compare the results of the different plans.
-```{r}
-workers <- c(1, 2, 4, 8, 12)
-timings <- NULL
-potentials <- list()
-for (w in workers) {
-  if (w == 1) {
-    future::plan(future::sequential)
-  } else {
-    future::plan(future::multisession, workers = w)
-  }
-  set.seed(0)
-  random_time <- system.time(
-    random_models <- grid_blvim(eurodist_matrix, production, alphas, betas,
-      blvim_initialise(n = 100),
-      bipartite = FALSE, iter_max = 4000, shared_start = TRUE
-    )
-  )
-  set.seed(0)
-  greedy_time <- system.time(
-    greedy_models <- grid_blvim(eurodist_matrix, production, alphas, betas,
-      bipartite = FALSE, iter_max = 4000, search = "greedy"
-    )
-  )
-  timings <- rbind(timings, data.frame(
-    workers = w,
-    search = c("100 random starts", "greedy search"),
-    time = c(random_time[["elapsed"]], greedy_time[["elapsed"]])
-  ))
-  potentials[[as.character(w)]] <- list(
-    random = sapply(random_models, sim_potential),
-    greedy = sapply(greedy_models, sim_potential)
-  )
-}
-future::plan(future::sequential)
+```{r grid-timings}
+#| eval: false
 ```
 ```{r}
 #| include: false
+## results of the code above, saved by data/blvim-parallel.R
+timings <- read.csv("data/blvim-parallel-timings.csv")
+potentials <- readRDS("data/blvim-parallel-potentials.rds")
+workers <- unique(timings$workers)
 ## speed-ups quoted in the text
 random_times <- timings$time[timings$search == "100 random starts"]
 greedy_times <- timings$time[timings$search == "greedy search"]

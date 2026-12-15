@@ -1,0 +1,11 @@
+"workers","search","time"
+1,"100 random starts",10.19
+1,"greedy search",4.756
+2,"100 random starts",5.994
+2,"greedy search",3.393
+4,"100 random starts",3.601
+4,"greedy search",2.77
+8,"100 random starts",2.873
+8,"greedy search",2.411
+12,"100 random starts",3.119
+12,"greedy search",2.343

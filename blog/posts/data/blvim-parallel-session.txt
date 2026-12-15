@@ -1,0 +1,39 @@
+Date: 2026-12-15 23:36:56 CET
+Model name:                              12th Gen Intel(R) Core(TM) i9-12900H
+Thread(s) per core:                      2
+Core(s) per socket:                      14
+Socket(s):                               1
+Power profile: performance
+Load average before the run: 1.03 3.75 7.18 1/2257 854555
+
+R version 4.6.2 (2026-10-29)
+Platform: x86_64-pc-linux-gnu
+Running under: Ubuntu 24.04.5 LTS
+
+Matrix products: default
+BLAS:   /usr/lib/x86_64-linux-gnu/openblas-openmp/libblas.so.3 
+LAPACK: /usr/lib/x86_64-linux-gnu/openblas-openmp/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0
+
+locale:
+ [1] LC_CTYPE=fr_FR.UTF-8       LC_NUMERIC=C              
+ [3] LC_TIME=fr_FR.UTF-8        LC_COLLATE=fr_FR.UTF-8    
+ [5] LC_MONETARY=fr_FR.UTF-8    LC_MESSAGES=fr_FR.UTF-8   
+ [7] LC_PAPER=fr_FR.UTF-8       LC_NAME=C                 
+ [9] LC_ADDRESS=C               LC_TELEPHONE=C            
+[11] LC_MEASUREMENT=fr_FR.UTF-8 LC_IDENTIFICATION=C       
+
+time zone: Europe/Paris
+tzcode source: system (glibc)
+
+attached base packages:
+[1] stats     graphics  utils     datasets  grDevices methods   base     
+
+other attached packages:
+[1] blvim_0.2.0
+
+loaded via a namespace (and not attached):
+ [1] compiler_4.6.2      parallelly_1.48.0   cli_3.6.6          
+ [4] parallel_4.6.2      tools_4.6.2         future.apply_1.20.2
+ [7] listenv_1.0.0       Rcpp_1.1.2          codetools_0.2-20   
+[10] digest_0.6.39       globals_0.19.1      lifecycle_1.0.5    
+[13] RhpcBLASctl_0.23-42 rlang_1.3.0         future_1.75.0      
