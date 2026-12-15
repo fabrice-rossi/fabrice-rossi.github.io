@@ -2,7 +2,6 @@
 title: "blvim: all the cores at work"
 description: "The development version of blvim computes its models in parallel with the future framework, with the same results whatever the number of workers, and keeps the threads of the linear algebra library out of the way"
 date: "12/15/2026"
-draft: true
 # thumbnail of the listings and Open Graph image (blog/_terracotta.R)
 image: thumbnails/blvim-parallel-light.png
 categories:
@@ -25,10 +24,11 @@ This post is the sixth of a short series on the novelties of the development
 version of blvim, one feature per post. The [previous one](blvim-greedy.qmd)
 compared two ways of exploring a grid of parameters with `grid_blvim()`:
 independent ascents from 100 random starting points and a greedy search. On a
-grid of 900 models of 21 European cities, they took about 15 and 7 seconds.
-Larger grids, with more cities, more values of the parameters or more starting
-points, take much longer. This one is about using all the cores of the
-computer, with the [future](https://future.futureverse.org/) framework.
+grid of 900 models of 21 European cities, they took about 15 and 7 seconds. The
+development version has become faster since, and now computes them in about 10
+and 5 seconds. Larger grids, with more cities, more values of the parameters or
+more starting points, take much longer. This one is about using all the cores of
+the computer, with the [future](https://future.futureverse.org/) framework.
 
 As before, the development version can be installed from
 [R-universe](https://fabrice-rossi.r-universe.dev/blvim), here together with
@@ -91,8 +91,8 @@ speedup <- function(times, w) round(times[1] / times[workers == w], 1)
 #| fig-alt: >
 #|   Elapsed time of the calculation of the grid of 900 models as a function
 #|   of the number of workers, from 1 to 12, for the two searches. The time of
-#|   the 100 random starts falls from more than 15 seconds to less than 5, that
-#|   of the greedy search from about 8 seconds to less than 4, with little gain
+#|   the 100 random starts falls from about 10 seconds to about 3, that of the
+#|   greedy search from about 5 seconds to a little over 2, with little gain
 #|   beyond 4 workers for the greedy search. The greedy search is the fastest for
 #|   any number of workers.
 timing_plot <- ggplot(timings, aes(workers, time, colour = search)) +
