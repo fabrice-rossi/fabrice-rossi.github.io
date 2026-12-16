@@ -1,0 +1,448 @@
+---
+title: "Second release of blvim"
+description: "blvim 0.2.0 is available on the CRAN: much faster equilibria, a search for the best ones, analyses of their stability, better maps, parallel computation and more"
+date: "12/16/2026"
+# thumbnail of the listings and Open Graph image: the logo of the package at the time
+image: thumbnails/blvim-logo-0-2.png
+categories:
+  - news
+  - code
+  - R
+  - blvim
+  - Boltzmann–Lotka–Volterra Interaction Model
+  - CRAN
+  - visualisation
+  - optimisation
+---
+
+```{r}
+#| include: false
+source("../_terracotta.R")
+## code of the timings, run once on an idle machine (see the script's header)
+knitr::read_chunk("data/blvim-0-2.R")
+```
+
+I am happy to announce the second release of
+[blvim](https://cran.r-project.org/package=blvim), version 0.2.0. The package
+computes the equilibria of Alan Wilson's
+[Boltzmann–Lotka–Volterra](http://dx.doi.org/10.1098/rsif.2007.1288) (BLV)
+interaction model, popular in [archaeology](blvim-alpha.qmd#archaeology), and
+provides tools to explore and represent them. It can be installed from the CRAN
+as usual
+```{r, eval = FALSE}
+install.packages("blvim")
+```
+and loaded together with ggplot2 for the figures.
+```{r}
+#| message: false
+library(blvim)
+library(ggplot2)
+```
+
+This is a large release: blvim computes the equilibria much faster, helps to
+find the best of them, analyses them and represents them in many new ways. I
+have presented its main novelties in a series of six posts on the development
+version, one feature per post:
+
+1. [the potential](blvim-potential.qmd): blvim maximises the potential of
+   Osawa, Akamatsu and Kogure, whose peaks are the stable equilibria of the BLV
+   model. A projected gradient ascent reaches them much faster than the
+   historical BLV updates, its duality gap tells when to stop, and the
+   potential compares the equilibria reached from several starting points;
+2. [the Newton method](blvim-newton.qmd): for $\alpha<1$, the potential has a
+   single peak, which a Newton method reaches in a few iterations, even when
+   some attractivenesses are astronomically small;
+3. [the stability of the equilibria](blvim-stability.qmd): `sim_stability()`
+   and `sim_sensitivity()` measure how stable an equilibrium is and how it
+   moves with $\alpha$ and $\beta$;
+4. [better maps](blvim-graphics.qmd): flows over any background, names clear of
+   the disks and the arrows, catchment areas and main flows, any value of the
+   locations on a map, colours mapped to their variables, and summaries of
+   collections of models;
+5. [the greedy search](blvim-greedy.qmd): `grid_blvim(search = "greedy")`
+   explores a grid of parameters by restarting each model from its neighbours,
+   and finds better equilibria than many random starting points, in less time;
+6. [parallel computation](blvim-parallel.qmd): blvim spreads its calculations
+   over the workers of the future framework, with the same results whatever
+   their number.
+
+The numbers and figures of these posts were computed with development versions
+of the package: blvim 0.2.0 is faster, and some of its results differ slightly.
+One argument was also renamed: `potential_gap` of `sim_runs()` and
+`sim_df_runs()`, mentioned in the post on the greedy search, is now `max_loss`,
+the potential that a run may lose relative to the best one, per unit of
+production by default and as a relative gap with `loss_type = "relative"`.
+
+This post presents the other novelties: a helper for the location data, two
+new representations of collections of models, a dedicated algorithm for
+$\alpha=1$, new data sets and new documentation. As usual, the
+[NEWS](https://fabrice-rossi.github.io/blvim/news/index.html) lists all the
+changes. Several of them break compatibility with blvim 0.1.1: please read at
+least the [main ones](#breaking-changes) at the end of this post before updating
+your code.
+
+## Location data from a data frame
+
+The names, positions and variables of the locations are given to `blvim()` and
+`grid_blvim()` as a list, which the [post on the graphics](blvim-graphics.qmd)
+built by hand for the 15 largest cities of the `french_cities` data set. The new
+function
+`location_data()` builds it from the columns of a data frame, chosen
+with the tidy selection of the tidyverse, which can also rename them.
+```{r}
+cities <- french_cities[1:15, ]
+locations <- location_data(cities,
+  names = name,
+  positions = c(longitude = th_longitude, latitude = th_latitude),
+  variables = c(region, population)
+)
+str(locations)
+```
+The names of the position columns become the titles of the axes of the maps.
+`location_data()` also accepts an sf object of points, whose coordinates give
+the positions.
+```{r}
+cities_sf <- sf::st_as_sf(cities,
+  coords = c("th_longitude", "th_latitude"), crs = 4326
+)
+sf_locations <- location_data(cities_sf, names = name, variables = population)
+```
+
+We compute again the collection of 15 models of the post on the graphics, a
+small grid of parameters around $\alpha=1.25$ and a range of interaction
+$1/\beta$ of 100 km, each model being the best equilibrium found from 20
+random starting points.
+```{r}
+distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km
+production <- rep(1, 15)
+set.seed(2)
+models <- grid_blvim(distances, production,
+  alphas = c(1.2, 1.25, 1.3), betas = 1 / seq(80, 120, by = 10),
+  blvim_initialise(n = 20),
+  bipartite = FALSE, origin_data = locations, destination_data = locations
+)
+```
+
+## Certain flows
+
+The map of a collection draws the median flows over their upper quantiles. A
+large median flow is certain, but a small one can be a flow present in all the
+models, or a large flow present in a few of them only. The new
+`flows = "presence"` answers this question directly: the width of each arrow
+gives the share of the models in which the flow carries at least 5% of the
+trips of its origin (`presence_threshold`), whatever its size. The maps are
+drawn over the countries of Europe from
+[Natural Earth](https://www.naturalearthdata.com/), as in the previous posts.
+```{r}
+countries <- geom_sf(
+  data = rnaturalearth::ne_countries(
+    scale = "medium", continent = "Europe", returnclass = "sf"
+  ),
+  linewidth = 0.2, inherit.aes = FALSE
+)
+```
+```{r}
+#| renderings: [light, dark]
+#| fig-width: 6
+#| fig-height: 5
+#| fig-alt: >
+#|   Map of the flows present in the 15 models, over the countries of Europe,
+#|   as arrows whose width gives the share of the models in which each flow
+#|   carries at least 5% of the trips of its origin. The thickest arrows go
+#|   to Paris from Lille, Reims and Le Havre, to Marseille from Nice,
+#|   Montpellier, Toulon and Saint-Étienne, to Lyon from Saint-Étienne and
+#|   Montpellier, to Rennes from Nantes, to Toulouse from Montpellier, and
+#|   between Toulouse and Bordeaux in both directions. Thinner arrows go for
+#|   instance to Paris from Nantes, Rennes and Strasbourg, and from Rennes to
+#|   Nantes.
+autoplot(models, "presence",
+  with_positions = TRUE, with_names = TRUE, background = countries
+) +
+  coord_sf(crs = "epsg:4326") +
+  labs(x = NULL, y = NULL)
+```
+The flows of Lille, Reims and Le Havre to Paris are present in all the models,
+and those of Nice, Montpellier and Toulon to Marseille in all but one.
+Montpellier, between three centres, sends at least 5% of its trips to
+Marseille, Lyon and Toulouse in most models. Other flows are present in a part
+of the models only, such as the flow of Nantes to Paris, in two thirds of them,
+or the flow of Rennes to Nantes, in a third. `cut_off = 0.5` would keep only
+the flows present in at least half the models.
+
+## Competing centres
+
+The [post on the graphics](blvim-graphics.qmd) showed with `flows = "activity"`
+the share of the models in which each city is active: Paris, Toulouse,
+Strasbourg and Bordeaux in all of them, Lille in about half of them, Reims and
+Le Havre in a third. These shares do not say whether two cities are active in
+the same models or in different ones, that is whether they coexist or compete.
+The new `flows = "coactivation"` shows it with a heatmap of the correlations
+of the activity of the cities: close to 1 for cities active in the same models,
+close to -1 for cities active in alternation.
+```{r}
+#| renderings: [light, dark]
+#| fig-width: 7
+#| fig-height: 6
+#| fig-alt: >
+#|   Heatmap of the correlations of the activity of 11 cities over the 15
+#|   models, with the value in each cell, from red for -1 to blue for 1. The
+#|   cities are ordered so that the groups of cities active together are
+#|   contiguous, and the diagonal gives the share of the models in which each
+#|   city is active. Reims, Le Havre, Nice and Lille form a block of strong
+#|   positive correlations, between 0.64 and 1, and Saint-Étienne,
+#|   Montpellier and Toulon one of weaker positive correlations, between 0.29
+#|   and 0.68. Lyon and Saint-Étienne have a correlation of -1, as Marseille
+#|   and Toulon, and Rennes and Nantes one of -0.55. The caption
+#|   names the cities that are not shown, active in all the models.
+autoplot(models, "coactivation", with_names = TRUE)
+```
+Only the cities whose activity varies are shown: Paris, Toulouse, Strasbourg
+and Bordeaux, active in all the models, are left out, as the caption says. The
+heatmap reveals substitutions between neighbours. Lyon is inactive in three
+models, the only ones where Saint-Étienne is active, hence their correlation
+of -1: Saint-Étienne then replaces Lyon. Likewise, Toulon replaces Marseille in
+the only model where Marseille is inactive, in which Saint-Étienne and
+Montpellier are active too, hence their positive correlations. Nantes is active
+in the two models where Rennes is not, but also with Rennes in three other
+models, hence a weaker correlation of -0.55.
+These substitutions explain the reversed flows between these cities noted in
+the post on the graphics: the inactive city of a pair sends its visitors to
+the active one. In contrast, Reims and Le Havre are always active together, and
+most of the time with Nice and Lille: these small centres survive together, in
+the models with the shortest ranges of interaction, 80 and 90 km. With 15
+models, some of these values rest on one or two models only: a larger
+collection gives more reliable measures.
+
+With `coactivation_measure = "conditional"`, the heatmap shows instead the share
+of the models in which a city is active among those in which another one is,
+which reveals the nesting of the centres, such as a small centre that exists
+only with a larger one. The measures are computed by the new function
+`grid_sim_coactivation()`.
+
+## α = 1, at last
+
+The [post on the Newton method](blvim-newton.qmd) ended with a question: for
+$\alpha=1$, the potential is concave, but its peak can lie on a face of the
+landscape, where some destinations vanish, and the Newton method does not apply.
+The development version used the projected gradient ascent there, as for
+$\alpha>1$. For $\alpha=1$, the maximisation of the potential is the estimation
+of the proportions of a mixture with known components, a classical problem of
+statistics, whose EM algorithm is the historical BLV update. It is often
+ill-conditioned: nearby destinations play almost the same role, which slows
+down both the gradient ascent and the BLV update.
+
+The `"automatic"` algorithm now uses for $\alpha=1$ a **sequential quadratic
+programming** method, as [Kim et al. (2020)](https://doi.org/10.1080/10618600.2019.1689985)
+for mixtures. Each iteration maximises a quadratic approximation of the
+potential with the constraint that the attractivenesses are non-negative, with
+an active set method that switches the destinations on and off one at a time.
+As it uses the second derivatives of the potential, the method is not slowed
+down by the ill-conditioning. We use all the 121 cities of the data set, with
+unit productions and a range of interaction of 100 km.
+```{r}
+all_distances <- french_cities_distances / 1000 ## convert to km
+all_production <- rep(1, 121)
+start <- rep(1, 121)
+sqp_model <- blvim(all_distances, all_production, 1, 1 / 100, start,
+  bipartite = FALSE
+)
+sim_diagnostic(sqp_model)
+```
+The method converges in `r sim_iterations(sqp_model)` iterations. As the
+potential is concave, the duality gap bounds the distance to the maximum
+potential: the result is a certified global maximum. The projected gradient
+ascent, still available with `algorithm = "gradient_z"`, needs more than 2,000
+iterations.
+```{r}
+gradient_model <- blvim(all_distances, all_production, 1, 1 / 100, start,
+  bipartite = FALSE, algorithm = "gradient_z"
+)
+sim_diagnostic(gradient_model)
+```
+The historical BLV update, with `algorithm = "linear"`, is much slower, and
+`blvim()` warns about it.
+```{r}
+linear_model <- blvim(all_distances, all_production, 1, 1 / 100, start,
+  bipartite = FALSE, algorithm = "linear"
+)
+sim_diagnostic(linear_model)
+```
+It stops for slow convergence, far from the maximum, with
+`r sum(sim_active(linear_model))` cities still active instead of
+`r sum(sim_active(sqp_model))` (see `sim_active()`). As the maximum potential
+does not depend on the starting point, `blvim()` uses a single starting point
+for $\alpha=1$, as for $\alpha<1$, and says so.
+
+The number of iterations of the gradient ascent depends a lot on the range of
+interaction, while the sequential quadratic programming needs a handful of them
+for any range. We compute the models of the two algorithms for 50 ranges, from
+20 to 1000 km, and time them on a laptop.
+```{r alpha-one-ranges}
+#| eval: false
+```
+```{r}
+#| include: false
+## results of the code above, saved by data/blvim-0-2.R
+timings <- read.csv("data/blvim-0-2-timings.csv")
+timings <- setNames(timings$time, timings$algorithm)
+iterations <- read.csv("data/blvim-0-2-iterations.csv")
+sqp_iterations <-
+  iterations[iterations$algorithm == "sequential quadratic programming", ]
+gradient_iterations <- iterations[iterations$algorithm == "gradient ascent", ]
+## iterations of the gradient ascent from 500 km, quoted in the text
+far <- gradient_iterations$range >= 500
+far_iterations <- floor(min(gradient_iterations$iterations[far]) / 1000) * 1000
+far_iterations <- format(far_iterations, big.mark = ",")
+```
+```{r}
+#| renderings: [light, dark]
+#| fig-width: 7
+#| fig-height: 4
+#| fig-alt: >
+#|   Number of iterations, on a logarithmic scale, as a function of the range
+#|   of interaction from 20 to 1000 km, for the two algorithms. The sequential
+#|   quadratic programming needs between 4 and 8 iterations for all the
+#|   ranges. The gradient ascent needs between about 400 and 5,000 iterations
+#|   up to 400 km; its iterations then rise to about 12,000 at 420 km, reach
+#|   the limit of 50,000 at 440 and 460 km, and stay between 35,000 and 47,000
+#|   beyond.
+ggplot(iterations, aes(range, iterations, colour = algorithm)) +
+  geom_line() +
+  geom_point(size = 0.8) +
+  scale_y_log10(labels = scales::label_comma()) +
+  labs(x = "Range of interaction (km)", y = "Iterations", colour = NULL) +
+  theme(legend.position = "top")
+```
+The sequential quadratic programming needs between
+`r min(sqp_iterations$iterations)` and `r max(sqp_iterations$iterations)`
+iterations for all the ranges. The gradient ascent needs hundreds to thousands
+of them up to 400 km, and tens of thousands beyond, where the maximum moves
+from Paris to its southern suburbs: Paris, Avignon, Antony and Villejuif are
+active at 440 and 460 km, and Antony alone from 500 km. Antony and Villejuif,
+two neighbouring cities, play almost the same role, the case where the gradient
+ascent is slowest. It reaches its limit of 50,000 iterations at 440 and 460 km,
+and from 500 km it stops after more than `r far_iterations` iterations, when
+its duality gap falls below the required precision, with two or three cities
+still active: Antony and its neighbours Villejuif or Massy. The iterations of
+the sequential quadratic programming are more expensive, of the order of
+$np^2+p^3$ operations for $n$ origins and $p$ destinations, but its 50 models
+take `r timings[["sqp"]]` seconds, against `r timings[["gradient"]]` seconds
+for the gradient ascent. The details are in the vignette
+[Potential Maximisation and Gradient Ascent](https://fabrice-rossi.github.io/blvim/articles/potential.html).
+
+## New data sets
+
+blvim 0.2.0 includes data sets on the archaeological sites of the Khabur
+Triangle, in north-eastern Syria, from
+[Davies et al. (2014)](https://doi.org/10.1016/j.jas.2013.12.014): the 259
+sites of the Middle Bronze Age (`khabur_mba_sites`) and the 276 sites of the
+Iron Age (`khabur_ia_sites`) with their estimated sizes, the travel costs
+between them (`khabur_mba_costs` and `khabur_ia_costs`) and the waterways of the
+region (`khabur_rivers`), distributed under the CC-BY licence by the authors
+of the paper. A new case study of the website of the package,
+[Settlements of the Khabur Triangle](https://fabrice-rossi.github.io/blvim/articles/khabur.html),
+analyses them with blvim, and will be the subject of a later post.
+
+The package also installs the borders of the departments of Île-de-France,
+used by the maps of the new tutorial (see below).
+
+## New documentation
+
+blvim 0.2.0 comes with four new vignettes:
+
+- [Getting started with blvim](https://fabrice-rossi.github.io/blvim/articles/tutorial.html),
+  a tutorial that walks through a complete analysis of the retail centres of
+  Île-de-France: choice of the cost scale, starting points, checks of
+  convergence, interpretation of an equilibrium and effect of the parameters.
+  It is the "Get started" entry of the
+  [website of the package](https://fabrice-rossi.github.io/blvim/);
+- [Potential Maximisation and Gradient Ascent](https://fabrice-rossi.github.io/blvim/articles/potential.html),
+  on the potential and the algorithms of `blvim()`, while
+  [The Harris and Wilson Model](https://fabrice-rossi.github.io/blvim/articles/theory.html)
+  now focuses on the model itself;
+- [Stability and Sensitivity of the Equilibria](https://fabrice-rossi.github.io/blvim/articles/stability.html),
+  on the stability analysis and how to read its eigenvalues and eigenvectors;
+- [Graphical Representations](https://fabrice-rossi.github.io/blvim/articles/graphics.html),
+  an overview of the figures, from the flows of one model to the collections of
+  models, with the data behind them and how to customise them.
+
+The [systematic exploration](https://fabrice-rossi.github.io/blvim/articles/grid.html)
+of the solution space uses the greedy search, shows the co-activation of the
+destinations and explains how to compute large grids in parallel. Its larger
+examples have become case studies of the website:
+[Road distances between European cities](https://fabrice-rossi.github.io/blvim/articles/european-cities.html)
+and
+[Bipartite flows between French cities](https://fabrice-rossi.github.io/blvim/articles/french-cities.html),
+in addition to the Khabur Triangle. Finally, the README lists the main features
+and ends with a guide to the vignettes, `?blvim-package` gives an overview of
+the main functions, and the package has a new logo.
+
+![The new logo of blvim.](thumbnails/blvim-logo-0-2.png){fig-alt="Hexagonal logo of blvim: on a dark blue background over the outline of a territory, flows drawn as luminous curves go from many small blue locations to a few glowing orange centres, the largest one surrounded by contour lines." width="200"}
+
+## Also new
+
+- the greedy search can also restart from the best equilibrium with a few of
+  its active destinations switched off and a few inactive ones switched on, at
+  random (`perturbation_restarts` and `perturbation_size` of
+  `blvim_greedy_control()`), which is disabled by default;
+- `sim_configurations()` lists the distinct equilibria reached by the runs of
+  a model, by decreasing potential, with the potential that each one loses
+  relative to the best one and the destinations it loses and gains. A printed
+  model says how it was selected (best of how many runs, how many of them
+  reached it) and whether it is the global maximum of the potential
+  ($\alpha\leq 1$) or a local one;
+- new `summary()` methods describe a model (mean cost of the trips, effective
+  number of destinations, main destinations and, for `blvim()`, convergence,
+  active destinations and lead over the second best equilibrium), the runs of
+  `sim_logs()`, the iterations of `sim_history()` and the results of
+  `sim_sensitivity()`;
+- `mean_cost()` computes the mean cost of the trips of a model, for instance
+  their mean duration with travel times as costs, and `grid_mean_cost()` those
+  of a collection, also included in the data frames of `sim_df()`;
+- `calibrate_beta()` gives the values of $\beta$ at which the trips of the
+  static model with equal attractivenesses reach a target mean cost or a
+  target share of local trips, to choose a meaningful range of values of
+  $\beta$ for a data set before computing the equilibria;
+- `blvim()` and `grid_blvim()` accept conversion factors between the
+  attractivenesses and the incoming flows (`kappa`, see `sim_conversion()`);
+- the accessors of the location data (`destination_names()`,
+  `destination_positions()`, `destination_variables()`, etc.) now work on the
+  data frames of `sim_df()`;
+- `flow_transform` transforms the scale of the flows on the maps and the
+  matrices, for instance `flow_transform = "sqrt"` to reveal the smaller flows,
+  and the `exclusion_radius` that keeps the arrows away from the locations can
+  be given as a grid unit relative to the panel;
+- the potential and the analyses of the equilibria are computed without
+  underflow for large values of $\beta$, and `blvim()`, `grid_blvim()` and
+  `static_blvim()` check all their inputs before any calculation;
+- the quantiles of the flows of a collection of models are computed with a
+  single sort, which builds the variability plots about four times faster, and
+  combining collections no longer copies their models.
+
+## Breaking changes
+
+The main changes that can break existing code or change its results are:
+
+- the default algorithm of `blvim()` and `grid_blvim()` is now `"automatic"`:
+  the projected gradient ascent for $\alpha>1$, the sequential quadratic
+  programming for $\alpha=1$ and the Newton method for $\alpha<1$. As the
+  potential has in general several peaks for $\alpha>1$, it can reach a
+  different equilibrium than blvim 0.1.1 from the same starting point. The BLV
+  updates remain available with `algorithm = "linear"`, the previous default,
+  and `algorithm = "quadratic"`, which replaces the `quadratic` parameter;
+- the BLV updates now stop on the duality gap, as the other algorithms:
+  `precision` has the same meaning for all of them, and `conv_check` is
+  deprecated and ignored;
+- the data frames of the `fortify()` methods identify the locations with the
+  integer columns `origin_idx` and `destination_idx`, and some of their value
+  columns were renamed;
+- `autoplot()` for a collection of models normalises the flows by origin by
+  default (`normalisation = "origin"`, previously `"none"`);
+- the disks of the maps are filled: their colours are set with the new
+  parameters `location_colours` and `sign_colours`, or with a fill scale,
+  instead of a colour scale;
+- the `autoplot()` and `fortify()` methods reject the arguments they do not
+  use, which were silently ignored: a misspelt argument is now an error.
+
+The [NEWS](https://fabrice-rossi.github.io/blvim/news/index.html#breaking-changes-0-2-0)
+gives the details, and the other changes.

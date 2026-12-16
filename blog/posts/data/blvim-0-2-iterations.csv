@@ -1,0 +1,101 @@
+"range","algorithm","iterations","status","active"
+20,"sequential quadratic programming",6,"converged",71
+40,"sequential quadratic programming",6,"converged",59
+60,"sequential quadratic programming",7,"converged",44
+80,"sequential quadratic programming",7,"converged",27
+100,"sequential quadratic programming",7,"converged",17
+120,"sequential quadratic programming",8,"converged",14
+140,"sequential quadratic programming",8,"converged",10
+160,"sequential quadratic programming",7,"converged",7
+180,"sequential quadratic programming",7,"converged",6
+200,"sequential quadratic programming",8,"converged",6
+220,"sequential quadratic programming",7,"converged",5
+240,"sequential quadratic programming",7,"converged",4
+260,"sequential quadratic programming",6,"converged",3
+280,"sequential quadratic programming",6,"converged",2
+300,"sequential quadratic programming",6,"converged",2
+320,"sequential quadratic programming",6,"converged",2
+340,"sequential quadratic programming",6,"converged",2
+360,"sequential quadratic programming",6,"converged",2
+380,"sequential quadratic programming",6,"converged",2
+400,"sequential quadratic programming",6,"converged",2
+420,"sequential quadratic programming",7,"converged",2
+440,"sequential quadratic programming",7,"converged",4
+460,"sequential quadratic programming",7,"converged",4
+480,"sequential quadratic programming",6,"converged",3
+500,"sequential quadratic programming",5,"converged",1
+520,"sequential quadratic programming",5,"converged",1
+540,"sequential quadratic programming",5,"converged",1
+560,"sequential quadratic programming",5,"converged",1
+580,"sequential quadratic programming",5,"converged",1
+600,"sequential quadratic programming",5,"converged",1
+620,"sequential quadratic programming",5,"converged",1
+640,"sequential quadratic programming",5,"converged",1
+660,"sequential quadratic programming",5,"converged",1
+680,"sequential quadratic programming",5,"converged",1
+700,"sequential quadratic programming",5,"converged",1
+720,"sequential quadratic programming",5,"converged",1
+740,"sequential quadratic programming",5,"converged",1
+760,"sequential quadratic programming",5,"converged",1
+780,"sequential quadratic programming",5,"converged",1
+800,"sequential quadratic programming",4,"converged",1
+820,"sequential quadratic programming",4,"converged",1
+840,"sequential quadratic programming",4,"converged",1
+860,"sequential quadratic programming",4,"converged",1
+880,"sequential quadratic programming",4,"converged",1
+900,"sequential quadratic programming",4,"converged",1
+920,"sequential quadratic programming",4,"converged",1
+940,"sequential quadratic programming",4,"converged",1
+960,"sequential quadratic programming",4,"converged",1
+980,"sequential quadratic programming",4,"converged",1
+1000,"sequential quadratic programming",4,"converged",1
+20,"gradient ascent",3143,"converged",71
+40,"gradient ascent",1850,"converged",59
+60,"gradient ascent",1852,"converged",44
+80,"gradient ascent",2066,"converged",27
+100,"gradient ascent",2181,"converged",17
+120,"gradient ascent",1867,"converged",14
+140,"gradient ascent",832,"converged",10
+160,"gradient ascent",454,"converged",7
+180,"gradient ascent",407,"converged",6
+200,"gradient ascent",1229,"converged",6
+220,"gradient ascent",960,"converged",5
+240,"gradient ascent",916,"converged",4
+260,"gradient ascent",839,"converged",3
+280,"gradient ascent",747,"converged",2
+300,"gradient ascent",908,"converged",2
+320,"gradient ascent",1151,"converged",2
+340,"gradient ascent",1514,"converged",2
+360,"gradient ascent",2077,"converged",2
+380,"gradient ascent",3048,"converged",2
+400,"gradient ascent",5081,"converged",2
+420,"gradient ascent",12050,"converged",2
+440,"gradient ascent",50001,"maximum iteration reached",4
+460,"gradient ascent",50001,"maximum iteration reached",4
+480,"gradient ascent",46426,"converged",3
+500,"gradient ascent",38609,"converged",2
+520,"gradient ascent",37816,"converged",2
+540,"gradient ascent",37135,"converged",2
+560,"gradient ascent",36573,"converged",2
+580,"gradient ascent",36125,"converged",2
+600,"gradient ascent",35781,"converged",2
+620,"gradient ascent",35528,"converged",2
+640,"gradient ascent",35352,"converged",2
+660,"gradient ascent",35387,"converged",3
+680,"gradient ascent",35600,"converged",3
+700,"gradient ascent",35845,"converged",3
+720,"gradient ascent",36116,"converged",3
+740,"gradient ascent",36433,"converged",2
+760,"gradient ascent",36866,"converged",2
+780,"gradient ascent",37326,"converged",2
+800,"gradient ascent",37808,"converged",2
+820,"gradient ascent",38309,"converged",2
+840,"gradient ascent",38826,"converged",2
+860,"gradient ascent",39357,"converged",2
+880,"gradient ascent",39900,"converged",2
+900,"gradient ascent",40453,"converged",2
+920,"gradient ascent",41015,"converged",2
+940,"gradient ascent",41585,"converged",2
+960,"gradient ascent",42161,"converged",2
+980,"gradient ascent",42743,"converged",2
+1000,"gradient ascent",43330,"converged",2
