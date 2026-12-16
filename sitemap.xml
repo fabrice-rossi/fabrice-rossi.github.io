@@ -9,63 +9,67 @@
     <lastmod>2026-12-12T19:31:08.305Z</lastmod>
   </url>
   <url>
-    <loc>https://fabrice-rossi.github.io/blog/posts/mixvlmc-draw-forest.html</loc>
-    <lastmod>2026-12-05T13:00:32.933Z</lastmod>
-  </url>
-  <url>
-    <loc>https://fabrice-rossi.github.io/blog/posts/mixvlmc-0-2.html</loc>
-    <lastmod>2026-12-05T12:48:50.321Z</lastmod>
-  </url>
-  <url>
-    <loc>https://fabrice-rossi.github.io/blog/posts/blvim-stability.html</loc>
-    <lastmod>2026-12-09T15:55:33.422Z</lastmod>
-  </url>
-  <url>
-    <loc>https://fabrice-rossi.github.io/blog/posts/blvim-parallel.html</loc>
-    <lastmod>2026-12-15T22:31:44.171Z</lastmod>
-  </url>
-  <url>
-    <loc>https://fabrice-rossi.github.io/blog/posts/blvim-greedy.html</loc>
-    <lastmod>2026-12-13T14:42:31.099Z</lastmod>
-  </url>
-  <url>
-    <loc>https://fabrice-rossi.github.io/blog/posts/blvim-0-1.html</loc>
-    <lastmod>2026-12-05T11:01:23.803Z</lastmod>
-  </url>
-  <url>
-    <loc>https://fabrice-rossi.github.io/about.html</loc>
-    <lastmod>2026-12-12T19:05:43.345Z</lastmod>
-  </url>
-  <url>
-    <loc>https://fabrice-rossi.github.io/blog/index.html</loc>
-    <lastmod>2023-07-11T07:14:47.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://fabrice-rossi.github.io/blog/posts/blvim-alpha.html</loc>
-    <lastmod>2026-12-05T10:52:37.167Z</lastmod>
-  </url>
-  <url>
-    <loc>https://fabrice-rossi.github.io/blog/posts/blvim-graphics.html</loc>
-    <lastmod>2026-12-11T17:31:42.422Z</lastmod>
-  </url>
-  <url>
-    <loc>https://fabrice-rossi.github.io/blog/posts/blvim-newton.html</loc>
-    <lastmod>2026-12-07T14:30:32.083Z</lastmod>
-  </url>
-  <url>
-    <loc>https://fabrice-rossi.github.io/blog/posts/blvim-potential.html</loc>
-    <lastmod>2026-12-05T10:31:19.855Z</lastmod>
-  </url>
-  <url>
-    <loc>https://fabrice-rossi.github.io/blog/posts/mixvlmc-0-1.html</loc>
-    <lastmod>2026-12-05T11:56:34.446Z</lastmod>
+    <loc>https://fabrice-rossi.github.io/blog/posts/one-month-claude-code.html</loc>
+    <lastmod>2026-12-05T13:20:16.366Z</lastmod>
   </url>
   <url>
     <loc>https://fabrice-rossi.github.io/blog/posts/mixvlmc-0-3.html</loc>
     <lastmod>2026-12-05T12:55:20.468Z</lastmod>
   </url>
   <url>
-    <loc>https://fabrice-rossi.github.io/blog/posts/one-month-claude-code.html</loc>
-    <lastmod>2026-12-05T13:20:16.366Z</lastmod>
+    <loc>https://fabrice-rossi.github.io/blog/posts/mixvlmc-0-1.html</loc>
+    <lastmod>2026-12-05T11:56:34.446Z</lastmod>
+  </url>
+  <url>
+    <loc>https://fabrice-rossi.github.io/blog/posts/blvim-potential.html</loc>
+    <lastmod>2026-12-05T10:31:19.855Z</lastmod>
+  </url>
+  <url>
+    <loc>https://fabrice-rossi.github.io/blog/posts/blvim-newton.html</loc>
+    <lastmod>2026-12-07T14:30:32.083Z</lastmod>
+  </url>
+  <url>
+    <loc>https://fabrice-rossi.github.io/blog/posts/blvim-graphics.html</loc>
+    <lastmod>2026-12-11T17:31:42.422Z</lastmod>
+  </url>
+  <url>
+    <loc>https://fabrice-rossi.github.io/blog/posts/blvim-0-2.html</loc>
+    <lastmod>2026-12-16T15:29:35.088Z</lastmod>
+  </url>
+  <url>
+    <loc>https://fabrice-rossi.github.io/blog/index.html</loc>
+    <lastmod>2023-07-11T07:14:47.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://fabrice-rossi.github.io/about.html</loc>
+    <lastmod>2026-12-12T19:05:43.345Z</lastmod>
+  </url>
+  <url>
+    <loc>https://fabrice-rossi.github.io/blog/posts/blvim-0-1.html</loc>
+    <lastmod>2026-12-05T11:01:23.803Z</lastmod>
+  </url>
+  <url>
+    <loc>https://fabrice-rossi.github.io/blog/posts/blvim-alpha.html</loc>
+    <lastmod>2026-12-05T10:52:37.167Z</lastmod>
+  </url>
+  <url>
+    <loc>https://fabrice-rossi.github.io/blog/posts/blvim-greedy.html</loc>
+    <lastmod>2026-12-13T14:42:31.099Z</lastmod>
+  </url>
+  <url>
+    <loc>https://fabrice-rossi.github.io/blog/posts/blvim-parallel.html</loc>
+    <lastmod>2026-12-15T22:31:44.171Z</lastmod>
+  </url>
+  <url>
+    <loc>https://fabrice-rossi.github.io/blog/posts/blvim-stability.html</loc>
+    <lastmod>2026-12-09T15:55:33.422Z</lastmod>
+  </url>
+  <url>
+    <loc>https://fabrice-rossi.github.io/blog/posts/mixvlmc-0-2.html</loc>
+    <lastmod>2026-12-05T12:48:50.321Z</lastmod>
+  </url>
+  <url>
+    <loc>https://fabrice-rossi.github.io/blog/posts/mixvlmc-draw-forest.html</loc>
+    <lastmod>2026-12-05T13:00:32.933Z</lastmod>
   </url>
 </urlset>

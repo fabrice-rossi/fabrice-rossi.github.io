@@ -2,6 +2,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/blog/posts/blvim-0-2.html",
       "/blog/posts/blvim-parallel.html",
       "/blog/posts/blvim-greedy.html",
       "/blog/posts/yasomi-revival.html",
@@ -21,6 +22,7 @@
   {
     "listing": "/blog/index.html",
     "items": [
+      "/blog/posts/blvim-0-2.html",
       "/blog/posts/blvim-parallel.html",
       "/blog/posts/blvim-greedy.html",
       "/blog/posts/yasomi-revival.html",

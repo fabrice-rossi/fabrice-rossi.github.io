@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-12-16">
+<meta name="description" content="blvim 0.2.0 is available on the CRAN: much faster equilibria, a search for the best ones, analyses of their stability, better maps, parallel computation and more">
+
+<title>Second release of blvim – Fabrice Rossi</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-cfd68d87bbda614aa6f0adaf8e9cd092.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-fa4ef8ff744ff131a35ace17a46894b8.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-cfd68d87bbda614aa6f0adaf8e9cd092.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-7d04244edc9fecf32a67028625bd65a8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-dd1f9e2155d402b859dde3e2ab7d40a9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-7d04244edc9fecf32a67028625bd65a8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+<meta property="og:title" content="Second release of blvim – Fabrice Rossi">
+<meta property="og:description" content="blvim 0.2.0 is available on the CRAN: much faster equilibria, a search for the best ones, analyses of their stability, better maps, parallel computation and more">
+<meta property="og:image" content="https://fabrice-rossi.github.io/blog/posts/thumbnails/blvim-logo-0-2.png">
+<meta property="og:site_name" content="Fabrice Rossi">
+<meta property="og:image:height" content="400">
+<meta property="og:image:width" content="533">
+</head>
+
+<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Fabrice Rossi</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../blog/index.html"> 
+<span class="menu-text">Developer Diary</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://apiacoa.org/en/"> 
+<span class="menu-text">apiacoa.org</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="../../blog/index.xml"> <i class="bi bi-rss" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#location-data-from-a-data-frame" id="toc-location-data-from-a-data-frame" class="nav-link active" data-scroll-target="#location-data-from-a-data-frame">Location data from a data frame</a></li>
+  <li><a href="#certain-flows" id="toc-certain-flows" class="nav-link" data-scroll-target="#certain-flows">Certain flows</a></li>
+  <li><a href="#competing-centres" id="toc-competing-centres" class="nav-link" data-scroll-target="#competing-centres">Competing centres</a></li>
+  <li><a href="#α-1-at-last" id="toc-α-1-at-last" class="nav-link" data-scroll-target="#α-1-at-last">α = 1, at last</a></li>
+  <li><a href="#new-data-sets" id="toc-new-data-sets" class="nav-link" data-scroll-target="#new-data-sets">New data sets</a></li>
+  <li><a href="#new-documentation" id="toc-new-documentation" class="nav-link" data-scroll-target="#new-documentation">New documentation</a></li>
+  <li><a href="#also-new" id="toc-also-new" class="nav-link" data-scroll-target="#also-new">Also new</a></li>
+  <li><a href="#breaking-changes" id="toc-breaking-changes" class="nav-link" data-scroll-target="#breaking-changes">Breaking changes</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Second release of blvim</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">news</div>
+    <div class="quarto-category">code</div>
+    <div class="quarto-category">R</div>
+    <div class="quarto-category">blvim</div>
+    <div class="quarto-category">Boltzmann–Lotka–Volterra Interaction Model</div>
+    <div class="quarto-category">CRAN</div>
+    <div class="quarto-category">visualisation</div>
+    <div class="quarto-category">optimisation</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    blvim 0.2.0 is available on the CRAN: much faster equilibria, a search for the best ones, analyses of their stability, better maps, parallel computation and more
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 16, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>I am happy to announce the second release of <a href="https://cran.r-project.org/package=blvim">blvim</a>, version 0.2.0. The package computes the equilibria of Alan Wilson’s <a href="http://dx.doi.org/10.1098/rsif.2007.1288">Boltzmann–Lotka–Volterra</a> (BLV) interaction model, popular in <a href="../../blog/posts/blvim-alpha.html#archaeology">archaeology</a>, and provides tools to explore and represent them. It can be installed from the CRAN as usual</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"blvim"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>and loaded together with ggplot2 for the figures.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(blvim)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>This is a large release: blvim computes the equilibria much faster, helps to find the best of them, analyses them and represents them in many new ways. I have presented its main novelties in a series of six posts on the development version, one feature per post:</p>
+<ol type="1">
+<li><a href="../../blog/posts/blvim-potential.html">the potential</a>: blvim maximises the potential of Osawa, Akamatsu and Kogure, whose peaks are the stable equilibria of the BLV model. A projected gradient ascent reaches them much faster than the historical BLV updates, its duality gap tells when to stop, and the potential compares the equilibria reached from several starting points;</li>
+<li><a href="../../blog/posts/blvim-newton.html">the Newton method</a>: for <span class="math inline">\(\alpha&lt;1\)</span>, the potential has a single peak, which a Newton method reaches in a few iterations, even when some attractivenesses are astronomically small;</li>
+<li><a href="../../blog/posts/blvim-stability.html">the stability of the equilibria</a>: <code>sim_stability()</code> and <code>sim_sensitivity()</code> measure how stable an equilibrium is and how it moves with <span class="math inline">\(\alpha\)</span> and <span class="math inline">\(\beta\)</span>;</li>
+<li><a href="../../blog/posts/blvim-graphics.html">better maps</a>: flows over any background, names clear of the disks and the arrows, catchment areas and main flows, any value of the locations on a map, colours mapped to their variables, and summaries of collections of models;</li>
+<li><a href="../../blog/posts/blvim-greedy.html">the greedy search</a>: <code>grid_blvim(search = "greedy")</code> explores a grid of parameters by restarting each model from its neighbours, and finds better equilibria than many random starting points, in less time;</li>
+<li><a href="../../blog/posts/blvim-parallel.html">parallel computation</a>: blvim spreads its calculations over the workers of the future framework, with the same results whatever their number.</li>
+</ol>
+<p>The numbers and figures of these posts were computed with development versions of the package: blvim 0.2.0 is faster, and some of its results differ slightly. One argument was also renamed: <code>potential_gap</code> of <code>sim_runs()</code> and <code>sim_df_runs()</code>, mentioned in the post on the greedy search, is now <code>max_loss</code>, the potential that a run may lose relative to the best one, per unit of production by default and as a relative gap with <code>loss_type = "relative"</code>.</p>
+<p>This post presents the other novelties: a helper for the location data, two new representations of collections of models, a dedicated algorithm for <span class="math inline">\(\alpha=1\)</span>, new data sets and new documentation. As usual, the <a href="https://fabrice-rossi.github.io/blvim/news/index.html">NEWS</a> lists all the changes. Several of them break compatibility with blvim 0.1.1: please read at least the <a href="#breaking-changes">main ones</a> at the end of this post before updating your code.</p>
+<section id="location-data-from-a-data-frame" class="level2">
+<h2 class="anchored" data-anchor-id="location-data-from-a-data-frame">Location data from a data frame</h2>
+<p>The names, positions and variables of the locations are given to <code>blvim()</code> and <code>grid_blvim()</code> as a list, which the <a href="../../blog/posts/blvim-graphics.html">post on the graphics</a> built by hand for the 15 largest cities of the <code>french_cities</code> data set. The new function <code>location_data()</code> builds it from the columns of a data frame, chosen with the tidy selection of the tidyverse, which can also rename them.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>cities <span class="ot">&lt;-</span> french_cities[<span class="dv">1</span><span class="sc">:</span><span class="dv">15</span>, ]</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>locations <span class="ot">&lt;-</span> <span class="fu">location_data</span>(cities,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">names =</span> name,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">positions =</span> <span class="fu">c</span>(<span class="at">longitude =</span> th_longitude, <span class="at">latitude =</span> th_latitude),</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(region, population)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(locations)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>List of 3
+ $ names    : chr [1:15] "Paris" "Marseille" "Lyon" "Toulouse" ...
+ $ positions: num [1:15, 1:2] 2.35 5.37 4.83 1.44 7.27 ...
+  ..- attr(*, "dimnames")=List of 2
+  .. ..$ : NULL
+  .. ..$ : chr [1:2] "longitude" "latitude"
+ $ variables:'data.frame':  15 obs. of  2 variables:
+  ..$ region    : int [1:15] 11 93 84 76 93 52 76 44 75 32 ...
+  ..$ population: int [1:15] 2113705 877215 520774 511684 353701 325070 307101 291709 265328 238695 ...</code></pre>
+</div>
+</div>
+<p>The names of the position columns become the titles of the axes of the maps. <code>location_data()</code> also accepts an sf object of points, whose coordinates give the positions.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>cities_sf <span class="ot">&lt;-</span> sf<span class="sc">::</span><span class="fu">st_as_sf</span>(cities,</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">coords =</span> <span class="fu">c</span>(<span class="st">"th_longitude"</span>, <span class="st">"th_latitude"</span>), <span class="at">crs =</span> <span class="dv">4326</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>sf_locations <span class="ot">&lt;-</span> <span class="fu">location_data</span>(cities_sf, <span class="at">names =</span> name, <span class="at">variables =</span> population)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>We compute again the collection of 15 models of the post on the graphics, a small grid of parameters around <span class="math inline">\(\alpha=1.25\)</span> and a range of interaction <span class="math inline">\(1/\beta\)</span> of 100 km, each model being the best equilibrium found from 20 random starting points.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>distances <span class="ot">&lt;-</span> french_cities_distances[<span class="dv">1</span><span class="sc">:</span><span class="dv">15</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">15</span>] <span class="sc">/</span> <span class="dv">1000</span> <span class="do">## convert to km</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>production <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">1</span>, <span class="dv">15</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>models <span class="ot">&lt;-</span> <span class="fu">grid_blvim</span>(distances, production,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">alphas =</span> <span class="fu">c</span>(<span class="fl">1.2</span>, <span class="fl">1.25</span>, <span class="fl">1.3</span>), <span class="at">betas =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="fu">seq</span>(<span class="dv">80</span>, <span class="dv">120</span>, <span class="at">by =</span> <span class="dv">10</span>),</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">blvim_initialise</span>(<span class="at">n =</span> <span class="dv">20</span>),</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">bipartite =</span> <span class="cn">FALSE</span>, <span class="at">origin_data =</span> locations, <span class="at">destination_data =</span> locations</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="certain-flows" class="level2">
+<h2 class="anchored" data-anchor-id="certain-flows">Certain flows</h2>
+<p>The map of a collection draws the median flows over their upper quantiles. A large median flow is certain, but a small one can be a flow present in all the models, or a large flow present in a few of them only. The new <code>flows = "presence"</code> answers this question directly: the width of each arrow gives the share of the models in which the flow carries at least 5% of the trips of its origin (<code>presence_threshold</code>), whatever its size. The maps are drawn over the countries of Europe from <a href="https://www.naturalearthdata.com/">Natural Earth</a>, as in the previous posts.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>countries <span class="ot">&lt;-</span> <span class="fu">geom_sf</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> rnaturalearth<span class="sc">::</span><span class="fu">ne_countries</span>(</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">scale =</span> <span class="st">"medium"</span>, <span class="at">continent =</span> <span class="st">"Europe"</span>, <span class="at">returnclass =</span> <span class="st">"sf"</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">linewidth =</span> <span class="fl">0.2</span>, <span class="at">inherit.aes =</span> <span class="cn">FALSE</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-renderings="[&quot;light&quot;,&quot;dark&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">autoplot</span>(models, <span class="st">"presence"</span>,</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">with_positions =</span> <span class="cn">TRUE</span>, <span class="at">with_names =</span> <span class="cn">TRUE</span>, <span class="at">background =</span> countries</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>) <span class="sc">+</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_sf</span>(<span class="at">crs =</span> <span class="st">"epsg:4326"</span>) <span class="sc">+</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display light-content">
+<div>
+<figure class="figure">
+<p><img src="blvim-0-2_files/figure-html/unnamed-chunk-8-1.png" class="img-fluid figure-img" alt="Map of the flows present in the 15 models, over the countries of Europe, as arrows whose width gives the share of the models in which each flow carries at least 5% of the trips of its origin. The thickest arrows go to Paris from Lille, Reims and Le Havre, to Marseille from Nice, Montpellier, Toulon and Saint-Étienne, to Lyon from Saint-Étienne and Montpellier, to Rennes from Nantes, to Toulouse from Montpellier, and between Toulouse and Bordeaux in both directions. Thinner arrows go for instance to Paris from Nantes, Rennes and Strasbourg, and from Rennes to Nantes."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display dark-content">
+<div>
+<figure class="figure">
+<p><img src="blvim-0-2_files/figure-html/unnamed-chunk-8-2.png" class="img-fluid figure-img" alt="Map of the flows present in the 15 models, over the countries of Europe, as arrows whose width gives the share of the models in which each flow carries at least 5% of the trips of its origin. The thickest arrows go to Paris from Lille, Reims and Le Havre, to Marseille from Nice, Montpellier, Toulon and Saint-Étienne, to Lyon from Saint-Étienne and Montpellier, to Rennes from Nantes, to Toulouse from Montpellier, and between Toulouse and Bordeaux in both directions. Thinner arrows go for instance to Paris from Nantes, Rennes and Strasbourg, and from Rennes to Nantes."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The flows of Lille, Reims and Le Havre to Paris are present in all the models, and those of Nice, Montpellier and Toulon to Marseille in all but one. Montpellier, between three centres, sends at least 5% of its trips to Marseille, Lyon and Toulouse in most models. Other flows are present in a part of the models only, such as the flow of Nantes to Paris, in two thirds of them, or the flow of Rennes to Nantes, in a third. <code>cut_off = 0.5</code> would keep only the flows present in at least half the models.</p>
+</section>
+<section id="competing-centres" class="level2">
+<h2 class="anchored" data-anchor-id="competing-centres">Competing centres</h2>
+<p>The <a href="../../blog/posts/blvim-graphics.html">post on the graphics</a> showed with <code>flows = "activity"</code> the share of the models in which each city is active: Paris, Toulouse, Strasbourg and Bordeaux in all of them, Lille in about half of them, Reims and Le Havre in a third. These shares do not say whether two cities are active in the same models or in different ones, that is whether they coexist or compete. The new <code>flows = "coactivation"</code> shows it with a heatmap of the correlations of the activity of the cities: close to 1 for cities active in the same models, close to -1 for cities active in alternation.</p>
+<div class="cell" data-renderings="[&quot;light&quot;,&quot;dark&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">autoplot</span>(models, <span class="st">"coactivation"</span>, <span class="at">with_names =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display light-content">
+<div>
+<figure class="figure">
+<p><img src="blvim-0-2_files/figure-html/unnamed-chunk-9-1.png" class="img-fluid figure-img" alt="Heatmap of the correlations of the activity of 11 cities over the 15 models, with the value in each cell, from red for -1 to blue for 1. The cities are ordered so that the groups of cities active together are contiguous, and the diagonal gives the share of the models in which each city is active. Reims, Le Havre, Nice and Lille form a block of strong positive correlations, between 0.64 and 1, and Saint-Étienne, Montpellier and Toulon one of weaker positive correlations, between 0.29 and 0.68. Lyon and Saint-Étienne have a correlation of -1, as Marseille and Toulon, and Rennes and Nantes one of -0.55. The caption names the cities that are not shown, active in all the models."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display dark-content">
+<div>
+<figure class="figure">
+<p><img src="blvim-0-2_files/figure-html/unnamed-chunk-9-2.png" class="img-fluid figure-img" alt="Heatmap of the correlations of the activity of 11 cities over the 15 models, with the value in each cell, from red for -1 to blue for 1. The cities are ordered so that the groups of cities active together are contiguous, and the diagonal gives the share of the models in which each city is active. Reims, Le Havre, Nice and Lille form a block of strong positive correlations, between 0.64 and 1, and Saint-Étienne, Montpellier and Toulon one of weaker positive correlations, between 0.29 and 0.68. Lyon and Saint-Étienne have a correlation of -1, as Marseille and Toulon, and Rennes and Nantes one of -0.55. The caption names the cities that are not shown, active in all the models."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Only the cities whose activity varies are shown: Paris, Toulouse, Strasbourg and Bordeaux, active in all the models, are left out, as the caption says. The heatmap reveals substitutions between neighbours. Lyon is inactive in three models, the only ones where Saint-Étienne is active, hence their correlation of -1: Saint-Étienne then replaces Lyon. Likewise, Toulon replaces Marseille in the only model where Marseille is inactive, in which Saint-Étienne and Montpellier are active too, hence their positive correlations. Nantes is active in the two models where Rennes is not, but also with Rennes in three other models, hence a weaker correlation of -0.55. These substitutions explain the reversed flows between these cities noted in the post on the graphics: the inactive city of a pair sends its visitors to the active one. In contrast, Reims and Le Havre are always active together, and most of the time with Nice and Lille: these small centres survive together, in the models with the shortest ranges of interaction, 80 and 90 km. With 15 models, some of these values rest on one or two models only: a larger collection gives more reliable measures.</p>
+<p>With <code>coactivation_measure = "conditional"</code>, the heatmap shows instead the share of the models in which a city is active among those in which another one is, which reveals the nesting of the centres, such as a small centre that exists only with a larger one. The measures are computed by the new function <code>grid_sim_coactivation()</code>.</p>
+</section>
+<section id="α-1-at-last" class="level2">
+<h2 class="anchored" data-anchor-id="α-1-at-last">α = 1, at last</h2>
+<p>The <a href="../../blog/posts/blvim-newton.html">post on the Newton method</a> ended with a question: for <span class="math inline">\(\alpha=1\)</span>, the potential is concave, but its peak can lie on a face of the landscape, where some destinations vanish, and the Newton method does not apply. The development version used the projected gradient ascent there, as for <span class="math inline">\(\alpha&gt;1\)</span>. For <span class="math inline">\(\alpha=1\)</span>, the maximisation of the potential is the estimation of the proportions of a mixture with known components, a classical problem of statistics, whose EM algorithm is the historical BLV update. It is often ill-conditioned: nearby destinations play almost the same role, which slows down both the gradient ascent and the BLV update.</p>
+<p>The <code>"automatic"</code> algorithm now uses for <span class="math inline">\(\alpha=1\)</span> a <strong>sequential quadratic programming</strong> method, as <a href="https://doi.org/10.1080/10618600.2019.1689985">Kim et al.&nbsp;(2020)</a> for mixtures. Each iteration maximises a quadratic approximation of the potential with the constraint that the attractivenesses are non-negative, with an active set method that switches the destinations on and off one at a time. As it uses the second derivatives of the potential, the method is not slowed down by the ill-conditioning. We use all the 121 cities of the data set, with unit productions and a range of interaction of 100 km.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>all_distances <span class="ot">&lt;-</span> french_cities_distances <span class="sc">/</span> <span class="dv">1000</span> <span class="do">## convert to km</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>all_production <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">1</span>, <span class="dv">121</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>start <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">1</span>, <span class="dv">121</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>sqp_model <span class="ot">&lt;-</span> <span class="fu">blvim</span>(all_distances, all_production, <span class="dv">1</span>, <span class="dv">1</span> <span class="sc">/</span> <span class="dv">100</span>, start,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">bipartite =</span> <span class="cn">FALSE</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="fu">sim_diagnostic</span>(sqp_model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>BLV model obtained with the "sqp" algorithm.
+ℹ The algorithm converged after 7 iterations:
+• Number of potential evaluations: 7.
+• Duality gap: 1.362068e-09.
+• Return status: "converged".</code></pre>
+</div>
+</div>
+<p>The method converges in 7 iterations. As the potential is concave, the duality gap bounds the distance to the maximum potential: the result is a certified global maximum. The projected gradient ascent, still available with <code>algorithm = "gradient_z"</code>, needs more than 2,000 iterations.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>gradient_model <span class="ot">&lt;-</span> <span class="fu">blvim</span>(all_distances, all_production, <span class="dv">1</span>, <span class="dv">1</span> <span class="sc">/</span> <span class="dv">100</span>, start,</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">bipartite =</span> <span class="cn">FALSE</span>, <span class="at">algorithm =</span> <span class="st">"gradient_z"</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sim_diagnostic</span>(gradient_model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>BLV model obtained with the "gradient_z" algorithm.
+ℹ The algorithm converged after 2181 iterations:
+• Number of potential evaluations: 2726.
+• Duality gap: 0.0001203351.
+• Return status: "converged".</code></pre>
+</div>
+</div>
+<p>The historical BLV update, with <code>algorithm = "linear"</code>, is much slower, and <code>blvim()</code> warns about it.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>linear_model <span class="ot">&lt;-</span> <span class="fu">blvim</span>(all_distances, all_production, <span class="dv">1</span>, <span class="dv">1</span> <span class="sc">/</span> <span class="dv">100</span>, start,</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">bipartite =</span> <span class="cn">FALSE</span>, <span class="at">algorithm =</span> <span class="st">"linear"</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning in blvim(all_distances, all_production, 1, 1/100, start, bipartite = FALSE, : The "linear" algorithm converges very slowly for `alpha` close to 1.
+ℹ For `alpha = 1`, its convergence can be arbitrarily slow.
+ℹ The default "automatic" algorithm is much faster.</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sim_diagnostic</span>(linear_model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>BLV model obtained with the "linear" algorithm.
+⚠ The algorithm stopped after 35200 iterations:
+• Number of flow evaluations: 35201.
+• Duality gap: 0.0883082.
+• Estimated convergence rate: 0.9999632.
+• Return status: "slow convergence".</code></pre>
+</div>
+</div>
+<p>It stops for slow convergence, far from the maximum, with 46 cities still active instead of 17 (see <code>sim_active()</code>). As the maximum potential does not depend on the starting point, <code>blvim()</code> uses a single starting point for <span class="math inline">\(\alpha=1\)</span>, as for <span class="math inline">\(\alpha&lt;1\)</span>, and says so.</p>
+<p>The number of iterations of the gradient ascent depends a lot on the range of interaction, while the sequential quadratic programming needs a handful of them for any range. We compute the models of the two algorithms for 50 ranges, from 20 to 1000 km, and time them on a laptop.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>ranges <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">20</span>, <span class="dv">1000</span>, <span class="at">by =</span> <span class="dv">20</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>sqp_time <span class="ot">&lt;-</span> <span class="fu">system.time</span>(</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  sqp_models <span class="ot">&lt;-</span> <span class="fu">grid_blvim</span>(all_distances, all_production, <span class="dv">1</span>, <span class="dv">1</span> <span class="sc">/</span> ranges,</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    start,</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">bipartite =</span> <span class="cn">FALSE</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>gradient_time <span class="ot">&lt;-</span> <span class="fu">system.time</span>(</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>  gradient_models <span class="ot">&lt;-</span> <span class="fu">grid_blvim</span>(all_distances, all_production, <span class="dv">1</span>, <span class="dv">1</span> <span class="sc">/</span> ranges,</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>    start,</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">bipartite =</span> <span class="cn">FALSE</span>, <span class="at">algorithm =</span> <span class="st">"gradient_z"</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>timings <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="at">sqp =</span> sqp_time, <span class="at">gradient =</span> gradient_time)[, <span class="st">"elapsed"</span>]</span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>iterations <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">range =</span> ranges,</span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">algorithm =</span> <span class="fu">rep</span>(</span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">"sequential quadratic programming"</span>, <span class="st">"gradient ascent"</span>),</span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">each =</span> <span class="fu">length</span>(ranges)</span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">iterations =</span> <span class="fu">c</span>(</span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sapply</span>(sqp_models, sim_iterations), <span class="fu">sapply</span>(gradient_models, sim_iterations)</span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-renderings="[&quot;light&quot;,&quot;dark&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(iterations, <span class="fu">aes</span>(range, iterations, <span class="at">colour =</span> algorithm)) <span class="sc">+</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_log10</span>(<span class="at">labels =</span> scales<span class="sc">::</span><span class="fu">label_comma</span>()) <span class="sc">+</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Range of interaction (km)"</span>, <span class="at">y =</span> <span class="st">"Iterations"</span>, <span class="at">colour =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"top"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display light-content">
+<div>
+<figure class="figure">
+<p><img src="blvim-0-2_files/figure-html/unnamed-chunk-14-1.png" class="img-fluid figure-img" alt="Number of iterations, on a logarithmic scale, as a function of the range of interaction from 20 to 1000 km, for the two algorithms. The sequential quadratic programming needs between 4 and 8 iterations for all the ranges. The gradient ascent needs between about 400 and 5,000 iterations up to 400 km; its iterations then rise to about 12,000 at 420 km, reach the limit of 50,000 at 440 and 460 km, and stay between 35,000 and 47,000 beyond."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display dark-content">
+<div>
+<figure class="figure">
+<p><img src="blvim-0-2_files/figure-html/unnamed-chunk-14-2.png" class="img-fluid figure-img" alt="Number of iterations, on a logarithmic scale, as a function of the range of interaction from 20 to 1000 km, for the two algorithms. The sequential quadratic programming needs between 4 and 8 iterations for all the ranges. The gradient ascent needs between about 400 and 5,000 iterations up to 400 km; its iterations then rise to about 12,000 at 420 km, reach the limit of 50,000 at 440 and 460 km, and stay between 35,000 and 47,000 beyond."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The sequential quadratic programming needs between 4 and 8 iterations for all the ranges. The gradient ascent needs hundreds to thousands of them up to 400 km, and tens of thousands beyond, where the maximum moves from Paris to its southern suburbs: Paris, Avignon, Antony and Villejuif are active at 440 and 460 km, and Antony alone from 500 km. Antony and Villejuif, two neighbouring cities, play almost the same role, the case where the gradient ascent is slowest. It reaches its limit of 50,000 iterations at 440 and 460 km, and from 500 km it stops after more than 35,000 iterations, when its duality gap falls below the required precision, with two or three cities still active: Antony and its neighbours Villejuif or Massy. The iterations of the sequential quadratic programming are more expensive, of the order of <span class="math inline">\(np^2+p^3\)</span> operations for <span class="math inline">\(n\)</span> origins and <span class="math inline">\(p\)</span> destinations, but its 50 models take 0.27 seconds, against 6.59 seconds for the gradient ascent. The details are in the vignette <a href="https://fabrice-rossi.github.io/blvim/articles/potential.html">Potential Maximisation and Gradient Ascent</a>.</p>
+</section>
+<section id="new-data-sets" class="level2">
+<h2 class="anchored" data-anchor-id="new-data-sets">New data sets</h2>
+<p>blvim 0.2.0 includes data sets on the archaeological sites of the Khabur Triangle, in north-eastern Syria, from <a href="https://doi.org/10.1016/j.jas.2013.12.014">Davies et al.&nbsp;(2014)</a>: the 259 sites of the Middle Bronze Age (<code>khabur_mba_sites</code>) and the 276 sites of the Iron Age (<code>khabur_ia_sites</code>) with their estimated sizes, the travel costs between them (<code>khabur_mba_costs</code> and <code>khabur_ia_costs</code>) and the waterways of the region (<code>khabur_rivers</code>), distributed under the CC-BY licence by the authors of the paper. A new case study of the website of the package, <a href="https://fabrice-rossi.github.io/blvim/articles/khabur.html">Settlements of the Khabur Triangle</a>, analyses them with blvim, and will be the subject of a later post.</p>
+<p>The package also installs the borders of the departments of Île-de-France, used by the maps of the new tutorial (see below).</p>
+</section>
+<section id="new-documentation" class="level2">
+<h2 class="anchored" data-anchor-id="new-documentation">New documentation</h2>
+<p>blvim 0.2.0 comes with four new vignettes:</p>
+<ul>
+<li><a href="https://fabrice-rossi.github.io/blvim/articles/tutorial.html">Getting started with blvim</a>, a tutorial that walks through a complete analysis of the retail centres of Île-de-France: choice of the cost scale, starting points, checks of convergence, interpretation of an equilibrium and effect of the parameters. It is the “Get started” entry of the <a href="https://fabrice-rossi.github.io/blvim/">website of the package</a>;</li>
+<li><a href="https://fabrice-rossi.github.io/blvim/articles/potential.html">Potential Maximisation and Gradient Ascent</a>, on the potential and the algorithms of <code>blvim()</code>, while <a href="https://fabrice-rossi.github.io/blvim/articles/theory.html">The Harris and Wilson Model</a> now focuses on the model itself;</li>
+<li><a href="https://fabrice-rossi.github.io/blvim/articles/stability.html">Stability and Sensitivity of the Equilibria</a>, on the stability analysis and how to read its eigenvalues and eigenvectors;</li>
+<li><a href="https://fabrice-rossi.github.io/blvim/articles/graphics.html">Graphical Representations</a>, an overview of the figures, from the flows of one model to the collections of models, with the data behind them and how to customise them.</li>
+</ul>
+<p>The <a href="https://fabrice-rossi.github.io/blvim/articles/grid.html">systematic exploration</a> of the solution space uses the greedy search, shows the co-activation of the destinations and explains how to compute large grids in parallel. Its larger examples have become case studies of the website: <a href="https://fabrice-rossi.github.io/blvim/articles/european-cities.html">Road distances between European cities</a> and <a href="https://fabrice-rossi.github.io/blvim/articles/french-cities.html">Bipartite flows between French cities</a>, in addition to the Khabur Triangle. Finally, the README lists the main features and ends with a guide to the vignettes, <code>?blvim-package</code> gives an overview of the main functions, and the package has a new logo.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="thumbnails/blvim-logo-0-2.png" class="img-fluid figure-img" alt="Hexagonal logo of blvim: on a dark blue background over the outline of a territory, flows drawn as luminous curves go from many small blue locations to a few glowing orange centres, the largest one surrounded by contour lines." width="200"></p>
+<figcaption>The new logo of blvim.</figcaption>
+</figure>
+</div>
+</section>
+<section id="also-new" class="level2">
+<h2 class="anchored" data-anchor-id="also-new">Also new</h2>
+<ul>
+<li>the greedy search can also restart from the best equilibrium with a few of its active destinations switched off and a few inactive ones switched on, at random (<code>perturbation_restarts</code> and <code>perturbation_size</code> of <code>blvim_greedy_control()</code>), which is disabled by default;</li>
+<li><code>sim_configurations()</code> lists the distinct equilibria reached by the runs of a model, by decreasing potential, with the potential that each one loses relative to the best one and the destinations it loses and gains. A printed model says how it was selected (best of how many runs, how many of them reached it) and whether it is the global maximum of the potential (<span class="math inline">\(\alpha\leq 1\)</span>) or a local one;</li>
+<li>new <code>summary()</code> methods describe a model (mean cost of the trips, effective number of destinations, main destinations and, for <code>blvim()</code>, convergence, active destinations and lead over the second best equilibrium), the runs of <code>sim_logs()</code>, the iterations of <code>sim_history()</code> and the results of <code>sim_sensitivity()</code>;</li>
+<li><code>mean_cost()</code> computes the mean cost of the trips of a model, for instance their mean duration with travel times as costs, and <code>grid_mean_cost()</code> those of a collection, also included in the data frames of <code>sim_df()</code>;</li>
+<li><code>calibrate_beta()</code> gives the values of <span class="math inline">\(\beta\)</span> at which the trips of the static model with equal attractivenesses reach a target mean cost or a target share of local trips, to choose a meaningful range of values of <span class="math inline">\(\beta\)</span> for a data set before computing the equilibria;</li>
+<li><code>blvim()</code> and <code>grid_blvim()</code> accept conversion factors between the attractivenesses and the incoming flows (<code>kappa</code>, see <code>sim_conversion()</code>);</li>
+<li>the accessors of the location data (<code>destination_names()</code>, <code>destination_positions()</code>, <code>destination_variables()</code>, etc.) now work on the data frames of <code>sim_df()</code>;</li>
+<li><code>flow_transform</code> transforms the scale of the flows on the maps and the matrices, for instance <code>flow_transform = "sqrt"</code> to reveal the smaller flows, and the <code>exclusion_radius</code> that keeps the arrows away from the locations can be given as a grid unit relative to the panel;</li>
+<li>the potential and the analyses of the equilibria are computed without underflow for large values of <span class="math inline">\(\beta\)</span>, and <code>blvim()</code>, <code>grid_blvim()</code> and <code>static_blvim()</code> check all their inputs before any calculation;</li>
+<li>the quantiles of the flows of a collection of models are computed with a single sort, which builds the variability plots about four times faster, and combining collections no longer copies their models.</li>
+</ul>
+</section>
+<section id="breaking-changes" class="level2">
+<h2 class="anchored" data-anchor-id="breaking-changes">Breaking changes</h2>
+<p>The main changes that can break existing code or change its results are:</p>
+<ul>
+<li>the default algorithm of <code>blvim()</code> and <code>grid_blvim()</code> is now <code>"automatic"</code>: the projected gradient ascent for <span class="math inline">\(\alpha&gt;1\)</span>, the sequential quadratic programming for <span class="math inline">\(\alpha=1\)</span> and the Newton method for <span class="math inline">\(\alpha&lt;1\)</span>. As the potential has in general several peaks for <span class="math inline">\(\alpha&gt;1\)</span>, it can reach a different equilibrium than blvim 0.1.1 from the same starting point. The BLV updates remain available with <code>algorithm = "linear"</code>, the previous default, and <code>algorithm = "quadratic"</code>, which replaces the <code>quadratic</code> parameter;</li>
+<li>the BLV updates now stop on the duality gap, as the other algorithms: <code>precision</code> has the same meaning for all of them, and <code>conv_check</code> is deprecated and ignored;</li>
+<li>the data frames of the <code>fortify()</code> methods identify the locations with the integer columns <code>origin_idx</code> and <code>destination_idx</code>, and some of their value columns were renamed;</li>
+<li><code>autoplot()</code> for a collection of models normalises the flows by origin by default (<code>normalisation = "origin"</code>, previously <code>"none"</code>);</li>
+<li>the disks of the maps are filled: their colours are set with the new parameters <code>location_colours</code> and <code>sign_colours</code>, or with a fill scale, instead of a colour scale;</li>
+<li>the <code>autoplot()</code> and <code>fortify()</code> methods reject the arguments they do not use, which were silently ignored: a misspelt argument is now an error.</li>
+</ul>
+<p>The <a href="https://fabrice-rossi.github.io/blvim/news/index.html#breaking-changes-0-2-0">NEWS</a> gives the details, and the other changes.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+// Thumbnails of the listings in the two colour modes: an image named <name>-light.<ext> gets a
+// twin <name>-dark.<ext>, and Quarto's light-content and dark-content classes show the one of
+// the current mode (the dark images are listed in the resources of _quarto.yml).
+document.querySelectorAll("img.thumbnail-image").forEach(function (img) {
+  var match = img.getAttribute("src").match(/^(.*)-light(\.[a-z]+)$/);
+  if (!match) return;
+  var dark = img.cloneNode();
+  dark.setAttribute("src", match[1] + "-dark" + match[2]);
+  img.classList.add("light-content");
+  dark.classList.add("dark-content");
+  img.after(dark);
+});
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/fabrice-rossi\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

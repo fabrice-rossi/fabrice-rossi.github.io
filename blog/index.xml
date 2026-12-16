@@ -10,7 +10,745 @@
 <atom:link href="https://fabrice-rossi.github.io/blog/index.xml" rel="self" type="application/rss+xml"/>
 <description></description>
 <generator>quarto-1.10.19</generator>
-<lastBuildDate>Mon, 14 Dec 2026 23:00:00 GMT</lastBuildDate>
+<lastBuildDate>Tue, 15 Dec 2026 23:00:00 GMT</lastBuildDate>
+<item>
+  <title>Second release of blvim</title>
+  <link>https://fabrice-rossi.github.io/blog/posts/blvim-0-2.html</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p>I am happy to announce the second release of <a href="https://cran.r-project.org/package=blvim">blvim</a>, version 0.2.0. The package computes the equilibria of Alan Wilson’s <a href="http://dx.doi.org/10.1098/rsif.2007.1288">Boltzmann–Lotka–Volterra</a> (BLV) interaction model, popular in <a href="../../blog/posts/blvim-alpha.html#archaeology">archaeology</a>, and provides tools to explore and represent them. It can be installed from the CRAN as usual</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">install.packages</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"blvim"</span>)</span></code></pre></div></div>
+</div>
+<p>and loaded together with ggplot2 for the figures.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(blvim)</span>
+<span id="cb2-2"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(ggplot2)</span></code></pre></div></div>
+</div>
+<p>This is a large release: blvim computes the equilibria much faster, helps to find the best of them, analyses them and represents them in many new ways. I have presented its main novelties in a series of six posts on the development version, one feature per post:</p>
+<ol type="1">
+<li><a href="../../blog/posts/blvim-potential.html">the potential</a>: blvim maximises the potential of Osawa, Akamatsu and Kogure, whose peaks are the stable equilibria of the BLV model. A projected gradient ascent reaches them much faster than the historical BLV updates, its duality gap tells when to stop, and the potential compares the equilibria reached from several starting points;</li>
+<li><a href="../../blog/posts/blvim-newton.html">the Newton method</a>: for <img src="https://latex.codecogs.com/png.latex?%5Calpha%3C1">, the potential has a single peak, which a Newton method reaches in a few iterations, even when some attractivenesses are astronomically small;</li>
+<li><a href="../../blog/posts/blvim-stability.html">the stability of the equilibria</a>: <code>sim_stability()</code> and <code>sim_sensitivity()</code> measure how stable an equilibrium is and how it moves with <img src="https://latex.codecogs.com/png.latex?%5Calpha"> and <img src="https://latex.codecogs.com/png.latex?%5Cbeta">;</li>
+<li><a href="../../blog/posts/blvim-graphics.html">better maps</a>: flows over any background, names clear of the disks and the arrows, catchment areas and main flows, any value of the locations on a map, colours mapped to their variables, and summaries of collections of models;</li>
+<li><a href="../../blog/posts/blvim-greedy.html">the greedy search</a>: <code>grid_blvim(search = "greedy")</code> explores a grid of parameters by restarting each model from its neighbours, and finds better equilibria than many random starting points, in less time;</li>
+<li><a href="../../blog/posts/blvim-parallel.html">parallel computation</a>: blvim spreads its calculations over the workers of the future framework, with the same results whatever their number.</li>
+</ol>
+<p>The numbers and figures of these posts were computed with development versions of the package: blvim 0.2.0 is faster, and some of its results differ slightly. One argument was also renamed: <code>potential_gap</code> of <code>sim_runs()</code> and <code>sim_df_runs()</code>, mentioned in the post on the greedy search, is now <code>max_loss</code>, the potential that a run may lose relative to the best one, per unit of production by default and as a relative gap with <code>loss_type = "relative"</code>.</p>
+<p>This post presents the other novelties: a helper for the location data, two new representations of collections of models, a dedicated algorithm for <img src="https://latex.codecogs.com/png.latex?%5Calpha=1">, new data sets and new documentation. As usual, the <a href="https://fabrice-rossi.github.io/blvim/news/index.html">NEWS</a> lists all the changes. Several of them break compatibility with blvim 0.1.1: please read at least the main ones at the end of this post before updating your code.</p>
+<section id="location-data-from-a-data-frame" class="level2">
+<h2 class="anchored" data-anchor-id="location-data-from-a-data-frame">Location data from a data frame</h2>
+<p>The names, positions and variables of the locations are given to <code>blvim()</code> and <code>grid_blvim()</code> as a list, which the <a href="../../blog/posts/blvim-graphics.html">post on the graphics</a> built by hand for the 15 largest cities of the <code>french_cities</code> data set. The new function <code>location_data()</code> builds it from the columns of a data frame, chosen with the tidy selection of the tidyverse, which can also rename them.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1">cities <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> french_cities[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>, ]</span>
+<span id="cb3-2">locations <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">location_data</span>(cities,</span>
+<span id="cb3-3">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">names =</span> name,</span>
+<span id="cb3-4">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">positions =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">longitude =</span> th_longitude, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">latitude =</span> th_latitude),</span>
+<span id="cb3-5">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">variables =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(region, population)</span>
+<span id="cb3-6">)</span>
+<span id="cb3-7"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">str</span>(locations)</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>List of 3
+ $ names    : chr [1:15] "Paris" "Marseille" "Lyon" "Toulouse" ...
+ $ positions: num [1:15, 1:2] 2.35 5.37 4.83 1.44 7.27 ...
+  ..- attr(*, "dimnames")=List of 2
+  .. ..$ : NULL
+  .. ..$ : chr [1:2] "longitude" "latitude"
+ $ variables:'data.frame':  15 obs. of  2 variables:
+  ..$ region    : int [1:15] 11 93 84 76 93 52 76 44 75 32 ...
+  ..$ population: int [1:15] 2113705 877215 520774 511684 353701 325070 307101 291709 265328 238695 ...</code></pre>
+</div>
+</div>
+<p>The names of the position columns become the titles of the axes of the maps. <code>location_data()</code> also accepts an sf object of points, whose coordinates give the positions.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1">cities_sf <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> sf<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_as_sf</span>(cities,</span>
+<span id="cb5-2">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">coords =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"th_longitude"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"th_latitude"</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">crs =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4326</span></span>
+<span id="cb5-3">)</span>
+<span id="cb5-4">sf_locations <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">location_data</span>(cities_sf, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">names =</span> name, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">variables =</span> population)</span></code></pre></div></div>
+</div>
+<p>We compute again the collection of 15 models of the post on the graphics, a small grid of parameters around <img src="https://latex.codecogs.com/png.latex?%5Calpha=1.25"> and a range of interaction <img src="https://latex.codecogs.com/png.latex?1/%5Cbeta"> of 100 km, each model being the best equilibrium found from 20 random starting points.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1">distances <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> french_cities_distances[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>] <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1000</span> <span class="do" style="color: #5E5E5E;
+background-color: null;
+font-style: italic;">## convert to km</span></span>
+<span id="cb6-2">production <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rep</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>)</span>
+<span id="cb6-3"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">set.seed</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>)</span>
+<span id="cb6-4">models <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">grid_blvim</span>(distances, production,</span>
+<span id="cb6-5">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">alphas =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.2</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.25</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.3</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">betas =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">seq</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">80</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">120</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">by =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10</span>),</span>
+<span id="cb6-6">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">blvim_initialise</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">n =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">20</span>),</span>
+<span id="cb6-7">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">bipartite =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">origin_data =</span> locations, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">destination_data =</span> locations</span>
+<span id="cb6-8">)</span></code></pre></div></div>
+</div>
+</section>
+<section id="certain-flows" class="level2">
+<h2 class="anchored" data-anchor-id="certain-flows">Certain flows</h2>
+<p>The map of a collection draws the median flows over their upper quantiles. A large median flow is certain, but a small one can be a flow present in all the models, or a large flow present in a few of them only. The new <code>flows = "presence"</code> answers this question directly: the width of each arrow gives the share of the models in which the flow carries at least 5% of the trips of its origin (<code>presence_threshold</code>), whatever its size. The maps are drawn over the countries of Europe from <a href="https://www.naturalearthdata.com/">Natural Earth</a>, as in the previous posts.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1">countries <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_sf</span>(</span>
+<span id="cb7-2">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data =</span> rnaturalearth<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ne_countries</span>(</span>
+<span id="cb7-3">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">scale =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"medium"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">continent =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Europe"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">returnclass =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"sf"</span></span>
+<span id="cb7-4">  ),</span>
+<span id="cb7-5">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">linewidth =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.2</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">inherit.aes =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span></span>
+<span id="cb7-6">)</span></code></pre></div></div>
+</div>
+<div class="cell" data-renderings="[&quot;light&quot;,&quot;dark&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">autoplot</span>(models, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"presence"</span>,</span>
+<span id="cb8-2">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">with_positions =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">with_names =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">background =</span> countries</span>
+<span id="cb8-3">) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb8-4">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">coord_sf</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">crs =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"epsg:4326"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb8-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>)</span></code></pre></div></div>
+<div class="cell-output-display light-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-0-2_files/figure-html/unnamed-chunk-8-1.png" class="img-fluid figure-img" alt="Map of the flows present in the 15 models, over the countries of Europe, as arrows whose width gives the share of the models in which each flow carries at least 5% of the trips of its origin. The thickest arrows go to Paris from Lille, Reims and Le Havre, to Marseille from Nice, Montpellier, Toulon and Saint-Étienne, to Lyon from Saint-Étienne and Montpellier, to Rennes from Nantes, to Toulouse from Montpellier, and between Toulouse and Bordeaux in both directions. Thinner arrows go for instance to Paris from Nantes, Rennes and Strasbourg, and from Rennes to Nantes."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display dark-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-0-2_files/figure-html/unnamed-chunk-8-2.png" class="img-fluid figure-img" alt="Map of the flows present in the 15 models, over the countries of Europe, as arrows whose width gives the share of the models in which each flow carries at least 5% of the trips of its origin. The thickest arrows go to Paris from Lille, Reims and Le Havre, to Marseille from Nice, Montpellier, Toulon and Saint-Étienne, to Lyon from Saint-Étienne and Montpellier, to Rennes from Nantes, to Toulouse from Montpellier, and between Toulouse and Bordeaux in both directions. Thinner arrows go for instance to Paris from Nantes, Rennes and Strasbourg, and from Rennes to Nantes."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The flows of Lille, Reims and Le Havre to Paris are present in all the models, and those of Nice, Montpellier and Toulon to Marseille in all but one. Montpellier, between three centres, sends at least 5% of its trips to Marseille, Lyon and Toulouse in most models. Other flows are present in a part of the models only, such as the flow of Nantes to Paris, in two thirds of them, or the flow of Rennes to Nantes, in a third. <code>cut_off = 0.5</code> would keep only the flows present in at least half the models.</p>
+</section>
+<section id="competing-centres" class="level2">
+<h2 class="anchored" data-anchor-id="competing-centres">Competing centres</h2>
+<p>The <a href="../../blog/posts/blvim-graphics.html">post on the graphics</a> showed with <code>flows = "activity"</code> the share of the models in which each city is active: Paris, Toulouse, Strasbourg and Bordeaux in all of them, Lille in about half of them, Reims and Le Havre in a third. These shares do not say whether two cities are active in the same models or in different ones, that is whether they coexist or compete. The new <code>flows = "coactivation"</code> shows it with a heatmap of the correlations of the activity of the cities: close to 1 for cities active in the same models, close to -1 for cities active in alternation.</p>
+<div class="cell" data-renderings="[&quot;light&quot;,&quot;dark&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">autoplot</span>(models, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"coactivation"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">with_names =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>)</span></code></pre></div></div>
+<div class="cell-output-display light-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-0-2_files/figure-html/unnamed-chunk-9-1.png" class="img-fluid figure-img" alt="Heatmap of the correlations of the activity of 11 cities over the 15 models, with the value in each cell, from red for -1 to blue for 1. The cities are ordered so that the groups of cities active together are contiguous, and the diagonal gives the share of the models in which each city is active. Reims, Le Havre, Nice and Lille form a block of strong positive correlations, between 0.64 and 1, and Saint-Étienne, Montpellier and Toulon one of weaker positive correlations, between 0.29 and 0.68. Lyon and Saint-Étienne have a correlation of -1, as Marseille and Toulon, and Rennes and Nantes one of -0.55. The caption names the cities that are not shown, active in all the models."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display dark-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-0-2_files/figure-html/unnamed-chunk-9-2.png" class="img-fluid figure-img" alt="Heatmap of the correlations of the activity of 11 cities over the 15 models, with the value in each cell, from red for -1 to blue for 1. The cities are ordered so that the groups of cities active together are contiguous, and the diagonal gives the share of the models in which each city is active. Reims, Le Havre, Nice and Lille form a block of strong positive correlations, between 0.64 and 1, and Saint-Étienne, Montpellier and Toulon one of weaker positive correlations, between 0.29 and 0.68. Lyon and Saint-Étienne have a correlation of -1, as Marseille and Toulon, and Rennes and Nantes one of -0.55. The caption names the cities that are not shown, active in all the models."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Only the cities whose activity varies are shown: Paris, Toulouse, Strasbourg and Bordeaux, active in all the models, are left out, as the caption says. The heatmap reveals substitutions between neighbours. Lyon is inactive in three models, the only ones where Saint-Étienne is active, hence their correlation of -1: Saint-Étienne then replaces Lyon. Likewise, Toulon replaces Marseille in the only model where Marseille is inactive, in which Saint-Étienne and Montpellier are active too, hence their positive correlations. Nantes is active in the two models where Rennes is not, but also with Rennes in three other models, hence a weaker correlation of -0.55. These substitutions explain the reversed flows between these cities noted in the post on the graphics: the inactive city of a pair sends its visitors to the active one. In contrast, Reims and Le Havre are always active together, and most of the time with Nice and Lille: these small centres survive together, in the models with the shortest ranges of interaction, 80 and 90 km. With 15 models, some of these values rest on one or two models only: a larger collection gives more reliable measures.</p>
+<p>With <code>coactivation_measure = "conditional"</code>, the heatmap shows instead the share of the models in which a city is active among those in which another one is, which reveals the nesting of the centres, such as a small centre that exists only with a larger one. The measures are computed by the new function <code>grid_sim_coactivation()</code>.</p>
+</section>
+<section id="α-1-at-last" class="level2">
+<h2 class="anchored" data-anchor-id="α-1-at-last">α = 1, at last</h2>
+<p>The <a href="../../blog/posts/blvim-newton.html">post on the Newton method</a> ended with a question: for <img src="https://latex.codecogs.com/png.latex?%5Calpha=1">, the potential is concave, but its peak can lie on a face of the landscape, where some destinations vanish, and the Newton method does not apply. The development version used the projected gradient ascent there, as for <img src="https://latex.codecogs.com/png.latex?%5Calpha%3E1">. For <img src="https://latex.codecogs.com/png.latex?%5Calpha=1">, the maximisation of the potential is the estimation of the proportions of a mixture with known components, a classical problem of statistics, whose EM algorithm is the historical BLV update. It is often ill-conditioned: nearby destinations play almost the same role, which slows down both the gradient ascent and the BLV update.</p>
+<p>The <code>"automatic"</code> algorithm now uses for <img src="https://latex.codecogs.com/png.latex?%5Calpha=1"> a <strong>sequential quadratic programming</strong> method, as <a href="https://doi.org/10.1080/10618600.2019.1689985">Kim et al.&nbsp;(2020)</a> for mixtures. Each iteration maximises a quadratic approximation of the potential with the constraint that the attractivenesses are non-negative, with an active set method that switches the destinations on and off one at a time. As it uses the second derivatives of the potential, the method is not slowed down by the ill-conditioning. We use all the 121 cities of the data set, with unit productions and a range of interaction of 100 km.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1">all_distances <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> french_cities_distances <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1000</span> <span class="do" style="color: #5E5E5E;
+background-color: null;
+font-style: italic;">## convert to km</span></span>
+<span id="cb10-2">all_production <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rep</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">121</span>)</span>
+<span id="cb10-3">start <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rep</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">121</span>)</span>
+<span id="cb10-4">sqp_model <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">blvim</span>(all_distances, all_production, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">100</span>, start,</span>
+<span id="cb10-5">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">bipartite =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span></span>
+<span id="cb10-6">)</span>
+<span id="cb10-7"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sim_diagnostic</span>(sqp_model)</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>BLV model obtained with the "sqp" algorithm.
+ℹ The algorithm converged after 7 iterations:
+• Number of potential evaluations: 7.
+• Duality gap: 1.362068e-09.
+• Return status: "converged".</code></pre>
+</div>
+</div>
+<p>The method converges in 7 iterations. As the potential is concave, the duality gap bounds the distance to the maximum potential: the result is a certified global maximum. The projected gradient ascent, still available with <code>algorithm = "gradient_z"</code>, needs more than 2,000 iterations.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1">gradient_model <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">blvim</span>(all_distances, all_production, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">100</span>, start,</span>
+<span id="cb12-2">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">bipartite =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">algorithm =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"gradient_z"</span></span>
+<span id="cb12-3">)</span>
+<span id="cb12-4"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sim_diagnostic</span>(gradient_model)</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>BLV model obtained with the "gradient_z" algorithm.
+ℹ The algorithm converged after 2181 iterations:
+• Number of potential evaluations: 2726.
+• Duality gap: 0.0001203351.
+• Return status: "converged".</code></pre>
+</div>
+</div>
+<p>The historical BLV update, with <code>algorithm = "linear"</code>, is much slower, and <code>blvim()</code> warns about it.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1">linear_model <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">blvim</span>(all_distances, all_production, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">100</span>, start,</span>
+<span id="cb14-2">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">bipartite =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">algorithm =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"linear"</span></span>
+<span id="cb14-3">)</span></code></pre></div></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning in blvim(all_distances, all_production, 1, 1/100, start, bipartite = FALSE, : The "linear" algorithm converges very slowly for `alpha` close to 1.
+ℹ For `alpha = 1`, its convergence can be arbitrarily slow.
+ℹ The default "automatic" algorithm is much faster.</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sim_diagnostic</span>(linear_model)</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>BLV model obtained with the "linear" algorithm.
+⚠ The algorithm stopped after 35200 iterations:
+• Number of flow evaluations: 35201.
+• Duality gap: 0.0883082.
+• Estimated convergence rate: 0.9999632.
+• Return status: "slow convergence".</code></pre>
+</div>
+</div>
+<p>It stops for slow convergence, far from the maximum, with 46 cities still active instead of 17 (see <code>sim_active()</code>). As the maximum potential does not depend on the starting point, <code>blvim()</code> uses a single starting point for <img src="https://latex.codecogs.com/png.latex?%5Calpha=1">, as for <img src="https://latex.codecogs.com/png.latex?%5Calpha%3C1">, and says so.</p>
+<p>The number of iterations of the gradient ascent depends a lot on the range of interaction, while the sequential quadratic programming needs a handful of them for any range. We compute the models of the two algorithms for 50 ranges, from 20 to 1000 km, and time them on a laptop.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1">ranges <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">seq</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">20</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1000</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">by =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">20</span>)</span>
+<span id="cb18-2">sqp_time <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">system.time</span>(</span>
+<span id="cb18-3">  sqp_models <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">grid_blvim</span>(all_distances, all_production, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> ranges,</span>
+<span id="cb18-4">    start,</span>
+<span id="cb18-5">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">bipartite =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span></span>
+<span id="cb18-6">  )</span>
+<span id="cb18-7">)</span>
+<span id="cb18-8">gradient_time <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">system.time</span>(</span>
+<span id="cb18-9">  gradient_models <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">grid_blvim</span>(all_distances, all_production, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> ranges,</span>
+<span id="cb18-10">    start,</span>
+<span id="cb18-11">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">bipartite =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">algorithm =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"gradient_z"</span></span>
+<span id="cb18-12">  )</span>
+<span id="cb18-13">)</span>
+<span id="cb18-14">timings <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rbind</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">sqp =</span> sqp_time, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">gradient =</span> gradient_time)[, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"elapsed"</span>]</span>
+<span id="cb18-15">iterations <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">data.frame</span>(</span>
+<span id="cb18-16">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">range =</span> ranges,</span>
+<span id="cb18-17">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">algorithm =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rep</span>(</span>
+<span id="cb18-18">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"sequential quadratic programming"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"gradient ascent"</span>),</span>
+<span id="cb18-19">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">each =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">length</span>(ranges)</span>
+<span id="cb18-20">  ),</span>
+<span id="cb18-21">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">iterations =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(</span>
+<span id="cb18-22">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sapply</span>(sqp_models, sim_iterations), <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sapply</span>(gradient_models, sim_iterations)</span>
+<span id="cb18-23">  )</span>
+<span id="cb18-24">)</span></code></pre></div></div>
+</div>
+<div class="cell" data-renderings="[&quot;light&quot;,&quot;dark&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggplot</span>(iterations, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(range, iterations, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> algorithm)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb19-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_line</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb19-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_point</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.8</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb19-4">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_y_log10</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">labels =</span> scales<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">label_comma</span>()) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb19-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Range of interaction (km)"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Iterations"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb19-6">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">legend.position =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"top"</span>)</span></code></pre></div></div>
+<div class="cell-output-display light-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-0-2_files/figure-html/unnamed-chunk-14-1.png" class="img-fluid figure-img" alt="Number of iterations, on a logarithmic scale, as a function of the range of interaction from 20 to 1000 km, for the two algorithms. The sequential quadratic programming needs between 4 and 8 iterations for all the ranges. The gradient ascent needs between about 400 and 5,000 iterations up to 400 km; its iterations then rise to about 12,000 at 420 km, reach the limit of 50,000 at 440 and 460 km, and stay between 35,000 and 47,000 beyond."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display dark-content">
+<div>
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/blvim-0-2_files/figure-html/unnamed-chunk-14-2.png" class="img-fluid figure-img" alt="Number of iterations, on a logarithmic scale, as a function of the range of interaction from 20 to 1000 km, for the two algorithms. The sequential quadratic programming needs between 4 and 8 iterations for all the ranges. The gradient ascent needs between about 400 and 5,000 iterations up to 400 km; its iterations then rise to about 12,000 at 420 km, reach the limit of 50,000 at 440 and 460 km, and stay between 35,000 and 47,000 beyond."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The sequential quadratic programming needs between 4 and 8 iterations for all the ranges. The gradient ascent needs hundreds to thousands of them up to 400 km, and tens of thousands beyond, where the maximum moves from Paris to its southern suburbs: Paris, Avignon, Antony and Villejuif are active at 440 and 460 km, and Antony alone from 500 km. Antony and Villejuif, two neighbouring cities, play almost the same role, the case where the gradient ascent is slowest. It reaches its limit of 50,000 iterations at 440 and 460 km, and from 500 km it stops after more than 35,000 iterations, when its duality gap falls below the required precision, with two or three cities still active: Antony and its neighbours Villejuif or Massy. The iterations of the sequential quadratic programming are more expensive, of the order of <img src="https://latex.codecogs.com/png.latex?np%5E2+p%5E3"> operations for <img src="https://latex.codecogs.com/png.latex?n"> origins and <img src="https://latex.codecogs.com/png.latex?p"> destinations, but its 50 models take 0.27 seconds, against 6.59 seconds for the gradient ascent. The details are in the vignette <a href="https://fabrice-rossi.github.io/blvim/articles/potential.html">Potential Maximisation and Gradient Ascent</a>.</p>
+</section>
+<section id="new-data-sets" class="level2">
+<h2 class="anchored" data-anchor-id="new-data-sets">New data sets</h2>
+<p>blvim 0.2.0 includes data sets on the archaeological sites of the Khabur Triangle, in north-eastern Syria, from <a href="https://doi.org/10.1016/j.jas.2013.12.014">Davies et al.&nbsp;(2014)</a>: the 259 sites of the Middle Bronze Age (<code>khabur_mba_sites</code>) and the 276 sites of the Iron Age (<code>khabur_ia_sites</code>) with their estimated sizes, the travel costs between them (<code>khabur_mba_costs</code> and <code>khabur_ia_costs</code>) and the waterways of the region (<code>khabur_rivers</code>), distributed under the CC-BY licence by the authors of the paper. A new case study of the website of the package, <a href="https://fabrice-rossi.github.io/blvim/articles/khabur.html">Settlements of the Khabur Triangle</a>, analyses them with blvim, and will be the subject of a later post.</p>
+<p>The package also installs the borders of the departments of Île-de-France, used by the maps of the new tutorial (see below).</p>
+</section>
+<section id="new-documentation" class="level2">
+<h2 class="anchored" data-anchor-id="new-documentation">New documentation</h2>
+<p>blvim 0.2.0 comes with four new vignettes:</p>
+<ul>
+<li><a href="https://fabrice-rossi.github.io/blvim/articles/tutorial.html">Getting started with blvim</a>, a tutorial that walks through a complete analysis of the retail centres of Île-de-France: choice of the cost scale, starting points, checks of convergence, interpretation of an equilibrium and effect of the parameters. It is the “Get started” entry of the <a href="https://fabrice-rossi.github.io/blvim/">website of the package</a>;</li>
+<li><a href="https://fabrice-rossi.github.io/blvim/articles/potential.html">Potential Maximisation and Gradient Ascent</a>, on the potential and the algorithms of <code>blvim()</code>, while <a href="https://fabrice-rossi.github.io/blvim/articles/theory.html">The Harris and Wilson Model</a> now focuses on the model itself;</li>
+<li><a href="https://fabrice-rossi.github.io/blvim/articles/stability.html">Stability and Sensitivity of the Equilibria</a>, on the stability analysis and how to read its eigenvalues and eigenvectors;</li>
+<li><a href="https://fabrice-rossi.github.io/blvim/articles/graphics.html">Graphical Representations</a>, an overview of the figures, from the flows of one model to the collections of models, with the data behind them and how to customise them.</li>
+</ul>
+<p>The <a href="https://fabrice-rossi.github.io/blvim/articles/grid.html">systematic exploration</a> of the solution space uses the greedy search, shows the co-activation of the destinations and explains how to compute large grids in parallel. Its larger examples have become case studies of the website: <a href="https://fabrice-rossi.github.io/blvim/articles/european-cities.html">Road distances between European cities</a> and <a href="https://fabrice-rossi.github.io/blvim/articles/french-cities.html">Bipartite flows between French cities</a>, in addition to the Khabur Triangle. Finally, the README lists the main features and ends with a guide to the vignettes, <code>?blvim-package</code> gives an overview of the main functions, and the package has a new logo.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://fabrice-rossi.github.io/blog/posts/thumbnails/blvim-logo-0-2.png" class="img-fluid figure-img" alt="Hexagonal logo of blvim: on a dark blue background over the outline of a territory, flows drawn as luminous curves go from many small blue locations to a few glowing orange centres, the largest one surrounded by contour lines." width="200"></p>
+<figcaption>The new logo of blvim.</figcaption>
+</figure>
+</div>
+</section>
+<section id="also-new" class="level2">
+<h2 class="anchored" data-anchor-id="also-new">Also new</h2>
+<ul>
+<li>the greedy search can also restart from the best equilibrium with a few of its active destinations switched off and a few inactive ones switched on, at random (<code>perturbation_restarts</code> and <code>perturbation_size</code> of <code>blvim_greedy_control()</code>), which is disabled by default;</li>
+<li><code>sim_configurations()</code> lists the distinct equilibria reached by the runs of a model, by decreasing potential, with the potential that each one loses relative to the best one and the destinations it loses and gains. A printed model says how it was selected (best of how many runs, how many of them reached it) and whether it is the global maximum of the potential (<img src="https://latex.codecogs.com/png.latex?%5Calpha%5Cleq%201">) or a local one;</li>
+<li>new <code>summary()</code> methods describe a model (mean cost of the trips, effective number of destinations, main destinations and, for <code>blvim()</code>, convergence, active destinations and lead over the second best equilibrium), the runs of <code>sim_logs()</code>, the iterations of <code>sim_history()</code> and the results of <code>sim_sensitivity()</code>;</li>
+<li><code>mean_cost()</code> computes the mean cost of the trips of a model, for instance their mean duration with travel times as costs, and <code>grid_mean_cost()</code> those of a collection, also included in the data frames of <code>sim_df()</code>;</li>
+<li><code>calibrate_beta()</code> gives the values of <img src="https://latex.codecogs.com/png.latex?%5Cbeta"> at which the trips of the static model with equal attractivenesses reach a target mean cost or a target share of local trips, to choose a meaningful range of values of <img src="https://latex.codecogs.com/png.latex?%5Cbeta"> for a data set before computing the equilibria;</li>
+<li><code>blvim()</code> and <code>grid_blvim()</code> accept conversion factors between the attractivenesses and the incoming flows (<code>kappa</code>, see <code>sim_conversion()</code>);</li>
+<li>the accessors of the location data (<code>destination_names()</code>, <code>destination_positions()</code>, <code>destination_variables()</code>, etc.) now work on the data frames of <code>sim_df()</code>;</li>
+<li><code>flow_transform</code> transforms the scale of the flows on the maps and the matrices, for instance <code>flow_transform = "sqrt"</code> to reveal the smaller flows, and the <code>exclusion_radius</code> that keeps the arrows away from the locations can be given as a grid unit relative to the panel;</li>
+<li>the potential and the analyses of the equilibria are computed without underflow for large values of <img src="https://latex.codecogs.com/png.latex?%5Cbeta">, and <code>blvim()</code>, <code>grid_blvim()</code> and <code>static_blvim()</code> check all their inputs before any calculation;</li>
+<li>the quantiles of the flows of a collection of models are computed with a single sort, which builds the variability plots about four times faster, and combining collections no longer copies their models.</li>
+</ul>
+</section>
+<section id="breaking-changes" class="level2">
+<h2 class="anchored" data-anchor-id="breaking-changes">Breaking changes</h2>
+<p>The main changes that can break existing code or change its results are:</p>
+<ul>
+<li>the default algorithm of <code>blvim()</code> and <code>grid_blvim()</code> is now <code>"automatic"</code>: the projected gradient ascent for <img src="https://latex.codecogs.com/png.latex?%5Calpha%3E1">, the sequential quadratic programming for <img src="https://latex.codecogs.com/png.latex?%5Calpha=1"> and the Newton method for <img src="https://latex.codecogs.com/png.latex?%5Calpha%3C1">. As the potential has in general several peaks for <img src="https://latex.codecogs.com/png.latex?%5Calpha%3E1">, it can reach a different equilibrium than blvim 0.1.1 from the same starting point. The BLV updates remain available with <code>algorithm = "linear"</code>, the previous default, and <code>algorithm = "quadratic"</code>, which replaces the <code>quadratic</code> parameter;</li>
+<li>the BLV updates now stop on the duality gap, as the other algorithms: <code>precision</code> has the same meaning for all of them, and <code>conv_check</code> is deprecated and ignored;</li>
+<li>the data frames of the <code>fortify()</code> methods identify the locations with the integer columns <code>origin_idx</code> and <code>destination_idx</code>, and some of their value columns were renamed;</li>
+<li><code>autoplot()</code> for a collection of models normalises the flows by origin by default (<code>normalisation = "origin"</code>, previously <code>"none"</code>);</li>
+<li>the disks of the maps are filled: their colours are set with the new parameters <code>location_colours</code> and <code>sign_colours</code>, or with a fill scale, instead of a colour scale;</li>
+<li>the <code>autoplot()</code> and <code>fortify()</code> methods reject the arguments they do not use, which were silently ignored: a misspelt argument is now an error.</li>
+</ul>
+<p>The <a href="https://fabrice-rossi.github.io/blvim/news/index.html#breaking-changes-0-2-0">NEWS</a> gives the details, and the other changes.</p>
+
+
+</section>
+
+ ]]></description>
+  <category>news</category>
+  <category>code</category>
+  <category>R</category>
+  <category>blvim</category>
+  <category>Boltzmann–Lotka–Volterra Interaction Model</category>
+  <category>CRAN</category>
+  <category>visualisation</category>
+  <category>optimisation</category>
+  <guid>https://fabrice-rossi.github.io/blog/posts/blvim-0-2.html</guid>
+  <pubDate>Tue, 15 Dec 2026 23:00:00 GMT</pubDate>
+  <media:content url="https://fabrice-rossi.github.io/blog/posts/thumbnails/blvim-logo-0-2.png" medium="image" type="image/png" height="108" width="144"/>
+</item>
 <item>
   <title>blvim: all the cores at work</title>
   <link>https://fabrice-rossi.github.io/blog/posts/blvim-parallel.html</link>
