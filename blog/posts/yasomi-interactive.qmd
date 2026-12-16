@@ -1,0 +1,460 @@
+---
+title: "yasomi: interactive maps, cylinders and the quality of a map"
+description: "Three more days of work on yasomi: interactive displays with plotly and rgl, grids glued into cylinders, illustrated by the electricity demand of Adelaide, and new measures of the quality of a map"
+date: "12/16/2026"
+draft: true
+# thumbnail of the listings and Open Graph image (blog/_terracotta.R)
+image: thumbnails/yasomi-interactive-light.png
+categories:
+  - news
+  - code
+  - R
+  - yasomi
+  - self-organising map
+---
+
+```{r}
+#| include: false
+source("../_terracotta.R")
+# the terracotta theme sets the major grid lines and the axis lines, which the
+# theme of yasomi's maps removes through their parent elements
+no_axes <- theme(
+  panel.grid.major = element_blank(), axis.line = element_blank(),
+  axis.ticks = element_blank()
+)
+# and the maps drawn here from the cells of the grid have no axes either
+void <- no_axes + theme(axis.text = element_blank())
+# the scenes of rgl are drawn off screen, and embedded by rglwidget()
+options(rgl.useNULL = TRUE)
+```
+
+The [previous post](yasomi-revival.qmd) presented the revival of
+[yasomi](https://fabrice-rossi.github.io/yasomi/), my self-organising map
+package from 2007, after three days of work with Claude Code. It ended with the
+issues still open, among which interactive displays. The work went on for three
+more days, in the same way: 25 pull requests and about 90 commits since. This
+post presents the main novelties: interactive displays, grids whose edges are
+glued into cylinders, and new measures of the quality of a map. The
+[changelog](https://fabrice-rossi.github.io/yasomi/news/index.html) lists them
+all.
+
+They are in the development version, which can be installed from my
+[R-universe](https://fabrice-rossi.r-universe.dev/yasomi) as explained in the
+previous post.
+```{r}
+#| message: false
+library(yasomi)
+library(ggplot2)
+```
+
+## Interactive displays
+
+`som_plotly()` draws the displays of `autoplot()`, with the same arguments, as
+interactive [plotly](https://plotly.com/r/) figures, which can be zoomed and
+panned. Their tooltips describe the unit under the pointer: its observations,
+its group, the value displayed and its prototype, drawn as a star, a profile or
+bars. `som_rgl()` draws the u-matrix as a landscape in three dimensions with
+[rgl](https://dmurdoch.github.io/rgl/).
+
+The figures below show a map of 19 development indicators of the World Bank for
+the 121 countries of the `countries` data of yasomi without missing values, four
+skewed indicators being taken in logarithms, and all of them standardised. It
+has 12 by 9 hexagonal units and a final radius of 1, and its units are grouped
+into five super-clusters.
+```{r}
+indicators <- names(countries)[8:26]
+complete <- countries[complete.cases(countries[indicators]), ]
+skewed <- c("gdp_per_capita", "co2_per_capita", "trade", "infant_mortality")
+complete[skewed] <- log(complete[skewed])
+X <- scale(complete[indicators])
+rownames(X) <- complete$country
+grid <- som_grid(12, 9, topology = "hexagonal")
+map <- fit(som_model(grid, min_radius = 1), X)
+clusters <- super_cluster(map, k = 5)
+```
+
+### Glyphs and tooltips
+
+The prototypes are drawn in their cells as profiles over the indicators, with
+the borders of the super-clusters. The menu above the map highlights an
+indicator in every profile, to compare it between the units: moving the pointer
+down its open list shows each indicator in turn. The tooltip of a unit names its
+first countries, gives its super-cluster and draws its profile larger, with its
+countries lighter behind it, to show how much they spread around it.
+```{r}
+#| fig-height: 5.4
+som_plotly(map,
+  type = "prototypes", borders = clusters$cluster,
+  tooltip = c("observations", "group", "glyph", "data")
+)
+```
+
+### The number of super-clusters
+
+The super-clusters come with a slider that switches between their nested
+partitions, here from 2 to 8 super-clusters: moving it by one step splits a
+super-cluster in two, or merges two. The cells of the hit map are filled by
+super-cluster, and the colours follow the tree of the super-clusters: close
+super-clusters have close hues, and a super-cluster keeps its colour until it is
+split. The tooltips draw the prototypes as stars, each indicator on an axis, the
+dashed polygon being the mean of the prototypes. A click on a super-cluster in
+the legend hides its units.
+```{r}
+#| fig-height: 5.4
+som_plotly(clusters, k = 2:8)
+```
+
+### Linked views and groups made by hand
+
+With `link`, the map is linked with other views of the countries in the same
+page, through [crosstalk](https://rstudio.github.io/crosstalk/) and without a
+server: other plotly figures, tables of DT or maps of leaflet. Selecting units
+with the box or the lasso of the toolbar selects their countries in the other
+views, and the countries selected there are marked by red dots in their units; a
+double click clears the selection. The menu below the map selects the countries
+of a whole group.
+
+With `edit_groups = TRUE`, an editor on the left of the map makes groups of
+units by hand, starting from the super-clusters of the slider: the units
+selected make a new group ("New group"), join the group checked in the list
+("Add to") or leave their groups ("Remove"), and the groups checked are merged,
+deleted, renamed and recoloured. "Copy R code" copies the group of each unit, a
+vector to give back to `describe_units()` or `super_cluster()`.
+```{r}
+#| fig-height: 5.4
+shared <- crosstalk::SharedData$new(complete,
+  key = ~country, group = "countries"
+)
+som_plotly(clusters, k = 2:8, link = shared, edit_groups = TRUE)
+```
+The countries selected on the map are shown on a world map, where countries can
+be selected too, with the lasso:
+```{r}
+#| fig-height: 4
+plotly::plot_geo(shared,
+  lon = ~longitude, lat = ~latitude, text = ~country, hoverinfo = "text"
+) |>
+  plotly::add_markers(
+    color = I("#808080"), unselected = list(marker = list(opacity = 1))
+  ) |>
+  plotly::highlight(
+    on = "plotly_selected", off = "plotly_deselect",
+    selected = plotly::attrs_selected(marker = list(color = "#D62728"))
+  ) |>
+  plotly::layout(geo = list(
+    projection = list(type = "natural earth"), showcountries = TRUE
+  ))
+```
+The `"selection"` display describes the countries selected in any of these
+views: the test values of the indicators, and of the regions and income groups
+of the countries, in the selection against all the countries, as
+`describe_units()` computes them for a unit, sorted, with dashed lines at -2 and
+2. It is computed in the page, without R.
+```{r}
+described <- complete[c(indicators, "region", "income")]
+som_plotly(map, type = "selection", link = shared, values = described)
+```
+
+### The u-matrix as a landscape
+
+The `"surface"` display raises the smooth u-matrix into a landscape: the groups
+of similar units lie in valleys, and ridges separate them. The countries are
+points on the surface, spread around their units, here coloured by their
+region. The landscape turns with the mouse, and the legend, placed below it with
+plotly's `layout()`, hides or shows the regions.
+```{r}
+#| fig-height: 6.5
+som_plotly(map, type = "surface", values = complete$region) |>
+  plotly::layout(legend = list(orientation = "h", y = 0, yanchor = "top"))
+```
+`som_rgl()` draws the same landscape with rgl, in a scene that turns with the
+mouse, here embedded in the page by `rgl::rglwidget()`. With `base`, walls go
+down from its edges to a flat bottom, and `rgl::writeSTL()` exports this closed
+solid for 3D printing.
+```{r}
+#| eval: false
+som_rgl(map, observations = FALSE, base = 0.05)
+rgl::rglwidget()
+rgl::writeSTL("u-matrix.stl")
+```
+```{r}
+#| echo: false
+som_rgl(map, observations = FALSE, base = 0.05)
+# a transparent background, which shows the colour of the page in both modes
+# (black: the canvas of rgl has premultiplied alpha, where a white background of
+# alpha 0 still shows white)
+rgl::bg3d(color = "black", alpha = 0)
+rgl::rglwidget()
+```
+
+Each page holding such figures carries plotly.js, a script of several
+megabytes, as this one does: the package shows them in an
+[article](https://fabrice-rossi.github.io/yasomi/articles/interactive.html) of
+its website rather than in its vignettes.
+
+## Cylinders and the electricity demand of Adelaide
+
+The previous post mentioned toroidal grids, whose opposite edges are glued.
+`som_grid()` now glues them with `wrap`: the left and right edges
+(`wrap = "horizontal"`) or the top and bottom ones (`wrap = "vertical"`) make a
+cylinder, and both (`wrap = "both"`) a torus. A grid of a single row or column
+is a line, and a ring when it wraps. The new
+[vignette("structures")](https://fabrice-rossi.github.io/yasomi/articles/structures.html)
+compares these shapes on data that suit them, or not: a map preserves the
+topology of the data only when their structure resembles its own, and folds
+elsewhere.
+
+Its main example is a new data set, `adelaide_demand`, the electricity demand of
+Adelaide (South Australia) every half-hour from April 2005 to March 2007, taken
+from the fds package. The windows of 24 hours of the series, the vectors of past
+values from which it is forecast, come back to the same shape after a day: as
+their start goes around the clock, they turn around a loop, while their level,
+which follows the season and the temperature, spreads them along another
+direction. They lie near a cylinder. The windows of the first year, started
+every hour, are mapped by a sheet, a cylinder that wraps horizontally and a
+torus, of 12 by 6 hexagonal units.
+```{r}
+series <- adelaide_demand$demand / 1000 ## in gigawatts
+starts <- seq(1, 365 * 48, by = 2)
+windows <- t(vapply(starts, function(i) series[i:(i + 47)], numeric(48)))
+start_hour <- (adelaide_demand$half_hour[starts] - 1) / 2
+shapes <- c(sheet = "none", cylinder = "horizontal", torus = "both")
+maps <- lapply(shapes, function(wrap) {
+  fit(som_model(som_grid(12, 6, topology = "hexagonal", wrap = wrap)), windows)
+})
+errors <- c("quantisation_error", "topographic_error", "kaski_lagus_error")
+quality <- do.call(rbind, lapply(maps, function(map) glance(map)[errors]))
+quality
+```
+The three maps quantise the windows about as well, but the cylinder is the best
+organised one. Its topographic error, the proportion of the windows whose two
+closest prototypes are not neighbours on the grid, is
+`r round(quality["cylinder", "topographic_error"], 2)`, against
+`r round(quality["sheet", "topographic_error"], 2)` for the sheet and
+`r round(quality["torus", "topographic_error"], 2)` for the torus. Its error of
+Kaski and Lagus, which adds to the distance between each window and its
+prototype the length of the path on the grid to its second closest prototype, is
+the lowest too.
+The mean start time of the windows of each unit, on a cyclic scale of colours,
+shows how each map lays out the time of the day.
+```{r}
+hours <- do.call(rbind, Map(function(map, name) {
+  angle <- 2 * pi * start_hour / 24
+  units <- factor(map$unit, levels = seq_len(map$model$grid$size))
+  mean_angle <- tapply(angle, units, function(a) {
+    atan2(mean(sin(a)), mean(cos(a)))
+  })
+  cells <- grid_cells(map)
+  cbind(cells,
+    hour = (mean_angle %% (2 * pi) * 24 / (2 * pi))[cells$unit],
+    map = factor(name, levels = names(shapes))
+  )
+}, maps, names(maps)))
+```
+```{r}
+#| eval: false
+ggplot(hours, aes(x, y, group = unit, fill = hour)) +
+  geom_polygon() +
+  facet_grid(rows = vars(map)) +
+  scale_fill_gradientn("start (hour)",
+    colours = hcl(seq(0, 360, length.out = 13), c = 60, l = 70),
+    limits = c(0, 24), breaks = c(0, 6, 12, 18, 24)
+  ) +
+  coord_equal() +
+  labs(x = NULL, y = NULL)
+```
+```{r}
+#| echo: false
+#| renderings: [light, dark]
+#| fig-width: 6
+#| fig-height: 5
+#| fig-alt: >
+#|   Three hexagonal grids of 12 by 6 units, for the sheet (top), the
+#|   cylinder (middle) and the torus (bottom), whose cells are coloured by the
+#|   mean start time of the windows of their units, on a cyclic scale of hues
+#|   from 0 to 24 hours. On the cylinder, the start time makes one turn along
+#|   the rows, from the left edge to the right one, and changes little down
+#|   the columns. On the sheet, the start time turns around the centre of the
+#|   map. On the torus, it forms bands that twist across the map, and one grey
+#|   unit holds no window.
+hours_plot <- ggplot(hours, aes(x, y, group = unit, fill = hour)) +
+  geom_polygon() +
+  facet_grid(rows = vars(map)) +
+  scale_fill_gradientn("start (hour)",
+    colours = hcl(seq(0, 360, length.out = 13), c = 60, l = 70),
+    limits = c(0, 24), breaks = c(0, 6, 12, 18, 24)
+  ) +
+  coord_equal() +
+  labs(x = NULL, y = NULL) +
+  void
+hours_plot
+```
+
+```{r}
+#| include: false
+## thumbnail of the post in the listings (`image`), in the two colour modes
+save_thumbnail(
+  ggplot(
+    subset(hours, map == "cylinder"),
+    aes(x, y, group = unit, fill = hour)
+  ) +
+    geom_polygon() +
+    scale_fill_gradientn(
+      colours = hcl(seq(0, 360, length.out = 13), c = 60, l = 70),
+      limits = c(0, 24)
+    ) +
+    coord_equal() +
+    labs(x = NULL, y = NULL) +
+    void +
+    theme(legend.position = "none"),
+  "yasomi-interactive"
+)
+```
+
+The cylinder wraps the time of the day around its rows (its columns order the
+windows by level, as the vignette shows); the sheet bends the day around its
+centre, and the torus twists it.
+
+The time of the day is a true cycle of the demand, the seasons are not. The
+daily curves, 730 curves of 48 half-hours, are best organised by a sheet rather
+than by a map that wraps the year: the demand follows the temperature, which is
+about the same in autumn and in spring, so that the daily curves go from summer
+to winter and back along the same path (the vignette compares the shapes). The
+prototypes of the sheet are daily curves too, which the star glyphs now draw as
+clocks: with `clock = TRUE`, they start at the top and turn clockwise, and
+become dials of 24 hours, with midnight at the top, 06:00 on the right, noon at
+the bottom and 18:00 on the left.
+```{r}
+days <- matrix(series, ncol = 48, byrow = TRUE)
+day_map <- fit(som_model(som_grid(8, 6, topology = "hexagonal")), days)
+```
+```{r}
+#| eval: false
+autoplot(day_map,
+  type = "prototypes", glyph = "stars", global_scale = TRUE, clock = TRUE
+)
+```
+```{r}
+#| echo: false
+#| renderings: [light, dark]
+#| fig-width: 6
+#| fig-height: 4.6
+#| fig-alt: >
+#|   The hexagonal sheet of 8 by 6 units, with the prototype of each unit
+#|   drawn as a dial of 24 hours, a closed curve whose distance to the
+#|   centre of the cell gives the demand at each half-hour. The dials are
+#|   larger towards the right of the sheet. Those of the top rows are round;
+#|   those of the bottom rows stretch to the left.
+clock_plot <- autoplot(day_map,
+  type = "prototypes", glyph = "stars", global_scale = TRUE, clock = TRUE
+) + no_axes
+# yasomi draws the outlines of the cells in light grey and the glyphs in black,
+# which vanish in the dark mode: here, the ink of the theme, translucent for the
+# outlines (the layers are modified in place)
+outlines <- clock_plot$layers[[1]]
+outlines$aes_params$colour <- NULL
+outlines$mapping <- aes(
+  x = .data$x, y = .data$y, group = .data$unit,
+  colour = from_theme(scales::alpha(ink, 0.2))
+)
+dials <- clock_plot$layers[[2]]
+dials$aes_params$colour <- NULL
+dials$mapping <- aes(
+  x = .data$x, y = .data$y, group = .data$group, colour = from_theme(ink)
+)
+clock_plot
+```
+
+The size of the dials gives the level of the demand, higher on the right of the
+map than on its left, where the weekends lie. The dials of the summer days, at
+the top, are round, as their demand stays high from the late morning to the
+evening; those of the winter days, at the bottom, stretch to the left, towards
+the peak of the evening.
+
+## The quality of a map
+
+A map has two qualities, which pull in opposite directions: its prototypes
+should represent the data closely (the *quantisation*), and neighbouring units
+should have close prototypes (the *organisation*). New tools measure them
+apart:
+
+- `distortion_decomposition()` splits the distortion of a map exactly into three
+  terms, unit by unit (Vesanto, Sulkava and Hollmén, 2003): the local data
+  variance, which measures the quantisation, the neighbourhood variance, the
+  cost of the organisation, and the neighbourhood bias;
+- `co_ranking()` compares the neighbourhoods of all sizes in the data space and
+  on the map by their co-ranking matrix (Lee and Verleysen, 2009): the overlap
+  of the $K$ nearest neighbours, $R_{NX}(K)$, and the balance of their
+  intrusions and extrusions, $B_{NX}(K)$, positive for a folded map. With
+  `level = "prototypes"`, it compares the neighbourhoods of the prototypes,
+  which measures their organisation apart from the quantisation of the data;
+  with `new_data`, how well the map places data it was not fitted to;
+- `som_tune()` records other measures of the maps it fits, besides its
+  criterion, and finds the *Pareto front* of the tuning: the maps that no other
+  map beats for every measure at once, the best compromises.
+
+Here, maps of the same countries are fitted on a smaller hexagonal grid of 8 by
+6 units, with final radii of the neighbourhoods from 0 to 3. Each map is
+measured by its quantisation error, the criterion, and by the organisation of
+its prototypes, the area under the $R_{NX}(K)$ curve of their co-ranking.
+```{r}
+final <- som_tune(som_model(som_grid(8, 6, topology = "hexagonal")), X,
+  min_radius = seq(0, 3, by = 0.25), measures = "organisation"
+)
+```
+```{r}
+#| include: false
+## values quoted in the text
+front <- subset(final$results, pareto)
+at <- function(radius, measure) {
+  round(front[front$min_radius == radius, measure], 2)
+}
+```
+```{r}
+#| renderings: [light, dark]
+#| fig-width: 6
+#| fig-height: 3.6
+#| fig-alt: >
+#|   The organisation of the prototypes against the quantisation error, one
+#|   point per final radius, coloured from 0 to 3. A staircase joins the maps
+#|   of the Pareto front, which are circled, from the final radius of 0, with
+#|   the lowest quantisation error and the lowest organisation, to 1.5, the
+#|   most organised map: it rises steeply, then is almost flat. The maps with
+#|   a larger final radius lie to the right of the staircase, lower and lower.
+autoplot(final, type = "pareto")
+```
+Along the front, each map buys organisation with quantisation. From a final
+radius of 0 to 0.5, the organisation grows from `r at(0, "organisation")` to
+`r at(0.5, "organisation")` for a quantisation error growing from
+`r at(0, "quantisation_error")` to `r at(0.5, "quantisation_error")`; from 1 to
+1.5, it barely moves, for an error growing from `r at(1, "quantisation_error")`
+to `r at(1.5, "quantisation_error")`. The knee of the front, between 0.5 and 1,
+is the best compromise, and larger radii degrade both qualities. The maps of the
+front are kept, in `final$front_maps`. The
+[vignette("quality")](https://fabrice-rossi.github.io/yasomi/articles/quality.html)
+presents all these tools.
+
+## Also new
+
+- `som_clust()`, the [tidyclust](https://tidyclust.tidymodels.org/) model, glues
+  the edges of its grid with `wrap`, which can be tuned;
+- `som_reliability()` also measures the topology preservation of the bootstrap
+  maps, in and out of the bag;
+- the measures that depend on the neighbours of the units on the grid agree on
+  them: the four direct neighbours of a unit on a rectangular grid (eight with
+  `diagonals = TRUE`) and the six around it on a hexagonal one. The paths of
+  `kaski_lagus_error()` no longer join the diagonal units by default, as they
+  did in yasomi 0.3;
+- the influences of the neighbourhoods are normalised by default, whatever the
+  assignment rule, which removes a bias of the energy of the maps against the
+  units of the border of the grid;
+- new data are matched to the variables of a map by name only when the names
+  are unambiguous, and maps of a single unit work.
+
+## What's next
+
+The issues still open include the soft topographic map for proximity data, the
+Nyström approximation of large relational and kernel maps, a measure of how well
+a map shows the cluster structure of the data, and a case study on the French
+départements, with elections and socio-economic indicators. Then comes the
+question of a CRAN submission.
