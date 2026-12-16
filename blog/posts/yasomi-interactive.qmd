@@ -1,7 +1,7 @@
 ---
 title: "yasomi: interactive maps, cylinders and the quality of a map"
 description: "Three more days of work on yasomi: interactive displays with plotly and rgl, grids glued into cylinders, illustrated by the electricity demand of Adelaide, and new measures of the quality of a map"
-date: "12/16/2026"
+date: "12/17/2026"
 draft: true
 # thumbnail of the listings and Open Graph image (blog/_terracotta.R)
 image: thumbnails/yasomi-interactive-light.png
