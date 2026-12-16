@@ -80,3 +80,83 @@ div.quarto-about-marquee .about-image.rounded {
   -webkit-mask: var(--r-universe-logo) center / contain no-repeat;
   mask: var(--r-universe-logo) center / contain no-repeat;
 }
+
+/* Plotly figures (htmlwidgets of R chunks, e.g. yasomi's som_plotly()): plotly writes its light
+   defaults in the style attributes of its SVG elements, which the rules below override (a
+   stylesheet's !important beats an inline style) so that the figures follow the colour mode,
+   with Bootstrap's variables: transparent backgrounds; the body colour for the texts (plotly's
+   #444), the black lines (e.g. the borders of yasomi's super-clusters) and the ticks of the
+   sliders; the body colour made translucent for the grey outlines (yasomi's cells), the rail
+   of the sliders and the icons of the toolbar (--bs-border-color keeps its light value in the
+   dark theme). The fills of the data keep their colours. */
+.js-plotly-plot .main-svg { background: transparent !important; }
+.js-plotly-plot .legend rect.bg {
+  fill: transparent !important; stroke: rgba(var(--bs-body-color-rgb), 0.25) !important;
+}
+.js-plotly-plot text[style*="fill: rgb(68, 68, 68)"] { fill: var(--bs-body-color) !important; }
+.js-plotly-plot path.js-line[style*="stroke: rgb(0, 0, 0)"] {
+  stroke: var(--bs-body-color) !important;
+}
+.js-plotly-plot path.js-line[style*="stroke: rgb(179, 179, 179)"],
+.js-plotly-plot path.js-line[style*="stroke: rgb(217, 217, 217)"] {
+  stroke: rgba(var(--bs-body-color-rgb), 0.3) !important;
+}
+/* grid lines (plotly's #eee) and zero lines of the axes */
+.js-plotly-plot .gridlayer path { stroke: rgba(var(--bs-body-color-rgb), 0.12) !important; }
+.js-plotly-plot .zerolinelayer path { stroke: rgba(var(--bs-body-color-rgb), 0.5) !important; }
+/* dark grey shapes (yasomi's hits under the group editor) and black outlines of markers */
+.js-plotly-plot path.js-fill[style*="fill: rgb(51, 51, 51)"] {
+  fill: var(--bs-body-color) !important;
+}
+.js-plotly-plot path.js-line[style*="stroke: rgb(51, 51, 51)"],
+.js-plotly-plot path.point[style*="stroke: rgb(0, 0, 0)"] {
+  stroke: var(--bs-body-color) !important;
+}
+/* drop-down menus (their buttons are white, a lighter blue under the pointer) */
+.js-plotly-plot rect.updatemenu-item-rect[style*="fill: rgb(255, 255, 255)"] {
+  fill: var(--bs-body-bg) !important;
+}
+.js-plotly-plot rect.updatemenu-item-rect[style*="fill: rgb(244, 250, 255)"] {
+  fill: rgba(var(--bs-body-color-rgb), 0.1) !important;
+}
+.js-plotly-plot rect.updatemenu-item-rect {
+  stroke: rgba(var(--bs-body-color-rgb), 0.3) !important;
+}
+/* geographic maps: white background, #444 coastlines, borders and frame */
+.js-plotly-plot .geolayer rect[style*="fill: rgb(255, 255, 255)"] {
+  fill: transparent !important;
+}
+.js-plotly-plot .geolayer path[style*="stroke: rgb(68, 68, 68)"] {
+  stroke: rgba(var(--bs-body-color-rgb), 0.6) !important;
+}
+.js-plotly-plot .slider-tick-rect { fill: var(--bs-body-color) !important; }
+.js-plotly-plot .slider-rail-rect, .js-plotly-plot .slider-rail-touch-rect {
+  fill: rgba(var(--bs-body-color-rgb), 0.08) !important;
+  stroke: rgba(var(--bs-body-color-rgb), 0.3) !important;
+}
+.js-plotly-plot .slider-grip-rect {
+  fill: var(--bs-body-bg) !important; stroke: rgba(var(--bs-body-color-rgb), 0.5) !important;
+}
+.js-plotly-plot .modebar-btn path { fill: rgba(var(--bs-body-color-rgb), 0.3) !important; }
+.js-plotly-plot .modebar-btn:hover path, .js-plotly-plot .modebar-btn.active path {
+  fill: rgba(var(--bs-body-color-rgb), 0.7) !important;
+}
+.js-plotly-plot .modebar, .js-plotly-plot .modebar-group { background: transparent !important; }
+
+/* yasomi's editor of groups (som_plotly(edit_groups = TRUE)), an HTML panel over the figure,
+   white with a dark text: the colours of the page instead, which its buttons and fields
+   inherit (they take the browser's dark controls in the dark mode). */
+.yasomi-editor {
+  background: var(--bs-body-bg) !important; color: var(--bs-body-color) !important;
+  border-color: rgba(var(--bs-body-color-rgb), 0.25) !important;
+}
+.yasomi-editor button[class^="yasomi-editor-"], .yasomi-editor input[type="text"] {
+  color: inherit !important; background-color: rgba(var(--bs-body-color-rgb), 0.06) !important;
+  border: 1px solid rgba(var(--bs-body-color-rgb), 0.3) !important; border-radius: 3px;
+}
+.yasomi-editor button[class^="yasomi-editor-"]:hover {
+  background-color: rgba(var(--bs-body-color-rgb), 0.15) !important;
+}
+.yasomi-editor div[style*="color: rgb(102, 102, 102)"] {
+  color: var(--bs-secondary-color) !important;
+}
